@@ -171,6 +171,11 @@ export default function ConfirmIdentityDetails() {
     journeyType,
   });
 
+  const dataTransparencyPage = path(PAGES.dataTransparencyPage, {
+    language,
+    journeyType,
+  });
+
   const successNoticeTitleKey = hasRelyingParty
     ? "ConfirmIdentityDetails.successNoticeTitle"
     : "ConfirmIdentityDetails.successNoticeTitleWithoutRp";
