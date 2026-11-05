@@ -259,7 +259,13 @@ describe("ContinueProofingOnMobile", () => {
       screen.getByRole("button", { name: "Choose a different method" }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/en/identity-verification/required/IdvProveIdentityOnlinePage",
+      "/en/identity-verification/required/IdvDetailsConfirmationPage",
+      expect.objectContaining({
+        state: expect.objectContaining({
+          mockProofing: true,
+          mockIdentityClaims: expect.any(Object),
+        }),
+      }),
     );
   });
 
