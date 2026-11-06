@@ -86,6 +86,28 @@ export default function ProvenInformationCard({
     return null;
   }
 
+  const DateOfBirthSection = dateOfBirth ? (
+    <GcdsContainer>
+      <GcdsHeading tag="h3" marginTop="0" marginBottom="0">
+        {t("ProvenInformationCard.dateOfBirth")}
+      </GcdsHeading>
+      <GcdsText marginTop="200" marginBottom="0">
+        {formatFrenchOrdinalDate(dateOfBirth)}
+      </GcdsText>
+    </GcdsContainer>
+  ) : null;
+
+  const SourceOfInformationSection = sourceOfInformation ? (
+    <GcdsContainer>
+      <GcdsHeading tag="h3" marginTop="0" marginBottom="0">
+        {t("ProvenInformationCard.sourceOfInformation")}
+      </GcdsHeading>
+      <GcdsText marginTop="200" marginBottom="0">
+        {sourceOfInformation}
+      </GcdsText>
+    </GcdsContainer>
+  ) : null;
+
   const sections = [
     <GcdsContainer key="name">
       <GcdsHeading tag="h3" marginTop="300" marginBottom="0">
