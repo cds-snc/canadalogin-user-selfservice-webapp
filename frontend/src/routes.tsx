@@ -212,6 +212,13 @@ export const appRoutes: RouteObject[] = [
                     handle: { id: PAGES.idvServiceCanadaCentrePage },
                   },
                   {
+                    path: "in-person/service-canada-centre/id-details",
+                    element: <ServiceCanadaCentreIdDetailsPage />,
+                    handle: {
+                      id: PAGES.idvServiceCanadaCentreIdDetailsPage,
+                    },
+                  },
+                  {
                     path: "in-person/service-canada-centre/idv-code",
                     element: <ServiceCanadaCentreIDVCodePage />,
                     handle: { id: PAGES.idvServiceCanadaCentreCodePage },
