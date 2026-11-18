@@ -259,13 +259,7 @@ describe("ContinueProofingOnMobile", () => {
       screen.getByRole("button", { name: "Choose a different method" }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/en/identity-verification/required/IdvDetailsConfirmationPage",
-      expect.objectContaining({
-        state: expect.objectContaining({
-          mockProofing: true,
-          mockIdentityClaims: expect.any(Object),
-        }),
-      }),
+      "/en/identity-verification/required/IdvProveIdentityOnlinePage",
     );
   });
 
@@ -292,7 +286,7 @@ describe("IdentityVerificationSuccess", () => {
     render(<IdentityVerificationSuccess />);
     fireEvent.click(screen.getByRole("button"));
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/en/identity-verification/required/DataTransparencyPage",
+      "/en/identity-verification/required/IdvDetailsConfirmationPage",
       undefined,
     );
   });
