@@ -14,7 +14,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
-import { AVAILABLE_LANGUAGES, PAGES } from "../../../utils/constants";
+import {
+  AVAILABLE_LANGUAGES,
+  manageDashboardLinks,
+  PAGES,
+} from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import { useRelyingPartyInfo } from "../../../hooks/useRelyingPartyInfo";
 import {
@@ -24,7 +28,6 @@ import {
 import {
   getDocumentHintKey,
   getDocumentLabelKey,
-  NO_IDS_VALUE,
   SELECTABLE_DOCUMENT_TYPES,
 } from "../data/identityDocuments";
 import {
@@ -49,9 +52,15 @@ export default function VisitCanadaPost() {
     PAGES.idvCompleteIdentityProofingPage,
     { language, journeyType },
   );
+  const helpAndSupportLink =
+    language === "fr"
+      ? manageDashboardLinks.helpAndSupport.fr
+      : manageDashboardLinks.helpAndSupport.en;
 
   const { relyingPartyName: rpName } = useRelyingPartyInfo();
-  const [selectedValue, setSelectedValue] = useState("");
+  const [selectedValue, setSelectedValue] = useState<
+    Exclude<IdentityDocumentType, "noIds"> | ""
+  >("");
   const [nonExpiredIdAnswer, setNonExpiredIdAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
@@ -69,12 +78,6 @@ export default function VisitCanadaPost() {
         checked: selectedValue === documentType,
       };
     }),
-    {
-      id: `radio-${NO_IDS_VALUE}`,
-      value: NO_IDS_VALUE,
-      label: t("CanadaPostSelectId.noIds"),
-      checked: selectedValue === NO_IDS_VALUE,
-    },
   ];
 
   const nonExpiredIdRadioOptions = [
@@ -119,13 +122,6 @@ export default function VisitCanadaPost() {
       return;
     }
 
-    if (selectedValue === NO_IDS_VALUE) {
-      navigate(
-        path(PAGES.idvProveIdentityInPersonPage, { language, journeyType }),
-      );
-      return;
-    }
-
     const documentType = selectedValue as IdentityDocumentType;
     setHasError(false);
     setIsLoading(true);
@@ -166,27 +162,27 @@ export default function VisitCanadaPost() {
   return (
     <GcdsContainer role="main">
       <form>
-        <GcdsGrid columns="1" gap="450">
+        <GcdsGrid columns="1">
+          <GcdsHeading tag="h1">{t("VisitCanadaPost.heading")}</GcdsHeading>
+
+          {nonExpiredIdError || idTypeErrorMessage ? (
+            <ErrorSummaryWithFocus
+              key={summaryFocusTrigger}
+              id={ERROR_SUMMARY_ID}
+              errorMessage={getValidationSummaryHeading(t)}
+              errorLinks={{
+                ...(nonExpiredIdError && {
+                  [`#${NON_EXPIRED_ID_RADIOS_ID}`]: nonExpiredIdError,
+                }),
+                ...(idTypeErrorMessage && {
+                  [`#${RADIOS_ID}`]: idTypeErrorMessage,
+                }),
+              }}
+              language={currentLanguage}
+            />
+          ) : null}
+
           <GcdsContainer>
-            <GcdsHeading tag="h1">{t("VisitCanadaPost.heading")}</GcdsHeading>
-
-            {nonExpiredIdError || idTypeErrorMessage ? (
-              <ErrorSummaryWithFocus
-                key={summaryFocusTrigger}
-                id={ERROR_SUMMARY_ID}
-                errorMessage={getValidationSummaryHeading(t)}
-                errorLinks={{
-                  ...(nonExpiredIdError && {
-                    [`#${NON_EXPIRED_ID_RADIOS_ID}`]: nonExpiredIdError,
-                  }),
-                  ...(idTypeErrorMessage && {
-                    [`#${RADIOS_ID}`]: idTypeErrorMessage,
-                  }),
-                }}
-                language={currentLanguage}
-              />
-            ) : null}
-
             <GcdsText>
               {t("VisitCanadaPost.verificationBarcodeInstructions")}
             </GcdsText>
@@ -197,7 +193,11 @@ export default function VisitCanadaPost() {
               {t("VisitCanadaPost.returnToServiceInstructions", { rpName })}
             </GcdsText>
             <GcdsText>
-              <GcdsLink href="#" external={true}>
+              <GcdsLink
+                href={helpAndSupportLink}
+                external={true}
+                style={{ textDecoration: "underline" }}
+              >
                 {t("VisitCanadaPost.learnMoreLink")}
               </GcdsLink>
             </GcdsText>
@@ -226,10 +226,30 @@ export default function VisitCanadaPost() {
               errorMessage={idTypeErrorMessage}
               onGcdsChange={(event: CustomEvent<string>) => {
                 setSelectedValue(
-                  (event.target as HTMLInputElement | null)?.value ?? "",
+                  ((event.target as HTMLInputElement | null)?.value ?? "") as
+                    Exclude<IdentityDocumentType, "noIds"> | "",
                 );
               }}
             />
+            <GcdsText>
+              <GcdsLink
+                href={path(PAGES.idvProveIdentityInPersonPage, {
+                  language,
+                  journeyType,
+                })}
+                onGcdsClick={(event: Event) => {
+                  event.preventDefault();
+                  navigate(
+                    path(PAGES.idvProveIdentityInPersonPage, {
+                      language,
+                      journeyType,
+                    }),
+                  );
+                }}
+              >
+                {t("CanadaPostSelectId.noIds")}
+              </GcdsLink>
+            </GcdsText>
             <GcdsRadios
               id={NON_EXPIRED_ID_RADIOS_ID}
               name="non-expired-id"
