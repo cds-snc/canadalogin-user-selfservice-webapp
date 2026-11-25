@@ -264,6 +264,7 @@ describe("ContinueProofingOnMobile", () => {
         state: {
           mockProofing: true,
           mockIdentityClaims,
+          verificationMethod: "bluink",
         },
       },
     );
