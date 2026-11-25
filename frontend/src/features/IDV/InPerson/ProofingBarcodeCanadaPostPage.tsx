@@ -66,6 +66,10 @@ export default function ProofingBarcodeCanadaPostPage() {
     language,
     journeyType,
   });
+  const idvInProgressPage = path(PAGES.idvInProgressIDVPage, {
+    language,
+    journeyType,
+  });
 
   const email = state?.userProfile?.userName ?? "";
   const givenName = locationState?.givenName?.trim() || "--";
