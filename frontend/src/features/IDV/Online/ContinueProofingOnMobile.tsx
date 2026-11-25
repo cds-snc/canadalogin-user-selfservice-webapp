@@ -156,6 +156,20 @@ export default function ContinueProofingOnMobile() {
         >
           {t("ContinueProofingOnMobile.continueButton")}
         </GcdsButton>
+        <GcdsButton
+          type="button"
+          buttonRole="secondary"
+          onClick={() => {
+            navigate(
+              path(PAGES.idvProveIdentityOnlinePage, {
+                language,
+                journeyType,
+              }),
+            );
+          }}
+        >
+          {t("OnlineVerificationInfo.chooseDifferentMethodButton")}
+        </GcdsButton>
       </GcdsGrid>
     </GcdsContainer>
   );

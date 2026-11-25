@@ -259,14 +259,7 @@ describe("ContinueProofingOnMobile", () => {
       screen.getByRole("button", { name: "Choose a different method" }),
     );
     expect(mocks.navigate).toHaveBeenCalledWith(
-      "/en/identity-verification/required/IdvDetailsConfirmationPage",
-      {
-        state: {
-          mockProofing: true,
-          mockIdentityClaims,
-          verificationMethod: "bluink",
-        },
-      },
+      "/en/identity-verification/required/IdvProveIdentityOnlinePage",
     );
   });
 
