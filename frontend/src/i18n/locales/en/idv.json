@@ -74,6 +74,7 @@
     "lastNameHint": "Must match what is on your official ID",
     "dateOfBirthdayLabel": "Date of birth",
     "addressLabel": "Address",
+    "address": "Address",
     "addressHint": "Enter your street address",
     "cityTownLabel": "City, town, or community",
     "provinceLabel": "Province/ Territory",
