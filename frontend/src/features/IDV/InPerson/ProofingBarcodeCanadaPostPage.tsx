@@ -17,10 +17,6 @@ import { DEV_ONLY_FEATURE, PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import AcceptableProofOfAddressDocuments from "../components/AcceptableProofOfAddressDocuments";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
-import {
-  APPROVED_DOCUMENT_VALUES,
-  type ApprovedDocumentValue,
-} from "../data/approvedDocuments";
 import "./css/ProofingBarcodeCanadaPostPage.css";
 import "./css/ProofingBarcodeCanadaPostPage.print.css";
 import { useState } from "react";
@@ -38,12 +34,6 @@ type ProofingBarcodeCanadaPostState = {
   document?: any;
   formData?: any;
 };
-
-const APPROVED_DOCUMENT_VALUE_SET = new Set<string>(APPROVED_DOCUMENT_VALUES);
-
-const isApprovedDocumentValue = (
-  value: string,
-): value is ApprovedDocumentValue => APPROVED_DOCUMENT_VALUE_SET.has(value);
 
 export default function ProofingBarcodeCanadaPostPage() {
   const { t } = useTranslation("idv");
@@ -66,10 +56,6 @@ export default function ProofingBarcodeCanadaPostPage() {
     language,
     journeyType,
   });
-  const idvInProgressPage = path(PAGES.idvInProgressIDVPage, {
-    language,
-    journeyType,
-  });
 
   const email = state?.userProfile?.userName ?? "";
   const givenName = locationState?.givenName?.trim() || "--";
@@ -81,11 +67,7 @@ export default function ProofingBarcodeCanadaPostPage() {
   const verificationValidityDays = locationState?.verificationValidityDays;
   const proofOfAddressRequired = locationState?.proofOfAddressRequired === true;
   const rawIdSelected = locationState?.idSelected?.trim() || "";
-  const idSelected = rawIdSelected
-    ? isApprovedDocumentValue(rawIdSelected)
-      ? t(`ApprovedDocuments.${rawIdSelected}`)
-      : rawIdSelected
-    : "--";
+  const idSelected = rawIdSelected || "--";
 
   const formattedExpiryDate = verificationExpiresAt
     ? new Intl.DateTimeFormat("en-CA", {

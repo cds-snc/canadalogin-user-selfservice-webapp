@@ -14,10 +14,6 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { useUser } from "../../../components/Providers/useUser";
 import { authService } from "../../../services/authService";
 import governmentBannerImage from "../../../assets/images/gov-canada-banner.svg";
-import {
-  APPROVED_DOCUMENT_VALUES,
-  type ApprovedDocumentValue,
-} from "../data/approvedDocuments";
 import { DEV_ONLY_FEATURE, PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import "./css/ServiceCanadaCentreIDVCodePage.css";
@@ -34,12 +30,6 @@ type ServiceCanadaCentreIDVCodePageLocationState = {
   document?: any;
   formData?: any;
 };
-
-const APPROVED_DOCUMENT_VALUE_SET = new Set<string>(APPROVED_DOCUMENT_VALUES);
-
-const isApprovedDocumentValue = (
-  value: string,
-): value is ApprovedDocumentValue => APPROVED_DOCUMENT_VALUE_SET.has(value);
 
 const formatCodeWithHyphens = (code: string): string => {
   const normalizedCode = code.replace(/-/g, "").trim();
@@ -74,11 +64,7 @@ export default function ServiceCanadaCentreIDVCodePage() {
   const lastName = locationState?.lastName?.trim() || "--";
   const dateOfBirth = locationState?.dateOfBirth?.trim() || "--";
   const rawIdSelected = locationState?.idType?.trim() || "";
-  const idSelectedText = rawIdSelected
-    ? isApprovedDocumentValue(rawIdSelected)
-      ? t(`ApprovedDocuments.${rawIdSelected}`)
-      : rawIdSelected
-    : "--";
+  const idSelectedText = rawIdSelected || "--";
 
   const formattedExpiryDate = verificationExpiresAt
     ? new Intl.DateTimeFormat("en-CA", {

@@ -25,6 +25,8 @@ import type { IdentityDocument } from "../api/identityDocumentsApi";
 import {
   getIdDetailsFormVariant,
   getSimpleIdName,
+
+  isProvinceScopedDocument,
 } from "../data/identityDocuments";
 import useGcdsSelectWidth from "../helpers/useGcdsSelectWidth";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
@@ -51,13 +53,13 @@ import {
 const ERROR_SUMMARY_ID = "canada-post-id-details-error-summary";
 const CANADA_COUNTRY_CODE = "CA";
 const ID_TYPE_BY_DOCUMENT: Record<IdentityDocument["key"], string> = {
-  DRIVERS_LICENCE: "driverLicence",
-  PASSPORT: "passport",
-  PROVINCIAL_PHOTO_ID: "photoIDServiceCard",
-  PROVINCIAL_HEALTH_CARD: "photoIDHealthCard",
-  PERMANENT_RESIDENT_CARD: "canadianPRCard",
-  INDIAN_STATUS_CARD: "indianStatus",
-  COMBO_CARD: "COMBO_CARD",
+  DRIVERS_LICENCE: "Provincial/Territorial driver's licence",
+  PASSPORT: "Canadian passport",
+  PROVINCIAL_PHOTO_ID: "Provincial/Territorial photo ID or service card",
+  PROVINCIAL_HEALTH_CARD: "Provincial/Territorial Health card",
+  PERMANENT_RESIDENT_CARD: "Permanent resident card",
+  INDIAN_STATUS_CARD: "Secure Certificate of Indian Status",
+  COMBO_CARD: "Provincial/Territorial combination driver's licence/health cards",
 };
 
 const ADDRESS_FIELD_SPACING = {
@@ -336,14 +338,6 @@ export default function CanadaPostIdDetailsPage() {
           </GcdsContainer>
 
           <GcdsContainer>
-            {variant === "passport"
-              ? null
-              : variant === "default"
-                ? issuerIsProvince
-                  ? issuerSelect
-                  : issuerSelect
-                : issuerSelect}
-
             <GcdsInput
               id={FIELD_IDS.firstName}
               inputId={FIELD_IDS.firstName}
@@ -427,7 +421,7 @@ export default function CanadaPostIdDetailsPage() {
               onGcdsChange={updateField("cityTown")}
             />
 
-            {showProvince ? provinceSelect : null}
+            {provinceSelect}
 
             <GcdsInput
               id={FIELD_IDS.postalCode}

@@ -43,6 +43,18 @@ import {
 
 const ERROR_SUMMARY_ID = "service-canada-centre-id-details-error-summary";
 const CANADA_COUNTRY_CODE = "CA";
+
+const ID_TYPE_BY_VALUE: Record<ApprovedDocumentValue, string> = {
+  passport: "Canadian passport",
+  driverLicence: "Provincial/Territorial driver's licence",
+  photoIDServiceCard: "Provincial/Territorial photo ID or service card",
+  photoIDHealthCard: "Provincial/Territorial Health card",
+  canadianPRCard: "Permanent resident card",
+  indianStatus: "Secure Certificate of Indian Status",
+  COMBO_CARD: "Provincial/Territorial combination driver's licence/health cards",
+  noIds: "I don't have any of these IDs",
+};
+
 const FIELD_IDS: Record<keyof CanadaPostIdDetailsErrorCodes, string> = {
   idExpiryDate: "id-expiry-date-input",
   documentOptionId: "select-document-option",
@@ -196,7 +208,7 @@ export default function ServiceCanadaCentreIdDetailsPage() {
           formData.dateOfBirth,
           currentLanguage,
         ),
-        idType,
+        idType: idType ? ID_TYPE_BY_VALUE[idType] : undefined,
         verificationExpiresAt: response.data.verificationExpiresAt,
         verificationValidityDays: response.data.verificationValidityDays,
         formData,

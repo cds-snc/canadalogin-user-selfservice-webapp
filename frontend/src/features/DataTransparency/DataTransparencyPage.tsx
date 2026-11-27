@@ -91,7 +91,7 @@ export default function DataTransparencyPage() {
                 {t("DataTransparencyPage.informationSharingDescription")}
               </GcdsText>
               <GcdsText>
-                <GcdsLink href="#" external>
+                <GcdsLink href="https://login.canada.ca/en/users/manage-your-canadalogin/information-shared-stored-services/" external>
                   {t("DataTransparencyPage.learnMoreLink")}
                 </GcdsLink>
               </GcdsText>
