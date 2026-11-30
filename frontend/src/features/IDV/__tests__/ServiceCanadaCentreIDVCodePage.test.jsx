@@ -261,7 +261,7 @@ describe("ServiceCanadaCentreIDVCodePage", () => {
     expect(screen.getByText("January 1, 1990")).toBeInTheDocument();
     expect(screen.queryByText("passport")).not.toBeInTheDocument();
     expect(screen.getByText("Address")).toBeInTheDocument();
-    expect(screen.getByText("31 Ottawa street")).toBeInTheDocument();
+    expect(screen.getByText("123 Example Street")).toBeInTheDocument();
   });
 
   it("falls back to the raw id type when it is not a known approved document key", () => {

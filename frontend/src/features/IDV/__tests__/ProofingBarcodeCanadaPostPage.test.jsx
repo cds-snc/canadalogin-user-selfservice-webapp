@@ -149,16 +149,30 @@ describe("ProofingBarcodeCanadaPostPage", () => {
     mockNavigate.mockReset();
   });
 
-  it("navigates back to the Canada Post page when update information is clicked", () => {
+  it("returns to the ID details page with the existing information when Update is clicked", () => {
+    const entryState = {
+      document: { key: "PASSPORT" },
+      idDetails: { firstName: "Jane" },
+      proofOfAddress: "utility-bill",
+      proofOfAddressRequired: true,
+    };
     render(
-      <TestWrapper>
+      <TestWrapper entryState={entryState}>
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Update" }));
     expect(mockNavigate).toHaveBeenCalledWith(
-      `/en/${PAGES.idvVisitCanadaPostPage}`,
+      `/en/${PAGES.idvCanadaPostIdDetailsPage}`,
+      {
+        state: {
+          document: entryState.document,
+          idDetails: entryState.idDetails,
+          proofOfAddress: entryState.proofOfAddress,
+          proofOfAddressAcknowledged: true,
+        },
+      },
     );
   });
 
