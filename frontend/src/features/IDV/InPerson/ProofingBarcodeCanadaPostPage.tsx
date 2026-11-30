@@ -17,6 +17,7 @@ import { DEV_ONLY_FEATURE, PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import AcceptableProofOfAddressDocuments from "../components/AcceptableProofOfAddressDocuments";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
+import { getApprovedDocumentDisplayName } from "../data/approvedDocuments";
 import "./css/ProofingBarcodeCanadaPostPage.css";
 import "./css/ProofingBarcodeCanadaPostPage.print.css";
 import { useState } from "react";
@@ -31,8 +32,10 @@ type ProofingBarcodeCanadaPostState = {
   verificationExpiresAt?: string;
   verificationValidityDays?: number;
   proofOfAddressRequired?: boolean;
-  document?: any;
-  formData?: any;
+  idDetails?: Record<string, string>;
+  document?: Record<string, unknown>;
+  verificationMethod?: string;
+  proofOfAddress?: string;
 };
 
 export default function ProofingBarcodeCanadaPostPage() {
@@ -67,7 +70,8 @@ export default function ProofingBarcodeCanadaPostPage() {
   const verificationValidityDays = locationState?.verificationValidityDays;
   const proofOfAddressRequired = locationState?.proofOfAddressRequired === true;
   const rawIdSelected = locationState?.idSelected?.trim() || "";
-  const idSelected = rawIdSelected || "--";
+  const idSelected =
+    getApprovedDocumentDisplayName(rawIdSelected, (key) => t(key)) ?? "--";
 
   const formattedExpiryDate = verificationExpiresAt
     ? new Intl.DateTimeFormat("en-CA", {
@@ -106,7 +110,13 @@ export default function ProofingBarcodeCanadaPostPage() {
 
   const handleNextStep = () => {
     navigate(idvInProgressPage, {
-      state: { verificationMethod: "canada_post" },
+      state: {
+        verificationMethod: "canada_post",
+        ...(rawIdSelected &&
+          rawIdSelected !== "noIds" && {
+            idType: rawIdSelected,
+          }),
+      },
     });
   };
 
@@ -269,9 +279,10 @@ export default function ProofingBarcodeCanadaPostPage() {
                   navigate(canadaPostIdDetailsPage, {
                     state: {
                       document: locationState?.document,
-                      formData: locationState?.formData,
-                      proofOfAddressAcknowledged: true,
-                      proofOfAddress: locationState?.formData?.proofOfAddress,
+                      idDetails: locationState?.idDetails,
+                      proofOfAddress: locationState?.proofOfAddress,
+                      proofOfAddressAcknowledged:
+                        locationState?.proofOfAddressRequired,
                     },
                   });
                 }}

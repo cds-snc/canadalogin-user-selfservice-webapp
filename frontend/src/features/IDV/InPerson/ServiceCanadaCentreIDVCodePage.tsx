@@ -14,6 +14,7 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { useUser } from "../../../components/Providers/useUser";
 import { authService } from "../../../services/authService";
 import governmentBannerImage from "../../../assets/images/gov-canada-banner.svg";
+import { getApprovedDocumentDisplayName } from "../data/approvedDocuments";
 import { DEV_ONLY_FEATURE, PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import "./css/ServiceCanadaCentreIDVCodePage.css";
@@ -64,7 +65,8 @@ export default function ServiceCanadaCentreIDVCodePage() {
   const lastName = locationState?.lastName?.trim() || "--";
   const dateOfBirth = locationState?.dateOfBirth?.trim() || "--";
   const rawIdSelected = locationState?.idType?.trim() || "";
-  const idSelectedText = rawIdSelected || "--";
+  const idSelectedText =
+    getApprovedDocumentDisplayName(rawIdSelected, (key) => t(key)) ?? "--";
 
   const formattedExpiryDate = verificationExpiresAt
     ? new Intl.DateTimeFormat("en-CA", {
@@ -93,7 +95,10 @@ export default function ServiceCanadaCentreIDVCodePage() {
 
   const handleNextStep = () => {
     navigate(idvInProgressPage, {
-      state: { verificationMethod: "service_canada" },
+      state: {
+        verificationMethod: "service_canada",
+        ...(locationState?.idType && { idType: locationState.idType }),
+      },
     });
   };
 

@@ -580,6 +580,13 @@ describe("ServiceCanadaCentre pages", () => {
       "For example, A1A 1A1",
     );
 
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("continue-button"));
+    });
+
+    expect(screen.getByTestId("error-summary")).toBeInTheDocument();
+    expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
+
     fireEvent.change(screen.getByTestId("first-name-input"), {
       target: { value: "Jane" },
     });
@@ -589,12 +596,6 @@ describe("ServiceCanadaCentre pages", () => {
     fireEvent.change(screen.getByTestId("date-of-birth-input"), {
       target: { value: "1990-01-01" },
     });
-    await act(async () => {
-      fireEvent.click(screen.getByTestId("continue-button"));
-    });
-
-    expect(screen.getByTestId("error-summary")).toBeInTheDocument();
-    expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByTestId("address-input"), {
       target: { value: "123 Main Street" },
@@ -630,6 +631,36 @@ describe("ServiceCanadaCentre pages", () => {
           idType: "driverLicence",
         },
       });
+    });
+  });
+
+  it("submits a driver licence without the optional address details", async () => {
+    mockLocationState.idType = "driverLicence";
+    render(<ServiceCanadaCentreIdDetailsPage />);
+
+    fireEvent.change(screen.getByTestId("first-name-input"), {
+      target: { value: "Jane" },
+    });
+    fireEvent.change(screen.getByTestId("last-name-input"), {
+      target: { value: "Doe" },
+    });
+    fireEvent.change(screen.getByTestId("date-of-birth-input"), {
+      target: { value: "1990-01-01" },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("continue-button"));
+    });
+
+    expect(screen.queryByTestId("error-summary")).not.toBeInTheDocument();
+    expect(mockSendInPersonVerificationCode).toHaveBeenCalledExactlyOnceWith({
+      verificationProvider: "service_canada",
+      applicant: {
+        firstName: "Jane",
+        lastName: "Doe",
+        dateOfBirth: "1990-01-01",
+        idType: "driverLicence",
+      },
     });
   });
 

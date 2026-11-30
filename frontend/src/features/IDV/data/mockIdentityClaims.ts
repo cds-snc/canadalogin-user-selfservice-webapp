@@ -21,8 +21,8 @@ export const mockIdentityClaims: IdentityVerificationClaimsResponse = {
     documents: [
       {
         display_name: {
-          en: "Ontario driver's licence: Expires August 14, 2030",
-          fr: "Permis de conduire de l’Ontario : Expire le 14 août 2030",
+          en: "Ontario driver's licence",
+          fr: "Permis de conduire de l’Ontario",
         },
       },
     ],

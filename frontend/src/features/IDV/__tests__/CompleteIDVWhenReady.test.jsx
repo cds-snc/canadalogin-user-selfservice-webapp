@@ -253,8 +253,10 @@ describe("CompleteIdentityProofingPage", () => {
       expect(
         screen.getByText("Provincial/Territorial Photo ID Service Card"),
       ).toBeInTheDocument();
-      expect(screen.getByText("Canadian passport")).toBeInTheDocument();
-      expect(screen.getByText("Canadian PR Card")).toBeInTheDocument();
+      expect(screen.getByText("Canadian Passport")).toBeInTheDocument();
+      expect(
+        screen.getByText("Canadian Permanent Resident Card"),
+      ).toBeInTheDocument();
       expect(
         screen.getByText("Secure Certificate of Indian Status"),
       ).toBeInTheDocument();

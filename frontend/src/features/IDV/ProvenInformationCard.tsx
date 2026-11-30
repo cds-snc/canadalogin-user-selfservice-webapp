@@ -15,10 +15,12 @@ import { IDV_JOURNEY_TYPE } from "./constants";
 import type { IdentityVerificationClaimsResponse } from "./api/identityVerificationApi";
 import { format, parseISO } from "date-fns";
 import { enCA, frCA } from "date-fns/locale";
+import { getApprovedDocumentDisplayName } from "./data/approvedDocuments";
 
 type ProvenInformationCardProps = {
   claims?: NonNullable<IdentityVerificationClaimsResponse["verified_claims"]>;
   sourceDisplay?: IdentityVerificationClaimsResponse["source_display"];
+  selectedIdType?: string;
   verificationMethod?:
     "bluink" | "provincial" | "canada_post" | "service_canada";
   province?: "BC" | "AB" | "QC";
@@ -27,10 +29,11 @@ type ProvenInformationCardProps = {
 export default function ProvenInformationCard({
   claims,
   sourceDisplay,
+  selectedIdType,
   verificationMethod,
   province,
 }: ProvenInformationCardProps) {
-  const { t, i18n } = useTranslation("profile");
+  const { t, i18n } = useTranslation(["profile", "idv"]);
   const { language } = useParams();
   const name = [claims?.claims?.given_name, claims?.claims?.family_name]
     .filter(Boolean)
@@ -54,6 +57,11 @@ export default function ProvenInformationCard({
         QC: t("ProvenInformationCard.quebecAccount", "Québec Digital Identity"),
       };
       return provinceNames[province];
+    }
+    if (selectedIdType) {
+      return getApprovedDocumentDisplayName(selectedIdType, (key) =>
+        t(`idv:${key}`),
+      );
     }
     // For other methods, use the backend source display
     return sourceDisplay?.documents?.[0]?.display_name?.[

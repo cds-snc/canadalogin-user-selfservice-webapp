@@ -25,8 +25,6 @@ import type { IdentityDocument } from "../api/identityDocumentsApi";
 import {
   getIdDetailsFormVariant,
   getSimpleIdName,
-
-  isProvinceScopedDocument,
 } from "../data/identityDocuments";
 import useGcdsSelectWidth from "../helpers/useGcdsSelectWidth";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
@@ -53,13 +51,13 @@ import {
 const ERROR_SUMMARY_ID = "canada-post-id-details-error-summary";
 const CANADA_COUNTRY_CODE = "CA";
 const ID_TYPE_BY_DOCUMENT: Record<IdentityDocument["key"], string> = {
-  DRIVERS_LICENCE: "Provincial/Territorial driver's licence",
-  PASSPORT: "Canadian passport",
-  PROVINCIAL_PHOTO_ID: "Provincial/Territorial photo ID or service card",
-  PROVINCIAL_HEALTH_CARD: "Provincial/Territorial Health card",
-  PERMANENT_RESIDENT_CARD: "Permanent resident card",
-  INDIAN_STATUS_CARD: "Secure Certificate of Indian Status",
-  COMBO_CARD: "Provincial/Territorial combination driver's licence/health cards",
+  DRIVERS_LICENCE: "driverLicence",
+  PASSPORT: "passport",
+  PROVINCIAL_PHOTO_ID: "photoIDServiceCard",
+  PROVINCIAL_HEALTH_CARD: "photoIDHealthCard",
+  PERMANENT_RESIDENT_CARD: "canadianPRCard",
+  INDIAN_STATUS_CARD: "indianStatus",
+  COMBO_CARD: "COMBO_CARD",
 };
 
 const ADDRESS_FIELD_SPACING = {
@@ -111,16 +109,8 @@ export default function CanadaPostIdDetailsPage() {
   const variant = selectedDocument
     ? getIdDetailsFormVariant(selectedDocument.key)
     : "default";
-  const issuerIsProvince = selectedDocument
-    ? isProvinceScopedDocument(selectedDocument)
-    : false;
-  // Default form: province-scoped API options use an issuer province select;
-  // country-scoped documents use a static province field instead.
-  const showProvince = !issuerIsProvince;
-  const idHasAddress =
-    selectedDocument?.options.some(
-      (option) => option.requires_proof === false,
-    ) ?? false;
+  // Show province for all document types
+  const showProvince = true;
 
   const [formData, setFormData] = useState<CanadaPostIdDetailsFormData>(() => ({
     documentOptionId:
@@ -174,11 +164,13 @@ export default function CanadaPostIdDetailsPage() {
 
   const { isFormValid, errorCodes } = getCanadaPostIdDetailsValidation(
     formData,
-    { showProvince, idHasAddress },
+    { showProvince },
   );
 
   const dobMessages = getSharedDateOfBirthMessages(t);
-  const errorMessages: Partial<Record<keyof CanadaPostIdDetailsErrorCodes, string>> = {
+  const errorMessages: Partial<
+    Record<keyof CanadaPostIdDetailsErrorCodes, string>
+  > = {
     idExpiryDate:
       errorCodes.idExpiryDate === "too_soon"
         ? getIdExpiryTooSoonMessage(t)
@@ -202,7 +194,12 @@ export default function CanadaPostIdDetailsPage() {
 
   const summaryErrors = Object.fromEntries(
     (Object.keys(FIELD_IDS) as (keyof CanadaPostIdDetailsErrorCodes)[])
-      .filter((field) => field !== "documentOptionId" && errorCodes[field] && errorMessages[field])
+      .filter(
+        (field) =>
+          field !== "documentOptionId" &&
+          errorCodes[field] &&
+          errorMessages[field],
+      )
       .map((field) => [`#${FIELD_IDS[field]}`, errorMessages[field]!]),
   );
 
@@ -233,7 +230,13 @@ export default function CanadaPostIdDetailsPage() {
     ) {
       navigate(
         path(PAGES.idvCanadaPostProofOfAddressPage, { language, journeyType }),
-        { state: { document: selectedDocument, formData, proofOfAddress: locationState?.proofOfAddress } },
+        {
+          state: {
+            document: selectedDocument,
+            formData,
+            proofOfAddress: locationState?.proofOfAddress,
+          },
+        },
       );
       return;
     }
@@ -279,8 +282,10 @@ export default function CanadaPostIdDetailsPage() {
           verificationExpiresAt: response.data.verificationExpiresAt,
           verificationValidityDays: response.data.verificationValidityDays,
           proofOfAddressRequired: selectedOption?.requires_proof === true,
+          verificationMethod: "canada_post",
+          idDetails: formData,
           document: selectedDocument,
-          formData,
+          proofOfAddress: locationState?.proofOfAddress,
         },
       },
     );
@@ -342,7 +347,7 @@ export default function CanadaPostIdDetailsPage() {
               id={FIELD_IDS.firstName}
               inputId={FIELD_IDS.firstName}
               name={FIELD_IDS.firstName}
-              lang={currentLanguage}  
+              lang={currentLanguage}
               label={t("VisitCanadaPost.givenNameLabel")}
               hint={t("VisitCanadaPost.givenNameHint")}
               value={formData.firstName}
@@ -389,9 +394,7 @@ export default function CanadaPostIdDetailsPage() {
               {t("VisitCanadaPost.addressHeading")}
             </GcdsHeading>
             <GcdsText marginBottom="500">
-              {idHasAddress
-                ? t("VisitCanadaPost.addressDescriptionWithAddress")
-                : t("VisitCanadaPost.addressDescription")}
+              {t("VisitCanadaPost.addressDescription")}
             </GcdsText>
 
             <GcdsInput
@@ -403,7 +406,7 @@ export default function CanadaPostIdDetailsPage() {
               label={t("VisitCanadaPost.addressLabel")}
               hint={t("VisitCanadaPost.addressHint")}
               value={formData.address}
-              required={!idHasAddress}
+              required
               errorMessage={fieldError("address")}
               onGcdsChange={updateField("address")}
             />
@@ -421,7 +424,31 @@ export default function CanadaPostIdDetailsPage() {
               onGcdsChange={updateField("cityTown")}
             />
 
-            {provinceSelect}
+            {showProvince ? (
+              variant !== "default" ? (
+                provinceSelect
+              ) : (
+                <GcdsSelect
+                  id={FIELD_IDS.province}
+                  style={ADDRESS_FIELD_SPACING}
+                  selectId={FIELD_IDS.province}
+                  name={FIELD_IDS.province}
+                  label={t("CanadaPostIdDetails.provinceLabel")}
+                  lang={currentLanguage}
+                  value={formData.province}
+                  defaultValue={t("CanadaPostIdDetails.selectDefaultValue")}
+                  required
+                  errorMessage={fieldError("province")}
+                  onGcdsChange={updateField("province")}
+                >
+                  {CANADIAN_PROVINCES_AND_TERRITORIES.map((province) => (
+                    <option key={province.code} value={province.code}>
+                      {province.labels[currentLanguage]}
+                    </option>
+                  ))}
+                </GcdsSelect>
+              )
+            ) : null}
 
             <GcdsInput
               id={FIELD_IDS.postalCode}
@@ -459,7 +486,7 @@ export default function CanadaPostIdDetailsPage() {
             buttonRole="secondary"
             onGcdsClick={(event: Event) => {
               event.preventDefault();
-              navigate(selectIdPage);
+              navigate(-1);
             }}
           >
             {t("CanadaPostIdDetails.backButton")}
