@@ -85,6 +85,9 @@ export const useFirstTabPageFocus = ({
   const shouldHandleFirstTabRef = useRef(true);
   // On client-side navigation, force one interception even if stale focus is retained.
   const forceInterceptNextTabRef = useRef(false);
+  const pointerIntentRef = useRef(false);
+  const navigationFocusPendingRef = useRef(false);
+  const previousPathnameRef = useRef(pathname);
   // Tracks the current top focus target so we can detect view swaps on the same URL.
   const lastFocusTargetRef = useRef<HTMLElement | null>(null);
 
@@ -122,6 +125,13 @@ export const useFirstTabPageFocus = ({
     // On route/query/hash changes, enable first-Tab behavior unless this is hash navigation.
     shouldHandleFirstTabRef.current = !hash;
     forceInterceptNextTabRef.current = !hash;
+    pointerIntentRef.current = false;
+    if (previousPathnameRef.current !== pathname) {
+      previousPathnameRef.current = pathname;
+      navigationFocusPendingRef.current = !hash;
+    } else if (hash) {
+      navigationFocusPendingRef.current = false;
+    }
 
     // Wait one frame so the route content has rendered before calculating the top target.
     const frameId = window.requestAnimationFrame(() => {
@@ -164,7 +174,18 @@ export const useFirstTabPageFocus = ({
       return;
     }
 
-    // Once focus enters current page content, preserve native Tab order.
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+
+      if (
+        target instanceof Element &&
+        isWithinMainContent(target, mainContentId)
+      ) {
+        pointerIntentRef.current = true;
+      }
+    };
+
+    // Preserve native Tab order after pointer focus, but not after programmatic focus.
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
 
@@ -176,13 +197,19 @@ export const useFirstTabPageFocus = ({
         return;
       }
 
-      forceInterceptNextTabRef.current = false;
-      shouldHandleFirstTabRef.current = false;
+      if (pointerIntentRef.current || navigationFocusPendingRef.current) {
+        pointerIntentRef.current = false;
+        navigationFocusPendingRef.current = false;
+        forceInterceptNextTabRef.current = false;
+        shouldHandleFirstTabRef.current = false;
+      }
     };
 
+    window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("focusin", onFocusIn, true);
 
     return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("focusin", onFocusIn, true);
     };
   }, [enabled, mainContentId]);
@@ -204,6 +231,19 @@ export const useFirstTabPageFocus = ({
       const activeElement = document.activeElement;
       const mainContent = document.getElementById(mainContentId);
 
+      if (pointerIntentRef.current) {
+        pointerIntentRef.current = false;
+
+        if (
+          activeElement &&
+          isWithinMainContent(activeElement, mainContentId)
+        ) {
+          forceInterceptNextTabRef.current = false;
+          shouldHandleFirstTabRef.current = false;
+          return;
+        }
+      }
+
       if (
         activeElement &&
         mainContent &&
@@ -219,8 +259,7 @@ export const useFirstTabPageFocus = ({
         activeElement &&
         activeElement !== document.body &&
         activeElement !== document.documentElement &&
-        (isWithinMainContent(activeElement, mainContentId) ||
-          !forceInterceptNextTabRef.current)
+        !forceInterceptNextTabRef.current
       ) {
         shouldHandleFirstTabRef.current = false;
         forceInterceptNextTabRef.current = false;

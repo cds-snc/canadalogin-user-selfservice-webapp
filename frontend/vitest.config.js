@@ -23,6 +23,7 @@ const filesToExclude = [
   "**/stories/**",
   "**/*.stories.*",
   "**/*.story.*",
+  "**/.DS_Store",
   // Note: Removed **/*.test.stories.* exclusion to allow setTimeout refactoring tests
   "**/*.spec.stories.*",
   "**/node_modules/**",
