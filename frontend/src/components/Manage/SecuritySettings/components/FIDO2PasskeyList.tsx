@@ -66,8 +66,9 @@ export default function FIDO2PasskeyList({
     Record<string, string>
   >({});
   const renameButtonRefs = useRef<Record<string, HTMLElement | null>>({});
-  const [passkeyToFocusAfterCancel, setPasskeyToFocusAfterCancel] =
-    useState<string | null>(null);
+  const [passkeyToFocusAfterCancel, setPasskeyToFocusAfterCancel] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     if (!editingPasskeyId && passkeyToFocusAfterCancel) {
