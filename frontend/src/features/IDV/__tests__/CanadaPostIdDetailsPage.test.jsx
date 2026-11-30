@@ -244,7 +244,9 @@ describe("CanadaPostIdDetailsPage", () => {
     renderPage(PASSPORT);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Passport details" }),
+      screen.getByRole("heading", {
+        name: "Enter your Canadian passport details",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText("What country issued the passport?"),
@@ -394,6 +396,7 @@ describe("CanadaPostIdDetailsPage", () => {
             lastName: "Doe",
             dateOfBirth: "May 15, 1990",
             idSelected: "Driver's licence",
+            address: "123 Main St",
             verificationExpiresAt: "2026-08-12T20:58:26.760127+00:00",
             verificationValidityDays: 30,
             proofOfAddressRequired: false,

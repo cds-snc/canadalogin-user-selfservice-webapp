@@ -465,7 +465,7 @@ describe("ServiceCanadaCentre pages", () => {
     );
   });
 
-  it("keeps ID labels in English when French translations were not provided", async () => {
+  it("uses the available French passport label", async () => {
     mockRouteParams.language = "fr";
     await act(async () => {
       await i18n.changeLanguage("fr");
@@ -478,7 +478,7 @@ describe("ServiceCanadaCentre pages", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("radio", { name: "Canadian passport" }),
+      screen.getByRole("radio", { name: "Passeport canadien" }),
     ).toBeInTheDocument();
   });
 

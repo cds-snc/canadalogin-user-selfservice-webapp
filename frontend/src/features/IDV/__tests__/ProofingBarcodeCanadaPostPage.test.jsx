@@ -209,6 +209,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
           lastName: "Lastname",
           dateOfBirth: "January 1, 1990",
           idSelected: "passport",
+          document: { key: "PASSPORT" },
           acceptableIds: ["Passport", "Driver's licence"],
           verificationExpiresAt: "2026-12-01T00:00:00.000Z",
           verificationValidityDays: 14,
@@ -232,7 +233,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
     expect(screen.getByText("Lastname")).toBeInTheDocument();
     expect(screen.getByText("January 1, 1990")).toBeInTheDocument();
     expect(
-      screen.getByText("Canadian and International Passport"),
+      screen.getByText("Canadian passport"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("You must bring a proof of address"),

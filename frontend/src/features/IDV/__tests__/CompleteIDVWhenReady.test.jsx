@@ -254,7 +254,7 @@ describe("CompleteIdentityProofingPage", () => {
         screen.getByText("Provincial/Territorial Photo ID Service Card"),
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Canadian and International Passport"),
+        screen.getByText("Canadian passport"),
       ).toBeInTheDocument();
       expect(screen.getByText("Canadian PR Card")).toBeInTheDocument();
       expect(
