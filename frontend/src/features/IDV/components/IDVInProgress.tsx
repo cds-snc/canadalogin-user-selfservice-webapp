@@ -20,6 +20,7 @@ export default function IDVInProgress() {
   const verificationMethod =
     (state?.verificationMethod as VerificationMethod | null) || "provincial";
   const province = state?.province as "BC" | "AB" | "QC" | undefined;
+  const idType = state?.idType as string | undefined;
   const mockIdentityClaims = state?.mockIdentityClaims;
   const iDVSuccessPage = path(PAGES.idvDetailsConfirmationPage, {
     language,
@@ -34,11 +35,18 @@ export default function IDVInProgress() {
             state: {
               mockProofing: true,
               verificationMethod,
+              ...(idType && { idType }),
               ...(province && { province }),
               ...(mockIdentityClaims && { mockIdentityClaims }),
             },
           }
-        : { state: { verificationMethod, ...(province && { province }) } },
+        : {
+            state: {
+              verificationMethod,
+              ...(idType && { idType }),
+              ...(province && { province }),
+            },
+          },
     );
   };
 

@@ -204,6 +204,21 @@ describe("ProvenInformationCard", () => {
     ).toBeInTheDocument();
   });
 
+  it("uses the selected ID label and falls back to the raw value for unknown IDs", () => {
+    render(
+      <ProvenInformationCard
+        claims={claims}
+        sourceDisplay={sourceDisplay}
+        selectedIdType="Employee ID"
+      />,
+    );
+
+    expect(screen.getByText("Employee ID")).toBeInTheDocument();
+    expect(
+      screen.queryByText("Driver's Licence (Ontario)"),
+    ).not.toBeInTheDocument();
+  });
+
   it("does not render Source of information section when sourceDisplay is not provided", () => {
     const claimsWithoutSource = {
       verification: { time: "2026-01-27T12:00:00Z" },

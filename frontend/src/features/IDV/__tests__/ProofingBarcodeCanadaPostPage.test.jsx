@@ -149,16 +149,30 @@ describe("ProofingBarcodeCanadaPostPage", () => {
     mockNavigate.mockReset();
   });
 
-  it("navigates back to the Canada Post page when update information is clicked", () => {
+  it("returns to the ID details page with the existing information when Update is clicked", () => {
+    const entryState = {
+      document: { key: "PASSPORT" },
+      idDetails: { firstName: "Jane" },
+      proofOfAddress: "utility-bill",
+      proofOfAddressRequired: true,
+    };
     render(
-      <TestWrapper>
+      <TestWrapper entryState={entryState}>
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Update" }));
     expect(mockNavigate).toHaveBeenCalledWith(
-      `/en/${PAGES.idvVisitCanadaPostPage}`,
+      `/en/${PAGES.idvCanadaPostIdDetailsPage}`,
+      {
+        state: {
+          document: entryState.document,
+          idDetails: entryState.idDetails,
+          proofOfAddress: entryState.proofOfAddress,
+          proofOfAddressAcknowledged: true,
+        },
+      },
     );
   });
 
@@ -223,7 +237,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
     expect(screen.getByText("Name")).toBeInTheDocument();
     expect(screen.getByText("Lastname")).toBeInTheDocument();
     expect(screen.getByText("January 1, 1990")).toBeInTheDocument();
-    expect(screen.getByText("Canadian passport")).toBeInTheDocument();
+    expect(screen.getByText("Canadian Passport")).toBeInTheDocument();
     expect(
       screen.getByText("You must bring a proof of address"),
     ).toBeInTheDocument();
@@ -323,7 +337,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
   it("continues verification with the Canada Post method", () => {
     render(
-      <TestWrapper>
+      <TestWrapper entryState={{ idSelected: "passport" }}>
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
@@ -334,7 +348,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith(
       `/en/${PAGES.idvInProgressIDVPage}`,
-      { state: { verificationMethod: "canada_post" } },
+      { state: { verificationMethod: "canada_post", idType: "passport" } },
     );
   });
 });

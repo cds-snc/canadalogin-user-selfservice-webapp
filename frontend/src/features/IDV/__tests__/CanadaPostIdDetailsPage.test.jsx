@@ -256,7 +256,7 @@ describe("CanadaPostIdDetailsPage", () => {
     expect(screen.getByTestId("postal-code-input")).toBeInTheDocument();
   });
 
-  it("renders the driver's licence form with API provinces only", () => {
+  it("renders the driver's licence form with the shared province selector", () => {
     renderPage(DRIVERS_LICENCE);
 
     expect(
@@ -266,26 +266,60 @@ describe("CanadaPostIdDetailsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Province/ Territory")).toHaveAttribute(
       "data-testid",
-      "select-document-option",
+      "select-province",
     );
-    expect(screen.queryByTestId("select-province")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Ontario" })).toHaveValue("ON");
+    expect(screen.getByRole("option", { name: "Alberta" })).toHaveValue("AB");
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
 
-  it("renders the default form with a province issuer and preselects a single option", () => {
+  it("preselects a single province issuer without displaying an option selector", () => {
     renderPage(HEALTH_CARD);
 
     expect(
       screen.getByRole("heading", { name: "Enter your Health card details" }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
-    expect(screen.getByTestId("select-document-option")).toHaveValue("20");
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
+    fillCommonFields();
+    change("select-province", "QC");
+
+    fireEvent.click(screen.getByTestId("continue-button"));
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/identity-verification/start/in-person/canada-post/proof-of-address",
+      {
+        state: {
+          document: HEALTH_CARD,
+          formData: {
+            documentOptionId: "20",
+            country: "CA",
+            province: "QC",
+            firstName: "Jane",
+            lastName: "Doe",
+            dateOfBirth: "1990-05-15",
+            address: "123 Main St",
+            cityTown: "Ottawa",
+            postalCode: "K1A 0B1",
+          },
+          proofOfAddress: undefined,
+        },
+      },
+    );
+    expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
   });
 
   it("renders the default form with a static province for non-province documents", () => {
     renderPage(PR_CARD);
 
-    expect(screen.getByTestId("select-document-option")).toHaveValue("30");
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("select-province")).toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
@@ -335,7 +369,6 @@ describe("CanadaPostIdDetailsPage", () => {
     const indianStatusCard = { ...PR_CARD, key: "INDIAN_STATUS_CARD" };
     renderPage(indianStatusCard);
     fillCommonFields();
-    change("select-document-option", "30");
     change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
@@ -363,9 +396,11 @@ describe("CanadaPostIdDetailsPage", () => {
   });
 
   it("creates a case and navigates to the barcode when proof of address is not required", async () => {
-    renderPage(DRIVERS_LICENCE);
+    renderPage(DRIVERS_LICENCE, {
+      formData: { documentOptionId: "10" },
+    });
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -400,6 +435,19 @@ describe("CanadaPostIdDetailsPage", () => {
             verificationValidityDays: 30,
             proofOfAddressRequired: false,
             verificationMethod: "canada_post",
+            document: DRIVERS_LICENCE,
+            idDetails: {
+              documentOptionId: "10",
+              country: "CA",
+              province: "ON",
+              firstName: "Jane",
+              lastName: "Doe",
+              dateOfBirth: "1990-05-15",
+              address: "123 Main St",
+              cityTown: "Ottawa",
+              postalCode: "K1A 0B1",
+            },
+            proofOfAddress: undefined,
           },
         },
       );
@@ -445,9 +493,11 @@ describe("CanadaPostIdDetailsPage", () => {
       success: false,
       message: "Could not create case",
     });
-    renderPage(DRIVERS_LICENCE);
+    renderPage(DRIVERS_LICENCE, {
+      formData: { documentOptionId: "10" },
+    });
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -458,15 +508,17 @@ describe("CanadaPostIdDetailsPage", () => {
   });
 
   it("checks a foreign licence option separately from domestic licences", () => {
-    renderPage({
-      ...DRIVERS_LICENCE,
-      options: [
-        ...DRIVERS_LICENCE.options,
-        option(12, "Foreign licence", { requires_proof: true }),
-      ],
-    });
+    renderPage(
+      {
+        ...DRIVERS_LICENCE,
+        options: [
+          ...DRIVERS_LICENCE.options,
+          option(12, "Foreign licence", { requires_proof: true }),
+        ],
+      },
+      { formData: { documentOptionId: "12" } },
+    );
     fillCommonFields();
-    change("select-document-option", "12");
     change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));

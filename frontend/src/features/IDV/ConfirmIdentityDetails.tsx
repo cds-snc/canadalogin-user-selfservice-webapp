@@ -113,7 +113,10 @@ export default function ConfirmIdentityDetails() {
   const getMethodDisplayName = (method: VerificationMethod | null): string => {
     switch (method) {
       case "bluink":
-        return t("IDVInProgress.methodBluink", "Self-photo and ID check verification");
+        return t(
+          "IDVInProgress.methodBluink",
+          "Self-photo and ID check verification",
+        );
       case "provincial":
         return t("IDVInProgress.methodProvincial", "Provincial verification");
       case "canada_post":
@@ -140,6 +143,8 @@ export default function ConfirmIdentityDetails() {
   }
 
   const reviewClaims = mockIdentityClaims;
+  const selectedIdType =
+    typeof state?.idType === "string" ? state.idType : undefined;
   const verifiedClaims =
     reviewClaims?.status === "verified"
       ? reviewClaims.verified_claims
@@ -195,6 +200,7 @@ export default function ConfirmIdentityDetails() {
               <ProvenInformationCard
                 claims={verifiedClaims}
                 sourceDisplay={reviewClaims?.source_display}
+                selectedIdType={selectedIdType}
                 verificationMethod={verificationMethod}
                 province={province}
               />
