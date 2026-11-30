@@ -11,6 +11,9 @@ import i18n from "../../../i18n/test";
 const mockNavigate = vi.fn();
 const mockFlags = vi.hoisted(() => ({ devOnlyFeature: true }));
 const mockGetIdentityDocuments = vi.hoisted(() => vi.fn());
+const mockRelyingPartyInfo = vi.hoisted(() => ({
+  relyingPartyName: "RP Name",
+}));
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -22,7 +25,7 @@ vi.mock("react-router", async () => {
 });
 
 vi.mock("../../../hooks/useRelyingPartyInfo", () => ({
-  useRelyingPartyInfo: () => ({ relyingPartyName: "RP Name" }),
+  useRelyingPartyInfo: () => mockRelyingPartyInfo,
 }));
 
 vi.mock("../../../utils/constants", async () => {
@@ -47,8 +50,12 @@ vi.mock("@gcds-core/components-react", () => ({
     return <Tag>{children}</Tag>;
   },
   GcdsText: ({ children }) => <div>{children}</div>,
-  GcdsLink: ({ children, href, external }) => (
-    <a href={href} data-external={external}>
+  GcdsLink: ({ children, href, external, onGcdsClick }) => (
+    <a
+      href={href}
+      data-external={external}
+      onClick={(event) => onGcdsClick?.(event)}
+    >
       {children}
     </a>
   ),
@@ -105,7 +112,7 @@ vi.mock("@gcds-core/components-react", () => ({
 
 const PASSPORT = {
   key: "PASSPORT",
-  name_en: "Passport",
+  name_en: "Canadian passport",
   name_fr: "Passeport",
   options: [
     {
@@ -134,6 +141,7 @@ describe("VisitCanadaPost (Select your ID)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFlags.devOnlyFeature = true;
+    mockRelyingPartyInfo.relyingPartyName = "RP Name";
     mockGetIdentityDocuments.mockResolvedValue([PASSPORT]);
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
       configurable: true,
@@ -157,20 +165,14 @@ describe("VisitCanadaPost (Select your ID)", () => {
       "PERMANENT_RESIDENT_CARD",
       "INDIAN_STATUS_CARD",
       "COMBO_CARD",
-      "noIds",
     ]);
-    expect(screen.getByLabelText("Passport")).toBeInTheDocument();
-    expect(
-      screen.getByText("Canadian and international accepted"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("Only valid for Quebec and British Columbia"),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Canadian passport")).toBeInTheDocument();
+    expect(screen.getByText("Only valid for Quebec")).toBeInTheDocument();
     expect(
       screen.getByText("Only valid for Alberta and British Columbia"),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText("I don't have any of those IDs"),
+      screen.getByRole("link", { name: t("CanadaPostSelectId.noIds") }),
     ).toBeInTheDocument();
     expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
   });
@@ -202,7 +204,7 @@ describe("VisitCanadaPost (Select your ID)", () => {
   it("navigates to the complete identity proofing page when No is selected and Continue is clicked", () => {
     render(<VisitCanadaPost />);
 
-    fireEvent.click(screen.getByLabelText("Passport"));
+    fireEvent.click(screen.getByLabelText("Canadian passport"));
     fireEvent.click(
       screen.getByRole("radio", {
         name: t("VisitCanadaPost.noOption"),
@@ -221,19 +223,34 @@ describe("VisitCanadaPost (Select your ID)", () => {
   it("renders the external learn-more link immediately after the visit steps", () => {
     render(<VisitCanadaPost />);
 
-    const returnToServiceInstructions = screen.getByText(
-      t("VisitCanadaPost.returnToServiceInstructions", { rpName: "RP Name" }),
+    const rpName = screen.getByText("RP Name", { selector: "strong" });
+    const returnToServiceInstructions = rpName.parentElement;
+    expect(returnToServiceInstructions).toHaveTextContent(
+      "Sign back in to RP Name once done to access the service.",
     );
     const learnMoreLink = screen.getByRole("link", {
       name: t("VisitCanadaPost.learnMoreLink"),
     });
 
-    expect(learnMoreLink).toHaveAttribute("href", "#");
+    expect(learnMoreLink).toHaveAttribute(
+      "href",
+      "https://login.canada.ca/en/users/",
+    );
     expect(learnMoreLink).toHaveAttribute("data-external", "true");
     expect(
       returnToServiceInstructions.compareDocumentPosition(learnMoreLink) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("uses the fallback RP name when no relying party name is available", () => {
+    mockRelyingPartyInfo.relyingPartyName = "";
+
+    render(<VisitCanadaPost />);
+
+    expect(
+      screen.getByText("RP Name", { selector: "strong" }),
+    ).toBeInTheDocument();
   });
 
   it("requires an ID selection before continuing", () => {
@@ -285,16 +302,16 @@ describe("VisitCanadaPost (Select your ID)", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("navigates back to the method selection when the user has none of the IDs", () => {
+  it("navigates to the not-ready page when the user has none of the IDs", () => {
     render(<VisitCanadaPost />);
 
-    selectYesToNonExpiredId();
-    fireEvent.click(screen.getByLabelText("I don't have any of those IDs"));
-    fireEvent.click(screen.getByTestId("continue-button"));
+    fireEvent.click(
+      screen.getByRole("link", { name: t("CanadaPostSelectId.noIds") }),
+    );
 
     expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith(
-      "/en/identity-verification/start/in-person",
+      "/en/identity-verification/start/not-ready",
     );
   });
 
@@ -307,14 +324,14 @@ describe("VisitCanadaPost (Select your ID)", () => {
     );
     render(<VisitCanadaPost />);
 
-    fireEvent.click(screen.getByLabelText("Passport"));
+    fireEvent.click(screen.getByLabelText("Canadian passport"));
     selectYesToNonExpiredId();
     fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(mockGetIdentityDocuments).toHaveBeenCalledWith(["PASSPORT"]);
     expect(
       await screen.findByRole("heading", {
-        name: t("CanadaPostSelectId.loading"),
+        name: "Loading...",
       }),
     ).toBeInTheDocument();
 
@@ -382,7 +399,7 @@ describe("VisitCanadaPost (Select your ID)", () => {
     mockGetIdentityDocuments.mockResolvedValue([document]);
     render(<VisitCanadaPost />);
 
-    fireEvent.click(screen.getByLabelText("Passport"));
+    fireEvent.click(screen.getByLabelText("Canadian passport"));
     selectYesToNonExpiredId();
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -414,7 +431,7 @@ describe("VisitCanadaPost (Select your ID)", () => {
     arrange();
     render(<VisitCanadaPost />);
 
-    fireEvent.click(screen.getByLabelText("Passport"));
+    fireEvent.click(screen.getByLabelText("Canadian passport"));
     selectYesToNonExpiredId();
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -427,16 +444,18 @@ describe("VisitCanadaPost (Select your ID)", () => {
         .filter(
           (radio) => radio.closest("fieldset")?.id === "select-id-radios",
         ),
-    ).toHaveLength(8);
+    ).toHaveLength(7);
     expect(screen.getByTestId("continue-button")).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("goes back when choosing a different method", () => {
+  it("navigates to prove identity in-person when choosing a different method", () => {
     render(<VisitCanadaPost />);
 
     fireEvent.click(screen.getByTestId("back-button"));
 
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/identity-verification/start/in-person",
+    );
   });
 });

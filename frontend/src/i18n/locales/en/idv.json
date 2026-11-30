@@ -24,7 +24,7 @@
     "heading": "Get ready to visit a Service Canada Centre",
     "intro1": "Choose your ID and enter your details to get a verification code which is valid for 30 days.",
     "intro2": "Bring the code and your ID to any Service Canada Centre, where an agent will check your identity.",
-    "intro3": "Sign back in to {{rpName}} once done to access the service.",
+    "intro3": "Sign back in to <bold>{{rpName}}</bold> once done to access the service.",
     "nonExpiredIdTitle": "Can you bring a non-expired ID?",
     "nonExpiredIdHint": "ID must be valid when you visit the Service Canada Centre",
     "yesOption": "Yes",
@@ -50,7 +50,7 @@
       },
       "photoIDHealthCard": {
         "label": "Provincial/Territorial Health card",
-        "hint": "Only valid for Quebec and British Columbia"
+        "hint": "Only valid for Quebec"
       },
       "canadianPRCard": {
         "label": "Permanent resident card"
@@ -110,9 +110,10 @@
   },
   "VisitCanadaPost": {
     "heading": "Get ready to visit a Canada Post location",
+    "fallbackRpName": "RP Name",
     "verificationBarcodeInstructions": "Choose your ID and enter your details to get a verification barcode which is valid for 30 days. ",
     "canadaPostVisitInstruction": "Bring the barcode, your ID and proof of address to any Canada Post, where an agent will check your identity.",
-    "returnToServiceInstructions": "Sign back in to {{rpName}} once done to access the service.",
+    "returnToServiceInstructions": "Sign back in to <bold>{{rpName}}</bold> once done to access the service.",
     "step3": "Bring your code and selected photo ID to any Canada Post.",
     "step4": "A service agent will verify your identity, once done, sign back in to {{rpName}} to continue.",
     "nonExpiredIdTitle": "Can you bring a non-expired ID?",
@@ -123,7 +124,7 @@
     "selectIdLabel": "What ID do you have?",
     "selectIdDropdownDefaultValue": "Select option",
     "enterInfoHeading": "Enter your ID details",
-    "idHint": "You will need to bring this ID to your in-person visit",
+    "idHint": "You must bring the valid and original ID",
     "idExpirationLabel": "When does it expire?",
     "givenNameLabel": "First name",
     "givenNameHint": "Must match what is on your official ID",
@@ -134,6 +135,9 @@
     "dobErrorInvalid": "Enter a valid date of birth.",
     "dobErrorYear": "Year must be after 1900.",
     "dobErrorFuture": "Date of birth cannot be in the future.",
+    "addressHeading": "What is your address",
+    "addressDescription": "Must match what is on your proof of address.",
+    "addressDescriptionWithAddress": "Must match what is on your ID.",
     "addressLabel": "Address",
     "addressHint": "Enter your street address",
     "provinceLabel": "Province/ Territory",
@@ -146,32 +150,31 @@
   },
   "CanadaPostSelectId": {
     "legend": "Select your ID",
-    "loading": "Loading your ID details...",
+    "loading": "Loading...",
     "loadErrorTitle": "We couldn't load the details for this ID",
     "loadErrorMessage": "Please try again or choose a different method.",
     "documents": {
       "PASSPORT": {
-        "label": "Passport",
-        "hint": "Canadian and international accepted"
+        "label": "Canadian passport"
       },
       "DRIVERS_LICENCE": {
         "label": "Provincial/Territorial driver's licence"
       },
       "PROVINCIAL_PHOTO_ID": {
-        "label": "Provincial/Territorial photo ID/service card"
+        "label": "Provincial/Territorial photo ID or services card"
       },
       "PROVINCIAL_HEALTH_CARD": {
-        "label": "Health card",
-        "hint": "Only valid for Quebec and British Columbia"
+        "label": "Provincial/Territorial Health card",
+        "hint": "Only valid for Quebec"
       },
       "PERMANENT_RESIDENT_CARD": {
-        "label": "Canadian PR card"
+        "label": "Permanent resident card"
       },
       "INDIAN_STATUS_CARD": {
         "label": "Secure Certificate of Indian Status"
       },
       "COMBO_CARD": {
-        "label": "Combo card",
+        "label": "Provincial/Territorial combination driver’s licence/health cards",
         "hint": "Only valid for Alberta and British Columbia"
       }
     },
@@ -338,7 +341,7 @@
     "cantProveNowOption": "Need more time or a different way in",
     "cantProveNowHint": "Sign out and come back when you're ready, or find out about other ways to access {{rpName}}.",
     "radioOnlineLabel": "Do it online",
-    "documentScanningOption": "Selfie and photo of your ID",
+    "documentScanningOption": "Self-photo and ID check",
     "hintDocumentScanningOption": "You will be asked to take a photo of yourself and then your government issued photo ID with your phone camera.",
     "signBackInNotice": "You will need to sign back in to your {{appName}} after proving your identity in person to confirm the proofing process.",
     "provincialPartnerOption": "Use your provincial sign in",
@@ -367,7 +370,7 @@
     "signingOut": "Signing you out...",
     "signOutFailed": "Failed to sign you out. Redirecting...",
     "noDocumentsNoticeHeader": "Don't have the required documents for identity proofing?",
-    "noDocumentsNoticeText": "If you don’t have an acceptable ID, find other ways to access the service by contacting ",
+    "noDocumentsNoticeText": "If you don’t have an acceptable, non-expired ID, find other ways to access the service by contacting ",
     "noDocumentsNoticeTextContd": "",
     "contactLink": "{{rpServicePortal}}"
   },

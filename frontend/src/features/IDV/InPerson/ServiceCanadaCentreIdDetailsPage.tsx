@@ -19,6 +19,7 @@ import {
 } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import type { ApprovedDocumentValue } from "../data/approvedDocuments";
+import { getSimpleApprovedDocName } from "../data/identityDocuments";
 import IdentityApplicantFields from "./IdentityApplicantFields";
 import {
   getAddressRequiredMessage,
@@ -105,22 +106,17 @@ export default function ServiceCanadaCentreIdDetailsPage() {
   }
 
   const isDriverLicence = idType === "driverLicence";
-  const isPassport = idType === "passport";
   const showAddressFields =
-    isDriverLicence ||
-    idType === "photoIDHealthCard" ||
-    idType === "photoIDServiceCard";
+    idType === "driverLicence" ||
+    idType === "photoIDServiceCard" ||
+    idType === "COMBO_CARD";
   const { errorCodes } = getCanadaPostIdDetailsValidation(formData, {
     showCountry: false,
     showProvince: isDriverLicence,
+    requireAddressFields: false,
   });
-  // Service Canada does not collect expiry dates and only requires driver addresses.
+  // Service Canada does not collect expiry dates
   delete errorCodes.idExpiryDate;
-  if (!isDriverLicence) {
-    delete errorCodes.address;
-    delete errorCodes.cityTown;
-    delete errorCodes.postalCode;
-  }
   const isFormValid = Object.keys(errorCodes).length === 0;
   const dobMessages = getSharedDateOfBirthMessages(t);
   const errorMessages: Record<keyof CanadaPostIdDetailsErrorCodes, string> = {
@@ -204,6 +200,7 @@ export default function ServiceCanadaCentreIdDetailsPage() {
         idType,
         verificationExpiresAt: response.data.verificationExpiresAt,
         verificationValidityDays: response.data.verificationValidityDays,
+        formData,
       },
     });
   };
@@ -235,11 +232,9 @@ export default function ServiceCanadaCentreIdDetailsPage() {
         <GcdsGrid columns="1" gap="450">
           <GcdsContainer>
             <GcdsHeading tag="h1">
-              {isDriverLicence
-                ? "Enter your driver licence details"
-                : isPassport
-                  ? "Enter your passport details"
-                  : t("ServiceCanadaCentre.enterDetailsHeading")}
+              {idType
+                ? `Enter your ${getSimpleApprovedDocName(idType, currentLanguage)} details`
+                : t("ServiceCanadaCentre.enterDetailsHeading")}
             </GcdsHeading>
             {hasSubmitted && !isFormValid ? (
               <ErrorSummaryWithFocus
@@ -276,9 +271,8 @@ export default function ServiceCanadaCentreIdDetailsPage() {
                   ? dobMessages[errorCodes.dateOfBirth].inline
                   : ""
               }
-              showIdExpiry={false}
               showAddressFields={showAddressFields}
-              requireAddressFields={isDriverLicence}
+              requireAddressFields={false}
               updateField={updateField}
               provinceField={provinceSelect}
             />
@@ -303,7 +297,7 @@ export default function ServiceCanadaCentreIdDetailsPage() {
               buttonRole="secondary"
               onGcdsClick={(event: Event) => {
                 event.preventDefault();
-                navigate(-1);
+                navigate(serviceCanadaCentrePage);
               }}
             >
               {t("ServiceCanadaCentre.backButton")}

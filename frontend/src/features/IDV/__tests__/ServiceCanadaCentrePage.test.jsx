@@ -286,6 +286,9 @@ describe("ServiceCanadaCentre pages", () => {
       }),
     ).toBeInTheDocument();
     expect(
+      screen.getByText("RP Name", { selector: "strong" }),
+    ).toBeInTheDocument();
+    expect(
       screen.getByRole("radio", { name: /passport/i }),
     ).toBeInTheDocument();
     expect(
@@ -316,9 +319,7 @@ describe("ServiceCanadaCentre pages", () => {
       "indianStatus",
       "COMBO_CARD",
     ]);
-    expect(
-      screen.getByText("Only valid for Quebec and British Columbia"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Only valid for Quebec")).toBeInTheDocument();
     expect(
       screen.getByText("Only valid for Alberta and British Columbia"),
     ).toBeInTheDocument();
@@ -327,6 +328,11 @@ describe("ServiceCanadaCentre pages", () => {
         name: "Learn more about verifying at Service Canada Centre.",
       }),
     ).toHaveAttribute("data-external", "true");
+    expect(
+      screen.getByRole("link", {
+        name: "Learn more about verifying at Service Canada Centre.",
+      }),
+    ).toHaveAttribute("href", "https://login.canada.ca/en/users/");
     expect(
       screen.queryByTestId("id-expiry-date-input"),
     ).not.toBeInTheDocument();
@@ -436,7 +442,7 @@ describe("ServiceCanadaCentre pages", () => {
     expect(screen.queryByTestId("error-summary")).not.toBeInTheDocument();
   });
 
-  it("returns to method selection when the user has none of the listed IDs", () => {
+  it("navigates to the not-ready page when the user has none of the listed IDs", () => {
     render(<ServiceCanadaCentrePage />);
 
     fireEvent.click(
@@ -444,17 +450,19 @@ describe("ServiceCanadaCentre pages", () => {
     );
 
     expect(mockNavigate).toHaveBeenCalledWith(
-      "/en/identity-verification/in-person",
+      expect.stringContaining("/not-ready"),
     );
     expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
   });
 
-  it("calls navigate(-1) when Back button is clicked", () => {
+  it("navigates to prove identity in-person page when Choose different method button is clicked", () => {
     render(<ServiceCanadaCentrePage />);
 
     fireEvent.click(screen.getByTestId("back-button"));
 
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/identity-verification/in-person",
+    );
   });
 
   it("keeps ID labels in English when French translations were not provided", async () => {
@@ -479,7 +487,7 @@ describe("ServiceCanadaCentre pages", () => {
     render(<ServiceCanadaCentreIdDetailsPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your passport details" }),
+      screen.getByRole("heading", { name: "Enter your Passport details" }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("first-name-input")).toHaveAttribute(
       "hint",
@@ -545,7 +553,7 @@ describe("ServiceCanadaCentre pages", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Enter your driver licence details",
+        name: "Enter your Driver's Licence details",
       }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("address-input")).toHaveAttribute(
@@ -620,16 +628,16 @@ describe("ServiceCanadaCentre pages", () => {
     render(<ServiceCanadaCentreIdDetailsPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your ID details" }),
+      screen.getByRole("heading", { name: "Enter your Health card details" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId("id-expiry-date-input"),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
-    expect(screen.getByTestId("address-input")).not.toBeRequired();
-    expect(screen.getByTestId("city-town-input")).not.toBeRequired();
-    expect(screen.getByTestId("select-province")).not.toBeRequired();
-    expect(screen.getByTestId("postal-code-input")).not.toBeRequired();
+    expect(screen.queryByTestId("address-input")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("city-town-input")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("select-province")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("postal-code-input")).not.toBeInTheDocument();
     expect(screen.getByTestId("first-name-input")).toHaveAttribute(
       "hint",
       "Must match what is on your official ID",

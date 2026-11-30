@@ -8,8 +8,24 @@ import { ONLINE_IDV_METHOD } from "../components/methods";
 // Mocks
 // ────────────────────────────────────────────────
 vi.mock("@gcds-core/components-react", () => ({
-  GcdsRadios: ({ name, legend, options, value, onGcdsChange }) => (
-    <fieldset data-testid="gcds-radios" data-name={name} data-value={value}>
+  GcdsRadios: ({
+    name,
+    legend,
+    options,
+    value,
+    onGcdsChange,
+    "aria-invalid": ariaInvalid,
+    "aria-describedby": ariaDescribedby,
+    errorMessage,
+  }) => (
+    <fieldset
+      data-testid="gcds-radios"
+      data-name={name}
+      data-value={value}
+      data-invalid={ariaInvalid}
+      data-describedby={ariaDescribedby}
+      data-error-message={errorMessage}
+    >
       <legend>{legend}</legend>
       {options.map((opt) => (
         <label key={opt.id}>
@@ -34,6 +50,9 @@ vi.mock("@gcds-core/components-react", () => ({
       ))}
     </fieldset>
   ),
+  GcdsErrorMessage: ({ children, messageId }) => (
+    <div id={`error-message-${messageId}`}>{children}</div>
+  ),
 }));
 
 // ────────────────────────────────────────────────
@@ -54,7 +73,7 @@ describe("OnlineRadioButtons", () => {
   it("renders document scanning option", () => {
     render(<OnlineRadioButtons {...defaultProps} />);
 
-    expect(screen.getByText("Selfie and photo of your ID")).toBeInTheDocument();
+    expect(screen.getByText("Self-photo and ID check")).toBeInTheDocument();
   });
 
   it("renders provincial partner option", () => {
@@ -78,6 +97,27 @@ describe("OnlineRadioButtons", () => {
     ).toBeInTheDocument();
   });
 
+  it("associates the validation message without using aria-description", () => {
+    const errorMessage = "Select an option";
+    render(
+      <OnlineRadioButtons {...defaultProps} errorMessage={errorMessage} />,
+    );
+
+    const radios = screen.getByTestId("gcds-radios");
+    const error = screen.getByText(errorMessage);
+
+    expect(radios).toHaveAttribute("data-invalid", "true");
+    expect(radios).toHaveAttribute(
+      "data-describedby",
+      "error-message-online-idv-method-error",
+    );
+    expect(radios).not.toHaveAttribute("data-error-message");
+    expect(error).toHaveAttribute(
+      "id",
+      "error-message-online-idv-method-error",
+    );
+  });
+
   it("marks document scanning as checked when selected", () => {
     render(
       <OnlineRadioButtons
@@ -89,7 +129,7 @@ describe("OnlineRadioButtons", () => {
     );
 
     const radio = screen.getByRole("radio", {
-      name: /Selfie and photo of your ID/,
+      name: /Self-photo and ID check/,
     });
     expect(radio).toBeChecked();
   });
@@ -160,7 +200,7 @@ describe("OnlineRadioButtons", () => {
     );
 
     const radio = screen.getByRole("radio", {
-      name: /Selfie and photo of your ID/,
+      name: /Self-photo and ID check/,
     });
     fireEvent.click(radio);
 
