@@ -168,7 +168,9 @@ export default function CanadaPostIdDetailsPage() {
   );
 
   const dobMessages = getSharedDateOfBirthMessages(t);
-  const errorMessages: Partial<Record<keyof CanadaPostIdDetailsErrorCodes, string>> = {
+  const errorMessages: Partial<
+    Record<keyof CanadaPostIdDetailsErrorCodes, string>
+  > = {
     idExpiryDate:
       errorCodes.idExpiryDate === "too_soon"
         ? getIdExpiryTooSoonMessage(t)
@@ -192,7 +194,12 @@ export default function CanadaPostIdDetailsPage() {
 
   const summaryErrors = Object.fromEntries(
     (Object.keys(FIELD_IDS) as (keyof CanadaPostIdDetailsErrorCodes)[])
-      .filter((field) => field !== "documentOptionId" && errorCodes[field] && errorMessages[field])
+      .filter(
+        (field) =>
+          field !== "documentOptionId" &&
+          errorCodes[field] &&
+          errorMessages[field],
+      )
       .map((field) => [`#${FIELD_IDS[field]}`, errorMessages[field]!]),
   );
 
@@ -223,7 +230,13 @@ export default function CanadaPostIdDetailsPage() {
     ) {
       navigate(
         path(PAGES.idvCanadaPostProofOfAddressPage, { language, journeyType }),
-        { state: { document: selectedDocument, formData, proofOfAddress: locationState?.proofOfAddress } },
+        {
+          state: {
+            document: selectedDocument,
+            formData,
+            proofOfAddress: locationState?.proofOfAddress,
+          },
+        },
       );
       return;
     }
@@ -334,7 +347,7 @@ export default function CanadaPostIdDetailsPage() {
               id={FIELD_IDS.firstName}
               inputId={FIELD_IDS.firstName}
               name={FIELD_IDS.firstName}
-              lang={currentLanguage}  
+              lang={currentLanguage}
               label={t("VisitCanadaPost.givenNameLabel")}
               hint={t("VisitCanadaPost.givenNameHint")}
               value={formData.firstName}
