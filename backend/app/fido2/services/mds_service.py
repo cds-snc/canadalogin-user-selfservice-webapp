@@ -253,12 +253,7 @@ def _parse_mds3_blob(blob_jwt: bytes, cert_bytes: bytes) -> dict[str, dict[str, 
             "user_verification_details": "userVerificationDetails",
             "attachment_hint": "attachmentHint",
         }
-        missing_fields = [
-            json_name
-            for field_name, json_name in optional_fields.items()
-            if field_name in error
-        ]
-        if not missing_fields:
+        if not any(field_name in error for field_name in optional_fields):
             raise
 
         # fido2 2.2.1 verifies the JWT before deserializing it, but requires
@@ -269,7 +264,7 @@ def _parse_mds3_blob(blob_jwt: bytes, cert_bytes: bytes) -> dict[str, dict[str, 
         for entry in payload_data.get("entries", []):
             statement = entry.get("metadataStatement")
             if isinstance(statement, dict):
-                for field in missing_fields:
+                for field in optional_fields.values():
                     if statement.get(field) is None:
                         statement[field] = []
                         defaulted_field = True
