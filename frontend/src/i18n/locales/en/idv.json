@@ -397,7 +397,7 @@
     "photoIDHealthCard": "Provincial/Territorial Photo ID Health Card",
     "photoIDServiceCard": "Provincial/Territorial Photo ID Service Card",
     "passport": "Canadian Passport",
-    "canadianPRCard": "Canadian PR Card",
+    "canadianPRCard": "Canadian Permanent Resident Card",
     "indianStatus": "Secure Certificate of Indian Status",
     "COMBO_CARD": "Provincial/Territorial combination driver's licence/health cards",
     "noIds": "I don't have any of these IDs"
