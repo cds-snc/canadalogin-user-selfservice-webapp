@@ -291,13 +291,6 @@ export default function CanadaPostIdDetailsPage() {
     );
   };
 
-  const headingKey =
-    variant === "passport"
-      ? "CanadaPostIdDetails.passportHeading"
-      : variant === "driverLicence"
-        ? "CanadaPostIdDetails.driverLicenceHeading"
-        : "CanadaPostIdDetails.defaultHeading";
-
   const issuerLabel =
     variant === "passport"
       ? t("CanadaPostIdDetails.passportCountryLabel")

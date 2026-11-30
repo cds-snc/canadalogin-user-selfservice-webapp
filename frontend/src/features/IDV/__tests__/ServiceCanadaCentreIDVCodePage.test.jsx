@@ -240,9 +240,7 @@ describe("ServiceCanadaCentreIDVCodePage", () => {
       screen.getByText("Your code (printed or on your phone) within 30 days"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Your valid and original Canadian passport",
-      ),
+      screen.getByText("Your valid and original Canadian passport"),
     ).toBeInTheDocument();
   });
 
