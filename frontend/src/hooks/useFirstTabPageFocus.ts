@@ -87,9 +87,6 @@ export const useFirstTabPageFocus = ({
   const forceInterceptNextTabRef = useRef(false);
   // Tracks the current top focus target so we can detect view swaps on the same URL.
   const lastFocusTargetRef = useRef<HTMLElement | null>(null);
-  // Set when pointer interaction originates in main content. We only disable
-  // first-Tab interception for explicit pointer-driven focus changes.
-  const pointerStartedInMainContentRef = useRef(false);
 
   // Recompute top target and re-arm first-Tab handling when in-page content changes.
   // This covers wizard-style flows that swap components without changing the route.
@@ -119,15 +116,12 @@ export const useFirstTabPageFocus = ({
     if (!enabled) {
       shouldHandleFirstTabRef.current = false;
       forceInterceptNextTabRef.current = false;
-      pointerStartedInMainContentRef.current = false;
       return;
     }
 
     // On route/query/hash changes, enable first-Tab behavior unless this is hash navigation.
     shouldHandleFirstTabRef.current = !hash;
     forceInterceptNextTabRef.current = !hash;
-    // Navigation boundaries should clear pointer intent from the previous view.
-    pointerStartedInMainContentRef.current = false;
 
     // Wait one frame so the route content has rendered before calculating the top target.
     const frameId = window.requestAnimationFrame(() => {
@@ -170,34 +164,7 @@ export const useFirstTabPageFocus = ({
       return;
     }
 
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target;
-
-      if (!(target instanceof Element)) {
-        pointerStartedInMainContentRef.current = false;
-        return;
-      }
-
-      pointerStartedInMainContentRef.current = isWithinMainContent(
-        target,
-        mainContentId,
-      );
-    };
-
-    window.addEventListener("pointerdown", onPointerDown, true);
-
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown, true);
-    };
-  }, [enabled, mainContentId]);
-
-  useEffect(() => {
-    if (!enabled) {
-      return;
-    }
-
-    // If focus lands in the current page content (for example via mouse click),
-    // preserve native Tab order and stop forcing first-Tab interception.
+    // Once focus enters current page content, preserve native Tab order.
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
 
@@ -206,15 +173,8 @@ export const useFirstTabPageFocus = ({
       }
 
       if (!isWithinMainContent(target, mainContentId)) {
-        pointerStartedInMainContentRef.current = false;
         return;
       }
-
-      if (!pointerStartedInMainContentRef.current) {
-        return;
-      }
-
-      pointerStartedInMainContentRef.current = false;
 
       forceInterceptNextTabRef.current = false;
       shouldHandleFirstTabRef.current = false;
@@ -259,9 +219,11 @@ export const useFirstTabPageFocus = ({
         activeElement &&
         activeElement !== document.body &&
         activeElement !== document.documentElement &&
-        !forceInterceptNextTabRef.current
+        (isWithinMainContent(activeElement, mainContentId) ||
+          !forceInterceptNextTabRef.current)
       ) {
         shouldHandleFirstTabRef.current = false;
+        forceInterceptNextTabRef.current = false;
         return;
       }
 
