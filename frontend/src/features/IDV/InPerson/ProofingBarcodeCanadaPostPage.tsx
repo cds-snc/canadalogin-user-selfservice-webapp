@@ -178,7 +178,10 @@ export default function ProofingBarcodeCanadaPostPage() {
                 <li>{t("ProofingBarcodeCanadaPost.whatToBringCode")}</li>
                 <li>
                   {t("ProofingBarcodeCanadaPost.whatToBringId", {
-                    idSelected: idSelected,
+                    idSelected:
+                      currentLanguage === AVAILABLE_LANGUAGES.fr
+                        ? idSelected.toLocaleLowerCase("fr")
+                        : idSelected,
                   })}
                 </li>
                 {proofOfAddressRequired && (

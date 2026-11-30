@@ -230,86 +230,86 @@ export default function ServiceCanadaCentreIdDetailsPage() {
   return (
     <GcdsContainer role="main">
       <form>
-          <GcdsContainer>
-            <GcdsHeading tag="h1">
-              {idType
-                ? `Enter your ${
-                    currentLanguage === AVAILABLE_LANGUAGES.fr
-                      ? getSimpleApprovedDocName(
-                          idType,
-                          currentLanguage,
-                        ).toLocaleLowerCase("fr")
-                      : getSimpleApprovedDocName(idType, currentLanguage)
-                  } details`
-                : t("ServiceCanadaCentre.enterDetailsHeading")}
-            </GcdsHeading>
-            {hasSubmitted && !isFormValid ? (
-              <ErrorSummaryWithFocus
-                key={summaryFocusTrigger}
-                id={ERROR_SUMMARY_ID}
-                errorMessage={getValidationSummaryHeading(t)}
-                errorLinks={summaryErrors}
-                language={currentLanguage}
-              />
-            ) : null}
-          </GcdsContainer>
-
-          <GcdsContainer>
-            <IdentityApplicantFields
-              formData={formData}
-              currentLanguage={currentLanguage}
-              labels={{
-                idExpiry: t("ServiceCanadaCentre.idExpirationLabel"),
-                idExpiryHint: t("ServiceCanadaCentre.idExpiryHint"),
-                firstName: t("ServiceCanadaCentre.firstNameLabel"),
-                firstNameHint: t("ServiceCanadaCentre.firstNameHint"),
-                lastName: t("ServiceCanadaCentre.lastNameLabel"),
-                lastNameHint: t("ServiceCanadaCentre.lastNameHint"),
-                dateOfBirth: t("ServiceCanadaCentre.dateOfBirthdayLabel"),
-                address: t("ServiceCanadaCentre.addressLabel"),
-                addressHint: t("ServiceCanadaCentre.addressHint"),
-                cityTown: t("ServiceCanadaCentre.cityTownLabel"),
-                postalCode: t("ServiceCanadaCentre.postalcodeLabel"),
-                postalCodeHint: t("ServiceCanadaCentre.postalcodeHint"),
-              }}
-              fieldError={fieldError}
-              dateOfBirthError={
-                hasSubmitted && errorCodes.dateOfBirth
-                  ? dobMessages[errorCodes.dateOfBirth].inline
-                  : ""
-              }
-              showAddressFields={showAddressFields}
-              requireAddressFields={false}
-              updateField={updateField}
-              provinceField={provinceSelect}
+        <GcdsContainer>
+          <GcdsHeading tag="h1">
+            {idType
+              ? `Enter your ${
+                  currentLanguage === AVAILABLE_LANGUAGES.fr
+                    ? getSimpleApprovedDocName(
+                        idType,
+                        currentLanguage,
+                      ).toLocaleLowerCase("fr")
+                    : getSimpleApprovedDocName(idType, currentLanguage)
+                } details`
+              : t("ServiceCanadaCentre.enterDetailsHeading")}
+          </GcdsHeading>
+          {hasSubmitted && !isFormValid ? (
+            <ErrorSummaryWithFocus
+              key={summaryFocusTrigger}
+              id={ERROR_SUMMARY_ID}
+              errorMessage={getValidationSummaryHeading(t)}
+              errorLinks={summaryErrors}
+              language={currentLanguage}
             />
-          </GcdsContainer>
+          ) : null}
+        </GcdsContainer>
 
-          <GcdsGrid
-            columns="1"
-            columnsDesktop="max-content max-content"
-            gap="200"
+        <GcdsContainer>
+          <IdentityApplicantFields
+            formData={formData}
+            currentLanguage={currentLanguage}
+            labels={{
+              idExpiry: t("ServiceCanadaCentre.idExpirationLabel"),
+              idExpiryHint: t("ServiceCanadaCentre.idExpiryHint"),
+              firstName: t("ServiceCanadaCentre.firstNameLabel"),
+              firstNameHint: t("ServiceCanadaCentre.firstNameHint"),
+              lastName: t("ServiceCanadaCentre.lastNameLabel"),
+              lastNameHint: t("ServiceCanadaCentre.lastNameHint"),
+              dateOfBirth: t("ServiceCanadaCentre.dateOfBirthdayLabel"),
+              address: t("ServiceCanadaCentre.addressLabel"),
+              addressHint: t("ServiceCanadaCentre.addressHint"),
+              cityTown: t("ServiceCanadaCentre.cityTownLabel"),
+              postalCode: t("ServiceCanadaCentre.postalcodeLabel"),
+              postalCodeHint: t("ServiceCanadaCentre.postalcodeHint"),
+            }}
+            fieldError={fieldError}
+            dateOfBirthError={
+              hasSubmitted && errorCodes.dateOfBirth
+                ? dobMessages[errorCodes.dateOfBirth].inline
+                : ""
+            }
+            showAddressFields={showAddressFields}
+            requireAddressFields={false}
+            updateField={updateField}
+            provinceField={provinceSelect}
+          />
+        </GcdsContainer>
+
+        <GcdsGrid
+          columns="1"
+          columnsDesktop="max-content max-content"
+          gap="200"
+        >
+          <GcdsButton
+            type="button"
+            onGcdsClick={(event: Event) => {
+              event.preventDefault();
+              void onContinue();
+            }}
           >
-            <GcdsButton
-              type="button"
-              onGcdsClick={(event: Event) => {
-                event.preventDefault();
-                void onContinue();
-              }}
-            >
-              {t("ServiceCanadaCentre.continueButton")}
-            </GcdsButton>
-            <GcdsButton
-              type="button"
-              buttonRole="secondary"
-              onGcdsClick={(event: Event) => {
-                event.preventDefault();
-                navigate(serviceCanadaCentrePage);
-              }}
-            >
-              {t("ServiceCanadaCentre.backButton")}
-            </GcdsButton>
-          </GcdsGrid>
+            {t("ServiceCanadaCentre.continueButton")}
+          </GcdsButton>
+          <GcdsButton
+            type="button"
+            buttonRole="secondary"
+            onGcdsClick={(event: Event) => {
+              event.preventDefault();
+              navigate(serviceCanadaCentrePage);
+            }}
+          >
+            {t("ServiceCanadaCentre.backButton")}
+          </GcdsButton>
+        </GcdsGrid>
       </form>
     </GcdsContainer>
   );
