@@ -6,6 +6,7 @@ import dataclasses
 import datetime
 import enum
 import json
+from base64 import urlsafe_b64encode
 from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
 
@@ -16,6 +17,7 @@ from app.fido2.services.mds_service import (
     GLOBALSIGN_ROOT_CERT_URL,
     MDS3_URL,
     REDIS_MDS_TTL,
+    _parse_mds3_blob,
     _to_json_safe,
 )
 from app.config import _BUNDLED_GLOBALSIGN_CERT_PATH
@@ -49,6 +51,11 @@ def _make_redis_mock(stored_data: dict | None = None) -> AsyncMock:
         redis.get.return_value = None
     redis.set.return_value = True
     return redis
+
+
+def _encode_blob_payload(payload: dict) -> bytes:
+    encoded_payload = urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=")
+    return b"header." + encoded_payload + b".signature"
 
 
 # ---------------------------------------------------------------------------
@@ -126,6 +133,57 @@ def test_to_json_safe_dataclass_asdict():
         "name": "test",
         "inner": {"uid": "adce0002-35bc-c60a-648b-0b25f1f05503"},
     }
+
+
+def test_parse_mds3_blob_defaults_omitted_optional_statement_fields():
+    payload = {
+        "legalHeader": "test",
+        "no": 1,
+        "nextUpdate": "2025-01-01",
+        "entries": [
+            {
+                "aaguid": SAMPLE_AAGUID,
+                "statusReports": [],
+                "timeOfLastStatusChange": "2025-01-01",
+                "metadataStatement": {
+                    "description": "Test authenticator",
+                    "authenticatorVersion": 1,
+                    "schema": 3,
+                    "upv": [],
+                    "attestationTypes": [],
+                    "keyProtection": [],
+                    "matcherProtection": [],
+                    "tcDisplay": [],
+                    "attestationRootCertificates": [],
+                },
+            }
+        ],
+    }
+    blob = _encode_blob_payload(payload)
+
+    with patch(
+        "app.fido2.services.mds_service.parse_blob",
+        side_effect=TypeError(
+            "MetadataStatement.__init__() missing 2 required positional arguments: "
+            "'user_verification_details' and 'attachment_hint'"
+        ),
+    ) as mock_parse_blob:
+        metadata = _parse_mds3_blob(blob, b"test-cert")
+
+    mock_parse_blob.assert_called_once_with(blob, b"test-cert")
+    statement = metadata[SAMPLE_AAGUID]
+    assert statement["user_verification_details"] == []
+    assert statement["attachment_hint"] == []
+    assert statement["is_known"] is True
+
+
+def test_parse_mds3_blob_does_not_suppress_signature_errors():
+    with patch(
+        "app.fido2.services.mds_service.parse_blob",
+        side_effect=ValueError("Invalid signature"),
+    ):
+        with pytest.raises(ValueError, match="Invalid signature"):
+            _parse_mds3_blob(b"header.payload.signature", b"test-cert")
 
 
 # ---------------------------------------------------------------------------
