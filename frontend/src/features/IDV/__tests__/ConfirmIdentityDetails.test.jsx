@@ -165,7 +165,7 @@ describe("ConfirmIdentityDetails", () => {
   });
 
   it("shows sample review details for the mock QR journey without fetching real claims", () => {
-    mockLocationState = { mockProofing: true };
+    mockLocationState = { mockProofing: true, idType: "passport" };
     render(<ConfirmIdentityDetails />);
 
     expect(screen.getByText("Alex Morgan")).toBeInTheDocument();
@@ -179,9 +179,13 @@ describe("ConfirmIdentityDetails", () => {
     expect(
       screen.getByRole("heading", { name: "Source of information" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Canadian Passport")).toBeInTheDocument();
     expect(
-      screen.getByText("Ontario driver's licence: Expires August 14, 2030"),
-    ).toBeInTheDocument();
+      screen.queryByText("Ontario driver's licence"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Expires August 14, 2030/),
+    ).not.toBeInTheDocument();
     expect(identityVerificationApi.getClaims).not.toHaveBeenCalled();
   });
 

@@ -323,7 +323,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
   it("continues verification with the Canada Post method", () => {
     render(
-      <TestWrapper>
+      <TestWrapper entryState={{ idSelected: "passport" }}>
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
@@ -334,7 +334,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
     expect(mockNavigate).toHaveBeenCalledWith(
       `/en/${PAGES.idvInProgressIDVPage}`,
-      { state: { verificationMethod: "canada_post" } },
+      { state: { verificationMethod: "canada_post", idType: "passport" } },
     );
   });
 });

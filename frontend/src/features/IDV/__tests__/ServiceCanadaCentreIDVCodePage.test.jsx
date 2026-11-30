@@ -305,6 +305,28 @@ describe("ServiceCanadaCentreIDVCodePage", () => {
     );
   });
 
+  it("continues verification with the selected ID type", () => {
+    render(
+      <TestWrapper>
+        <ServiceCanadaCentreIDVCodePage />
+      </TestWrapper>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Continue Verification" }),
+    );
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/identity-verification/update/in-person/service-canada-centre",
+      {
+        state: {
+          verificationMethod: "service_canada",
+          idType: "passport",
+        },
+      },
+    );
+  });
+
   it("preserves verification details when changing the page language", () => {
     render(
       <BrowserRouter>
