@@ -10,14 +10,30 @@ from starsessions import SessionAutoloadMiddleware, SessionMiddleware
 from starsessions.stores import InMemoryStore
 
 
-def test_build_redis_url_uses_configured_url_in_non_local_environment():
+def test_build_redis_url_uses_tls_settings_in_non_local_environment():
     app_configuration = SimpleNamespace(
         ENVIRONMENT="prod",
-        session_config=SimpleNamespace(SESSION_REDIS_URL="redis://localhost:6379/0"),
+        session_config=SimpleNamespace(
+            SESSION_REDIS_URL="redis://localhost:6379/0",
+            REDIS_AUTH_SECRET="secret",
+            REDIS_DOMAIN="redis.example",
+            REDIS_PORT=6380,
+        ),
     )
 
     assert main_module._build_redis_url(app_configuration) == (
-        "redis://localhost:6379/0"
+        "rediss://:secret@redis.example:6380?ssl_cert_reqs=none"
+    )
+
+
+def test_build_redis_url_uses_configured_url_in_local_environment():
+    app_configuration = SimpleNamespace(
+        ENVIRONMENT="local",
+        session_config=SimpleNamespace(SESSION_REDIS_URL="redis://redis.local:6380/1"),
+    )
+
+    assert main_module._build_redis_url(app_configuration) == (
+        "redis://redis.local:6380/1"
     )
 
 

@@ -80,10 +80,6 @@ CONTACT_INFO = {
 
 
 def _build_redis_url(app_configuration) -> str:
-    configured_url = app_configuration.session_config.SESSION_REDIS_URL
-    if configured_url:
-        return configured_url
-
     if app_configuration.ENVIRONMENT != "local":
         session_config = app_configuration.session_config
         return (
@@ -92,16 +88,20 @@ def _build_redis_url(app_configuration) -> str:
             "?ssl_cert_reqs=none"
         )
 
+    configured_url = app_configuration.session_config.SESSION_REDIS_URL
+    if configured_url:
+        return configured_url
+
     return "redis://localhost:6379/0"
 
 
 redis_url = _build_redis_url(configuration)
 is_local_environment = configuration.ENVIRONMENT == "local"
 
-if configuration.session_config.SESSION_REDIS_URL:
-    logger.info("Using configured Redis URL")
-elif configuration.ENVIRONMENT != "local":
+if configuration.ENVIRONMENT != "local":
     logger.info(f"Redis instance {configuration.session_config.REDIS_DOMAIN}")
+elif configuration.session_config.SESSION_REDIS_URL:
+    logger.info("Using configured Redis URL")
 else:
     logger.info("Using local Redis instance")
 redis_client = Redis.from_url(redis_url)
