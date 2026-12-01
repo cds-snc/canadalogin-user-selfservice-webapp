@@ -14,7 +14,6 @@ import { useNavigate, useParams } from "react-router";
 import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
 import {
   AVAILABLE_LANGUAGES,
-  DEV_ONLY_FEATURE,
   manageDashboardLinks,
   PAGES,
 } from "../../../utils/constants";
@@ -146,10 +145,6 @@ export default function ServiceCanadaCentrePage() {
       state: { idType: selectedIdType },
     });
   };
-
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
 
   return (
     <GcdsContainer role="main">

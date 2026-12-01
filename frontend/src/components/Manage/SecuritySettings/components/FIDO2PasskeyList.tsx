@@ -11,7 +11,7 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { PAGES } from "../../../../utils/constants";
 import { useTranslation } from "react-i18next";
 import { path } from "../../../../utils/routeHelpers";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fido2Api } from "../../../../features/ManageFIDO2/api/fido2Api";
 import type { Fido2Credential } from "../../../../types/hooks";
 import { useFormTracking } from "../../../../hooks/useFormTracking";
@@ -65,6 +65,17 @@ export default function FIDO2PasskeyList({
   const [passkeyNicknameInputs, setPasskeyNicknameInputs] = useState<
     Record<string, string>
   >({});
+  const renameButtonRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [passkeyToFocusAfterCancel, setPasskeyToFocusAfterCancel] = useState<
+    string | null
+  >(null);
+
+  useEffect(() => {
+    if (!editingPasskeyId && passkeyToFocusAfterCancel) {
+      renameButtonRefs.current[passkeyToFocusAfterCancel]?.focus();
+      setPasskeyToFocusAfterCancel(null);
+    }
+  }, [editingPasskeyId, passkeyToFocusAfterCancel]);
 
   const deletePasskeyPage = path(PAGES.deleteFIDO2PasskeyPage, {
     language,
@@ -165,6 +176,7 @@ export default function FIDO2PasskeyList({
                 inputId="passkeyNickname"
                 name="passkeyNickname"
                 type="text"
+                autofocus
                 validateOn="other"
                 data-testid="passkeyNickname"
                 lang={language}
@@ -216,6 +228,7 @@ export default function FIDO2PasskeyList({
                   buttonRole="secondary"
                   onClick={() => {
                     clearPasskeyNicknameInput(id);
+                    setPasskeyToFocusAfterCancel(id);
                     setEditingPasskeyId(null);
                     trackRenamePasskeyEvent(GA_FORM_EVENTS.FORM_STEP_END);
                   }}
@@ -229,6 +242,9 @@ export default function FIDO2PasskeyList({
                 <GcdsButton
                   id="rename-fido2-button"
                   buttonRole="secondary"
+                  ref={(element) => {
+                    renameButtonRefs.current[id] = element;
+                  }}
                   onGcdsClick={() => {
                     trackRenamePasskeyEvent(GA_FORM_EVENTS.FORM_STEP_START);
                     trackPage(pathname, RENAME_PASSKEY_PAGE_IDS.EDIT, rpParams);
