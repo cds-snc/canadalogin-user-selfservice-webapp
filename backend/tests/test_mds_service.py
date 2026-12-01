@@ -6,16 +6,19 @@ import dataclasses
 import datetime
 import enum
 import json
+from base64 import b64encode, urlsafe_b64encode
 from unittest.mock import AsyncMock, MagicMock, patch
 import uuid
 
 import pytest
+from cryptography.exceptions import InvalidSignature
 
 from app.fido2.services.mds_service import (
     FIDO2MetadataService,
     GLOBALSIGN_ROOT_CERT_URL,
     MDS3_URL,
     REDIS_MDS_TTL,
+    _parse_mds3_blob,
     _to_json_safe,
 )
 from app.config import _BUNDLED_GLOBALSIGN_CERT_PATH
@@ -49,6 +52,13 @@ def _make_redis_mock(stored_data: dict | None = None) -> AsyncMock:
         redis.get.return_value = None
     redis.set.return_value = True
     return redis
+
+
+def _encode_blob_payload(payload: dict, header: dict | None = None) -> bytes:
+    encoded_header = urlsafe_b64encode(json.dumps(header or {}).encode()).rstrip(b"=")
+    encoded_payload = urlsafe_b64encode(json.dumps(payload).encode()).rstrip(b"=")
+    encoded_signature = urlsafe_b64encode(b"signature").rstrip(b"=")
+    return b".".join((encoded_header, encoded_payload, encoded_signature))
 
 
 # ---------------------------------------------------------------------------
@@ -126,6 +136,101 @@ def test_to_json_safe_dataclass_asdict():
         "name": "test",
         "inner": {"uid": "adce0002-35bc-c60a-648b-0b25f1f05503"},
     }
+
+
+def test_parse_mds3_blob_defaults_omitted_optional_statement_fields():
+    required_statement_fields = {
+        "description": "Test authenticator",
+        "authenticatorVersion": 1,
+        "schema": 3,
+        "upv": [],
+        "attestationTypes": [],
+        "keyProtection": [],
+        "matcherProtection": [],
+        "tcDisplay": [],
+        "attestationRootCertificates": [],
+    }
+    payload = {
+        "legalHeader": "test",
+        "no": 1,
+        "nextUpdate": "2025-01-01",
+        "entries": [
+            {
+                "aaguid": SAMPLE_AAGUID,
+                "statusReports": [],
+                "timeOfLastStatusChange": "2025-01-01",
+                "metadataStatement": {
+                    **required_statement_fields,
+                    "attachmentHint": ["platform"],
+                },
+            },
+            {
+                "aaguid": "00000000-0000-0000-0000-000000000001",
+                "statusReports": [],
+                "timeOfLastStatusChange": "2025-01-01",
+                "metadataStatement": {
+                    **required_statement_fields,
+                    "userVerificationDetails": [],
+                },
+            },
+        ],
+    }
+    blob = _encode_blob_payload(
+        payload,
+        {
+            "alg": "ES256",
+            "x5c": [b64encode(b"leaf-cert").decode()],
+        },
+    )
+    certificate = MagicMock()
+    public_key = MagicMock()
+
+    with (
+        patch("fido2.mds3.verify_x509_chain") as verify_x509_chain,
+        patch(
+            "fido2.mds3.x509.load_der_x509_certificate",
+            return_value=certificate,
+        ),
+        patch("fido2.mds3.CoseKey.for_name") as cose_key_for_name,
+    ):
+        cose_key_for_name.return_value.from_cryptography_key.return_value = public_key
+        certificate.public_key.return_value = MagicMock()
+        metadata = _parse_mds3_blob(blob, b"test-cert")
+
+    verify_x509_chain.assert_called_once_with([b"leaf-cert", b"test-cert"])
+    public_key.verify.assert_called_once()
+    first_statement = metadata[SAMPLE_AAGUID]
+    second_statement = metadata["00000000-0000-0000-0000-000000000001"]
+    assert first_statement["user_verification_details"] == []
+    assert first_statement["attachment_hint"] == ["platform"]
+    assert second_statement["user_verification_details"] == []
+    assert second_statement["attachment_hint"] == []
+
+
+def test_parse_mds3_blob_does_not_suppress_signature_errors():
+    blob = _encode_blob_payload(
+        {},
+        {
+            "alg": "ES256",
+            "x5c": [b64encode(b"leaf-cert").decode()],
+        },
+    )
+    certificate = MagicMock()
+    public_key = MagicMock()
+    public_key.verify.side_effect = InvalidSignature()
+
+    with (
+        patch("fido2.mds3.verify_x509_chain"),
+        patch(
+            "fido2.mds3.x509.load_der_x509_certificate",
+            return_value=certificate,
+        ),
+        patch("fido2.mds3.CoseKey.for_name") as cose_key_for_name,
+    ):
+        cose_key_for_name.return_value.from_cryptography_key.return_value = public_key
+        certificate.public_key.return_value = MagicMock()
+        with pytest.raises(InvalidSignature):
+            _parse_mds3_blob(blob, b"test-cert")
 
 
 # ---------------------------------------------------------------------------
