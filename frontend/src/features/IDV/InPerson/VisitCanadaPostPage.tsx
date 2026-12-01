@@ -16,7 +16,6 @@ import { useNavigate, useParams } from "react-router";
 import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
 import {
   AVAILABLE_LANGUAGES,
-  DEV_ONLY_FEATURE,
   manageDashboardLinks,
   PAGES,
 } from "../../../utils/constants";
@@ -159,10 +158,6 @@ export default function VisitCanadaPost() {
       setIsLoading(false);
     }
   };
-
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
 
   if (isLoading) {
     return <Loader text={t("CanadaPostSelectId.loading")} />;
