@@ -18,6 +18,7 @@
   },
   "ServiceCanadaCentre": {
     "heading": "Préparez-vous à vous rendre dans un centre Service Canada",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",
@@ -34,6 +35,7 @@
     "enterDetailsHeading": "Saisissez les renseignements de votre document d’identité",
     "continueButton": "Continuer",
     "chooseDifferentMethodButton": "Choisir une autre méthode",
+    "differentMethodButton": "Choisir une autre méthode",
     "moreInfoTitle": "Renseignements supplémentaires",
     "learnMoreLink": "Learn more about verifying at Service Canada Centre.",
     "selectIdLabel": "Select your ID",
@@ -104,6 +106,7 @@
   "VisitCanadaPost": {
     "heading": "Préparez-vous à vous rendre dans un bureau Postes Canada",
     "fallbackRpName": "RP Name",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",

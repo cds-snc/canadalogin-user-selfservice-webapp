@@ -32,7 +32,7 @@ import { useRelyingPartyInfo } from "../../hooks/useRelyingPartyInfo";
 import {
   getSelectOptionRequiredMessage,
   getValidationSummaryHeading,
-} from "./InPerson/validation/ErrorsDefinition";
+} from "./InPerson/shared/validation/ErrorsDefinition";
 
 const ERROR_SUMMARY_ID = "start-identity-proofing-error-summary";
 const RADIOS_ID = "start-identity-proofing-radios";

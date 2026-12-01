@@ -16,7 +16,7 @@ import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/Err
 import {
   getSelectOptionRequiredMessage,
   getValidationSummaryHeading,
-} from "../InPerson/validation/ErrorsDefinition";
+} from "../InPerson/shared/validation/ErrorsDefinition";
 
 const ERROR_SUMMARY_ID = "prove-identity-online-error-summary";
 const RADIOS_ID = "prove-identity-online-radios";

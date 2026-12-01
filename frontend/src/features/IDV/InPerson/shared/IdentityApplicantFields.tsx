@@ -4,12 +4,11 @@ import type { ReactNode } from "react";
 import type {
   CanadaPostIdDetailsErrorCodes,
   CanadaPostIdDetailsFormData,
-} from "./validation/CanadaPostIdDetails.validation";
+} from "../canada-post/validation/CanadaPostIdDetails.validation";
 
 const FIELD_IDS: Record<keyof CanadaPostIdDetailsErrorCodes, string> = {
   idExpiryDate: "id-expiry-date-input",
   documentOptionId: "select-document-option",
-  country: "select-country",
   province: "select-province",
   firstName: "first-name-input",
   lastName: "last-name-input",

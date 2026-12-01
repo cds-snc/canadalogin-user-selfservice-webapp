@@ -22,6 +22,7 @@
   },
   "ServiceCanadaCentre": {
     "heading": "Get ready to visit a Service Canada Centre",
+    "loading": "Loading...",
     "intro1": "Choose your ID and enter your details to get a verification code which is valid for 30 days.",
     "intro2": "Bring the code and your ID to any Service Canada Centre, where an agent will check your identity.",
     "intro3": "Sign back in to <bold>{{rpName}}</bold> once done to access the service.",
@@ -33,6 +34,7 @@
     "enterDetailsHeading": "Enter your ID details",
     "continueButton": "Continue",
     "chooseDifferentMethodButton": "Choose a different method",
+    "differentMethodButton": "Choose a different method",
     "learnMoreLink": "Learn more about verifying at Service Canada Centre.",
     "selectIdLabel": "Select your ID",
     "selectIdDropdownDefaultValue": "Select option",
@@ -111,6 +113,7 @@
   "VisitCanadaPost": {
     "heading": "Get ready to visit a Canada Post location",
     "fallbackRpName": "RP Name",
+    "loading": "Loading...",
     "verificationBarcodeInstructions": "Choose your ID and enter your details to get a verification barcode which is valid for 30 days. ",
     "canadaPostVisitInstruction": "Bring the barcode, your ID and proof of address to any Canada Post, where an agent will check your identity.",
     "returnToServiceInstructions": "Sign back in to <bold>{{rpName}}</bold> once done to access the service.",
