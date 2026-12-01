@@ -25,7 +25,8 @@ from base64 import b64encode
 from typing import Any
 
 import httpx
-from fido2.mds3 import parse_blob
+from fido2.mds3 import MetadataBlobPayload, parse_blob
+from fido2.utils import websafe_decode
 from redis.asyncio import Redis
 
 from app.config import FIDO2MDSConfig
@@ -241,7 +242,37 @@ def _parse_mds3_blob(blob_jwt: bytes, cert_bytes: bytes) -> dict[str, dict[str, 
     This function is synchronous because ``fido2.mds3.parse_blob`` is itself
     synchronous.  Callers should run it via ``asyncio.to_thread``.
     """
-    payload = parse_blob(blob_jwt, cert_bytes)
+    try:
+        payload = parse_blob(blob_jwt, cert_bytes)
+    except TypeError as exc:
+        error = str(exc)
+        if "MetadataStatement.__init__() missing" not in error:
+            raise
+
+        optional_fields = {
+            "user_verification_details": "userVerificationDetails",
+            "attachment_hint": "attachmentHint",
+        }
+        if not any(field_name in error for field_name in optional_fields):
+            raise
+
+        # fido2 2.2.1 verifies the JWT before deserializing it, but requires
+        # fields that Metadata Statement 3.1.1 makes optional.
+        encoded_payload = blob_jwt.rsplit(b".", 1)[0].split(b".", 1)[1]
+        payload_data = json.loads(websafe_decode(encoded_payload))
+        defaulted_field = False
+        for entry in payload_data.get("entries", []):
+            statement = entry.get("metadataStatement")
+            if isinstance(statement, dict):
+                for field in optional_fields.values():
+                    if statement.get(field) is None:
+                        statement[field] = []
+                        defaulted_field = True
+
+        if not defaulted_field:
+            raise
+        payload = MetadataBlobPayload.from_dict(payload_data)
+
     result: dict[str, dict[str, Any]] = {}
 
     for entry in payload.entries:
