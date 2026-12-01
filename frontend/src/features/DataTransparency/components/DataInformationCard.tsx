@@ -111,7 +111,7 @@ export default function DataInformationCard({
               <CheckmarkIcon />
               <GcdsContainer style={{ flex: 1 }}>
                 <GcdsHeading
-                  tag="h4"
+                  tag="h3"
                   marginTop="0"
                   marginBottom="50"
                   style={{

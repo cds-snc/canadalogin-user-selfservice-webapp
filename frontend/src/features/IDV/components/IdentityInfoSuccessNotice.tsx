@@ -21,8 +21,9 @@ export default function IdentityInfoSuccessNotice({
       noticeRole="success"
       noticeTitleTag="h2"
       noticeTitle={t("ProfileHome.successNoticeTitle")}
+      focusOnMount
     >
-      &nbsp;
+      {t("ProfileHome.successNoticeDescription")}
     </AccessibleNotice>
   );
 }

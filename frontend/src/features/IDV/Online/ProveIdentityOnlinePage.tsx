@@ -83,8 +83,8 @@ export default function ProveIdentityOnlinePage() {
   }
 
   return (
-    <GcdsContainer role="main">
-      <GcdsHeading tag="h1">{t("ProveIdentityOnline.heading")}</GcdsHeading>
+    <GcdsContainer role="main" data-page-focus-target="true">
+      <GcdsHeading tag="h1" tabIndex={-1}>{t("ProveIdentityOnline.heading")}</GcdsHeading>
 
       {selectMethodErrorMessage ? (
         <ErrorSummaryWithFocus

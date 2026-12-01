@@ -73,10 +73,10 @@ export default function PartnerLinkSuccessPage() {
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role="main" data-page-focus-target="true">
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
-          <GcdsHeading tag="h1">
+          <GcdsHeading tag="h1" tabIndex={-1}>
             {t("PartnerLinkSuccess.heading", { partnerName })}
           </GcdsHeading>
         </GcdsContainer>

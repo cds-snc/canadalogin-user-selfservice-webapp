@@ -67,10 +67,10 @@ export default function DataTransparencyPage() {
       : undefined;
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role="main" data-page-focus-target="true">
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
-          <GcdsHeading tag="h1" marginTop="0">
+          <GcdsHeading tag="h1" marginTop="0" tabIndex={-1}>
             {t("DataTransparencyPage.title", { relyingPartyName })}
           </GcdsHeading>
 
