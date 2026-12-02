@@ -28,6 +28,8 @@ export const env = {
   baseURL: trimSlash(optional("E2E_BASE_URL", "http://localhost:3000")),
   /** Self-service backend; must match VITE_BACKEND_API_URL of the frontend under test. */
   apiURL: trimSlash(optional("E2E_API_URL", "http://localhost:8000")),
+  /** RP simulator used to initiate the relying-party redirect journey. */
+  rpURL: trimSlash(optional("E2E_RP_URL", "http://localhost:8080")),
   ignoreHttpsErrors: optional("E2E_IGNORE_HTTPS_ERRORS", "false") === "true",
   /** Browser timezone; also used to compute expected dates. */
   timezone: optional("E2E_TIMEZONE", "America/Toronto"),
