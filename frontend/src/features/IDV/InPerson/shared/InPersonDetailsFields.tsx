@@ -125,7 +125,7 @@ export default function InPersonDetailsFields({
             lang={currentLanguage}
             label={t("InPersonDetailsConfig.cityTownLabel")}
             value={formData.cityTown}
-            required
+            required={isCanadaPost}
             errorMessage={fieldError("cityTown")}
             onGcdsChange={updateField("cityTown")}
           />
@@ -142,7 +142,7 @@ export default function InPersonDetailsFields({
             hint={t("InPersonDetailsConfig.postalCodeHint")}
             value={formData.postalCode}
             autocomplete="postal-code"
-            required
+            required={isCanadaPost}
             errorMessage={fieldError("postalCode")}
             onGcdsChange={updateField("postalCode")}
           />

@@ -5,7 +5,7 @@ import {
   GcdsHeading,
   GcdsSelect,
 } from "@gcds-core/components-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 
@@ -107,8 +107,8 @@ export default function InPersonVerificationProviderDetailsPage({
               selectedDocument?.options[0]?.id ??
               "",
           )
-        : isCanadaPost && selectedDocument?.options.length === 1
-          ? String(selectedDocument.options[0].id)
+        : isCanadaPost && selectedDocument
+          ? String(selectedDocument.options[0]?.id ?? "")
           : (idType ?? ""),
     province: "",
     firstName: "",
@@ -131,33 +131,6 @@ export default function InPersonVerificationProviderDetailsPage({
   }, [isCanadaPost]);
 
   useGcdsSelectWidth(selectElementIds);
-
-  // Auto-set documentOptionId for province-scoped documents when province changes
-  useEffect(() => {
-    if (!isCanadaPost || !selectedDocument || !formData.province) {
-      return;
-    }
-
-    // Try to find an option matching the selected province
-    const matchingOption = selectedDocument.options.find(
-      (option) => option.province_code === formData.province,
-    );
-
-    if (
-      matchingOption &&
-      String(matchingOption.id) !== formData.documentOptionId
-    ) {
-      setFormData((previous) => ({
-        ...previous,
-        documentOptionId: String(matchingOption.id),
-      }));
-    }
-  }, [
-    formData.province,
-    isCanadaPost,
-    selectedDocument,
-    formData.documentOptionId,
-  ]);
 
   // ✅ EARLY RETURNS MUST BE AFTER ALL HOOKS
   if (!isCanadaPost && DEV_ONLY_FEATURE === false) {
