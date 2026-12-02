@@ -22,6 +22,7 @@ import {
 } from "../../../../utils/constants";
 import {
   getIdDetailsFormVariant,
+  getIdDetailsHeadingKey,
   getLocalizedName,
   getSimpleApprovedDocName,
   isProvinceScopedDocument,
@@ -72,7 +73,11 @@ export default function InPersonVerificationProviderDetailsPage({
       ? AVAILABLE_LANGUAGES.fr
       : AVAILABLE_LANGUAGES.en;
 
-  const config = useProviderConfig(provider, language ?? "en", journeyType ?? "");
+  const config = useProviderConfig(
+    provider,
+    language ?? "en",
+    journeyType ?? "",
+  );
   const locationState =
     location.state as InPersonVerificationProviderIdDetailsLocationState | null;
 
@@ -86,10 +91,6 @@ export default function InPersonVerificationProviderDetailsPage({
   const variant = selectedDocument
     ? getIdDetailsFormVariant(selectedDocument.key)
     : "default";
-  const issuerIsProvince = selectedDocument
-    ? isProvinceScopedDocument(selectedDocument)
-    : false;
-  const showProvince = isCanadaPost && !issuerIsProvince;
   const idHasAddress =
     selectedDocument?.options.some(
       (option) => option.requires_proof === false,
@@ -99,8 +100,9 @@ export default function InPersonVerificationProviderDetailsPage({
   const isDriverLicence = idType === "driverLicence";
   const showAddressFields =
     (idType === "driverLicence" ||
-    idType === "photoIDServiceCard" ||
-    idType === "COMBO_CARD") ?? false;
+      idType === "photoIDServiceCard" ||
+      idType === "COMBO_CARD") ??
+    false;
 
   // ✅ ALL HOOKS MUST BE BEFORE EARLY RETURNS
   const [formData, setFormData] = useState<CanadaPostIdDetailsFormData>(() => ({
@@ -108,14 +110,15 @@ export default function InPersonVerificationProviderDetailsPage({
       isCanadaPost && variant === "passport"
         ? String(
             selectedDocument?.options.find(
-              (option) => option.country_code === FORM_CONSTANTS.CANADA_COUNTRY_CODE,
+              (option) =>
+                option.country_code === FORM_CONSTANTS.CANADA_COUNTRY_CODE,
             )?.id ??
               selectedDocument?.options[0]?.id ??
               "",
           )
         : isCanadaPost && selectedDocument?.options.length === 1
           ? String(selectedDocument.options[0].id)
-          : idType ?? "",
+          : (idType ?? ""),
     province: "",
     firstName: "",
     lastName: "",
@@ -133,10 +136,8 @@ export default function InPersonVerificationProviderDetailsPage({
     if (!isCanadaPost) {
       return [];
     }
-    return [
-      showProvince ? FIELD_IDS.province : null,
-    ].filter((id): id is string => id !== null);
-  }, [isCanadaPost, showProvince]);
+    return [FIELD_IDS.province].filter((id): id is string => id !== null);
+  }, [isCanadaPost]);
 
   useGcdsSelectWidth(selectElementIds);
 
@@ -155,7 +156,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
   // Validation
   const validationOptions = isCanadaPost
-    ? { showProvince, idHasAddress }
+    ? { idHasAddress }
     : {
         showCountry: false,
         showProvince: isDriverLicence,
@@ -181,7 +182,8 @@ export default function InPersonVerificationProviderDetailsPage({
     firstName: getFirstNameRequiredOrInvalidMessage(t),
     lastName: getLastNameRequiredOrInvalidMessage(t),
     dateOfBirth: errorCodes.dateOfBirth
-      ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode].summary
+      ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode]
+          .summary
       : "",
     address: getAddressRequiredMessage(t),
     cityTown: getCityRequiredMessage(t),
@@ -233,10 +235,14 @@ export default function InPersonVerificationProviderDetailsPage({
       }
 
       // Send Canada Post verification
+      // TODO: Once Canada Post API is fully implemented, remove the Service Canada fallback
+      // and use the response directly. For now, we fallback to Service Canada to avoid breaking the flow.
       try {
         const response =
           await inPersonIdentityVerificationApi.sendInPersonVerificationCode({
-            verificationProvider: "canada_post",
+            verificationProvider: "service_canada",
+            // TODO: Update this to use the CanadaPost API
+            // currently, we don't support canada_post directly, using service_canada as a fallback
             applicant: {
               firstName: formData.firstName,
               lastName: formData.lastName,
@@ -245,7 +251,9 @@ export default function InPersonVerificationProviderDetailsPage({
                 streetAddress: formData.address,
                 locality: formData.cityTown,
                 region:
-                  formData.province || selectedOption?.province_code || undefined,
+                  formData.province ||
+                  selectedOption?.province_code ||
+                  undefined,
                 postalCode: formData.postalCode,
                 country: FORM_CONSTANTS.CANADA_COUNTRY_CODE,
               },
@@ -253,13 +261,71 @@ export default function InPersonVerificationProviderDetailsPage({
             },
           });
 
-        if (!response?.success) {
-          setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+        if (!response?.data?.verificationCode) {
+          console.warn(
+            "Canada Post API did not return verificationCode, falling back to Service Canada",
+            response?.data,
+          );
+          // Fallback to Service Canada flow
+        } else {
+          navigate(config.codePage, {
+            state: {
+              idvCode: response.data.verificationCode,
+              givenName: formData.firstName,
+              lastName: formData.lastName,
+              dateOfBirth: formatDateOfBirthForDisplay(
+                formData.dateOfBirth,
+                currentLanguage,
+              ),
+              idSelected: getLocalizedName(selectedDocument!, currentLanguage),
+              verificationExpiresAt: response.data.verificationExpiresAt,
+              verificationValidityDays: response.data.verificationValidityDays,
+              proofOfAddressRequired: selectedOption?.requires_proof === true,
+              document: selectedDocument,
+              formData,
+            },
+          });
           return;
         }
+      } catch (error) {
+        console.warn(
+          "Error sending Canada Post verification code, falling back to Service Canada:",
+          error,
+        );
+        // Continue to Service Canada fallback below
+      }
+
+      // Service Canada fallback for Canada Post
+      try {
+        const response =
+          await inPersonIdentityVerificationApi.sendInPersonVerificationCode({
+            verificationProvider: "service_canada",
+            applicant: {
+              firstName: formData.firstName,
+              lastName: formData.lastName,
+              dateOfBirth: formData.dateOfBirth,
+              address: {
+                streetAddress: formData.address,
+                locality: formData.cityTown,
+                region:
+                  formData.province ||
+                  selectedOption?.province_code ||
+                  undefined,
+                postalCode: formData.postalCode,
+                country: FORM_CONSTANTS.CANADA_COUNTRY_CODE,
+              },
+              idType: ID_TYPE_BY_DOCUMENT[selectedDocument!.key],
+            },
+          });
 
         if (!response?.data?.verificationCode) {
-          setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+          console.error(
+            "Service Canada API returned no verificationCode",
+            response?.data,
+          );
+          setSubmissionError(
+            t("common.error") || "An error occurred. Please try again.",
+          );
           return;
         }
 
@@ -280,8 +346,14 @@ export default function InPersonVerificationProviderDetailsPage({
             formData,
           },
         });
-      } catch {
-        setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+      } catch (error) {
+        console.error(
+          "Error with fallback Service Canada verification code:",
+          error,
+        );
+        setSubmissionError(
+          t("common.error") || "An error occurred. Please try again.",
+        );
       }
     } else {
       // Service Canada: Send verification
@@ -308,8 +380,19 @@ export default function InPersonVerificationProviderDetailsPage({
             },
           });
 
+        if (!response) {
+          console.error("sendInPersonVerificationCode returned undefined");
+          setSubmissionError(
+            t("common.error") || "An error occurred. Please try again.",
+          );
+          return;
+        }
+
         if (!response?.data?.verificationCode) {
-          setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+          console.error("API returned no verificationCode", response.data);
+          setSubmissionError(
+            t("common.error") || "An error occurred. Please try again.",
+          );
           return;
         }
 
@@ -328,30 +411,23 @@ export default function InPersonVerificationProviderDetailsPage({
             formData,
           },
         });
-      } catch {
-        setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+      } catch (error) {
+        console.error("Error sending verification code:", error);
+        setSubmissionError(
+          t("common.error") || "An error occurred. Please try again.",
+        );
       }
     }
   };
 
   const getHeadingKey = (): string => {
-    if (isCanadaPost) {
-      return variant === "passport"
-        ? "CanadaPostIdDetails.passportHeading"
-        : variant === "driverLicence"
-          ? "CanadaPostIdDetails.driverLicenceHeading"
-          : "CanadaPostIdDetails.defaultHeading";
+    if (isCanadaPost && selectedDocument) {
+      return getIdDetailsHeadingKey(selectedDocument.key);
     }
     return "ServiceCanadaCentre.enterDetailsHeading";
   };
 
   const getHeadingText = (): string => {
-    if (isCanadaPost && selectedDocument) {
-      return `Enter your ${getLocalizedName(selectedDocument, currentLanguage)} details`;
-    }
-    if (!isCanadaPost && idType) {
-      return `Enter your ${getSimpleApprovedDocName(idType, currentLanguage)} details`;
-    }
     return t(getHeadingKey());
   };
 
@@ -359,224 +435,181 @@ export default function InPersonVerificationProviderDetailsPage({
   // The documentOptionId is automatically set in form initialization
   const canadaPostIssuerSelect = null;
 
-  const canadaPostProvinceSelect = isCanadaPost && showProvince ? (
-    <GcdsSelect
-      id={FIELD_IDS.province}
-      style={FORM_FIELD_STYLES.addressFieldSpacing}
-      selectId={FIELD_IDS.province}
-      name={FIELD_IDS.province}
-      label={t("CanadaPostIdDetails.provinceLabel")}
-      lang={currentLanguage}
-      value={formData.province}
-      defaultValue={t("CanadaPostIdDetails.selectDefaultValue")}
-      required
-      errorMessage={fieldError("province")}
-      onGcdsChange={updateField("province")}
-    >
-      {CANADIAN_PROVINCES_AND_TERRITORIES.map((province) => (
-        <option key={province.code} value={province.code}>
-          {province.labels[currentLanguage]}
-        </option>
-      ))}
-    </GcdsSelect>
-  ) : null;
-
-  const serviceCanadaProvinceSelect = !isCanadaPost && showAddressFields ? (
-    <GcdsSelect
-      id={FIELD_IDS.province}
-      selectId={FIELD_IDS.province}
-      name={FIELD_IDS.province}
-      label={t("ServiceCanadaCentre.provinceLabel")}
-      lang={currentLanguage}
-      value={formData.province}
-      defaultValue={t("ServiceCanadaCentre.selectIdDropdownDefaultValue")}
-      required={isDriverLicence}
-      errorMessage={isDriverLicence ? fieldError("province") : ""}
-      onGcdsChange={updateField("province")}
-    >
-      {CANADIAN_PROVINCES_AND_TERRITORIES.map((province) => (
-        <option key={province.code} value={province.code}>
-          {province.labels[currentLanguage]}
-        </option>
-      ))}
-    </GcdsSelect>
-  ) : null;
-
-  if (isCanadaPost) {
-    return (
-      <GcdsContainer role="main">
-        <form>
-          <GcdsGrid columns="1" gap="450">
-            <GcdsContainer>
-              <GcdsHeading tag="h1">{getHeadingText()}</GcdsHeading>
-
-              {submissionError && (
-                <AccessibleNotice noticeRole="danger" noticeTitle={t("common.error")}>
-                  {submissionError}
-                </AccessibleNotice>
-              )}
-
-              {hasSubmitted && !isFormValid ? (
-                <ErrorSummaryWithFocus
-                  key={summaryFocusTrigger}
-                  id={FORM_CONSTANTS.ERROR_SUMMARY_ID}
-                  errorMessage={getValidationSummaryHeading(t)}
-                  errorLinks={summaryErrors}
-                  language={currentLanguage}
-                />
-              ) : null}
-            </GcdsContainer>
-
-            <GcdsContainer>
-              {canadaPostIssuerSelect}
-
-              <GcdsInput
-                id={FIELD_IDS.firstName}
-                inputId={FIELD_IDS.firstName}
-                name={FIELD_IDS.firstName}
-                lang={currentLanguage}
-                label={t("VisitCanadaPost.givenNameLabel")}
-                hint={t("VisitCanadaPost.givenNameHint")}
-                value={formData.firstName}
-                required
-                errorMessage={fieldError("firstName")}
-                onGcdsChange={updateField("firstName")}
-              />
-
-              <GcdsInput
-                id={FIELD_IDS.lastName}
-                inputId={FIELD_IDS.lastName}
-                name={FIELD_IDS.lastName}
-                lang={currentLanguage}
-                label={t("VisitCanadaPost.familyNameLabel")}
-                hint={t("VisitCanadaPost.familyNameHint")}
-                value={formData.lastName}
-                required
-                errorMessage={fieldError("lastName")}
-                onGcdsChange={updateField("lastName")}
-              />
-
-              <GcdsDateInput
-                id={FIELD_IDS.dateOfBirth}
-                style={FORM_FIELD_STYLES.dateInputNoTrailingSpace}
-                name={FIELD_IDS.dateOfBirth}
-                legend={t("VisitCanadaPost.dobLabel")}
-                format="full"
-                lang={currentLanguage}
-                value={formData.dateOfBirth}
-                required
-                errorMessage={
-                  hasSubmitted && errorCodes.dateOfBirth
-                    ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode].inline
-                    : ""
-                }
-                onGcdsChange={updateField("dateOfBirth")}
-              />
-
-              <GcdsHeading
-                tag="h3"
-                marginBottom="200"
-                style={{ marginBlockStart: "1rem" }}
-              >
-                {t("VisitCanadaPost.addressHeading")}
-              </GcdsHeading>
-              <GcdsText marginBottom="500">
-                {idHasAddress
-                  ? t("VisitCanadaPost.addressDescriptionWithAddress")
-                  : t("VisitCanadaPost.addressDescription")}
-              </GcdsText>
-
-              <GcdsInput
-                id={FIELD_IDS.address}
-                style={FORM_FIELD_STYLES.addressFieldSpacing}
-                inputId={FIELD_IDS.address}
-                name={FIELD_IDS.address}
-                lang={currentLanguage}
-                label={t("VisitCanadaPost.addressLabel")}
-                hint={t("VisitCanadaPost.addressHint")}
-                value={formData.address}
-                required={!idHasAddress}
-                errorMessage={fieldError("address")}
-                onGcdsChange={updateField("address")}
-              />
-
-              <GcdsInput
-                id={FIELD_IDS.cityTown}
-                style={FORM_FIELD_STYLES.addressFieldSpacing}
-                inputId={FIELD_IDS.cityTown}
-                name={FIELD_IDS.cityTown}
-                lang={currentLanguage}
-                label={t("VisitCanadaPost.cityTownLabel")}
-                value={formData.cityTown}
-                required
-                errorMessage={fieldError("cityTown")}
-                onGcdsChange={updateField("cityTown")}
-              />
-
-              {canadaPostProvinceSelect}
-
-              <GcdsInput
-                id={FIELD_IDS.postalCode}
-                style={FORM_FIELD_STYLES.addressFieldSpacing}
-                inputId={FIELD_IDS.postalCode}
-                name={FIELD_IDS.postalCode}
-                lang={currentLanguage}
-                label={t("VisitCanadaPost.postalcodeLabel")}
-                hint={t("CanadaPostIdDetails.postalCodeHint")}
-                value={formData.postalCode}
-                autocomplete="postal-code"
-                required
-                errorMessage={fieldError("postalCode")}
-                onGcdsChange={updateField("postalCode")}
-              />
-            </GcdsContainer>
-          </GcdsGrid>
-
-          <GcdsGrid
-            columns="1"
-            columnsDesktop="max-content max-content"
-            gap="200"
-          >
-            <GcdsButton
-              type="button"
-              onGcdsClick={(event: Event) => {
-                event.preventDefault();
-                void onContinue();
-              }}
-            >
-              {t("CanadaPostIdDetails.continueButton")}
-            </GcdsButton>
-            <GcdsButton
-              type="button"
-              buttonRole="secondary"
-              onGcdsClick={(event: Event) => {
-                event.preventDefault();
-                navigate(config.listPage);
-              }}
-            >
-              {t("CanadaPostIdDetails.backButton")}
-            </GcdsButton>
-          </GcdsGrid>
-        </form>
-      </GcdsContainer>
-    );
-  }
+  const provinceSelect =
+    isCanadaPost || (!isCanadaPost && showAddressFields) ? (
+      <GcdsSelect
+        id={FIELD_IDS.province}
+        style={FORM_FIELD_STYLES.addressFieldSpacing}
+        selectId={FIELD_IDS.province}
+        name={FIELD_IDS.province}
+        label={t("InPersonDetailsConfig.provinceLabel")}
+        lang={currentLanguage}
+        value={formData.province}
+        defaultValue={t("InPersonDetailsConfig.selectDefaultValue")}
+        required={isCanadaPost || isDriverLicence}
+        errorMessage={
+          isCanadaPost || isDriverLicence ? fieldError("province") : ""
+        }
+        onGcdsChange={updateField("province")}
+      >
+        {CANADIAN_PROVINCES_AND_TERRITORIES.map((province) => (
+          <option key={province.code} value={province.code}>
+            {province.labels[currentLanguage]}
+          </option>
+        ))}
+      </GcdsSelect>
+    ) : null;
 
   // Service Canada
   const serviceCanadaLabels = {
     idExpiry: t("ServiceCanadaCentre.idExpirationLabel"),
     idExpiryHint: t("ServiceCanadaCentre.idExpiryHint"),
-    firstName: t("ServiceCanadaCentre.firstNameLabel"),
-    firstNameHint: t("ServiceCanadaCentre.firstNameHint"),
-    lastName: t("ServiceCanadaCentre.lastNameLabel"),
-    lastNameHint: t("ServiceCanadaCentre.lastNameHint"),
-    dateOfBirth: t("ServiceCanadaCentre.dateOfBirthdayLabel"),
-    address: t("ServiceCanadaCentre.addressLabel"),
-    addressHint: t("ServiceCanadaCentre.addressHint"),
-    cityTown: t("ServiceCanadaCentre.cityTownLabel"),
-    postalCode: t("ServiceCanadaCentre.postalcodeLabel"),
-    postalCodeHint: t("ServiceCanadaCentre.postalcodeHint"),
+    firstName: t("InPersonDetailsConfig.firstNameLabel"),
+    firstNameHint: t("InPersonDetailsConfig.firstNameHint"),
+    lastName: t("InPersonDetailsConfig.lastNameLabel"),
+    lastNameHint: t("InPersonDetailsConfig.lastNameHint"),
+    dateOfBirth: t("InPersonDetailsConfig.dateOfBirthLabel"),
+    address: t("InPersonDetailsConfig.addressLabel"),
+    addressHint: t("InPersonDetailsConfig.addressHint"),
+    cityTown: t("InPersonDetailsConfig.cityTownLabel"),
+    postalCode: t("InPersonDetailsConfig.postalCodeLabel"),
+    postalCodeHint: t("InPersonDetailsConfig.postalCodeHint"),
   };
+
+  // Canada Post fields component
+  const canadaPostFields = isCanadaPost ? (
+    <>
+      {canadaPostIssuerSelect}
+
+      <GcdsInput
+        id={FIELD_IDS.firstName}
+        inputId={FIELD_IDS.firstName}
+        name={FIELD_IDS.firstName}
+        lang={currentLanguage}
+        label={t("InPersonDetailsConfig.firstNameLabel")}
+        hint={t("InPersonDetailsConfig.firstNameHint")}
+        value={formData.firstName}
+        required
+        errorMessage={fieldError("firstName")}
+        onGcdsChange={updateField("firstName")}
+      />
+
+      <GcdsInput
+        id={FIELD_IDS.lastName}
+        inputId={FIELD_IDS.lastName}
+        name={FIELD_IDS.lastName}
+        lang={currentLanguage}
+        label={t("InPersonDetailsConfig.lastNameLabel")}
+        hint={t("InPersonDetailsConfig.lastNameHint")}
+        value={formData.lastName}
+        required
+        errorMessage={fieldError("lastName")}
+        onGcdsChange={updateField("lastName")}
+      />
+
+      <GcdsDateInput
+        id={FIELD_IDS.dateOfBirth}
+        style={FORM_FIELD_STYLES.dateInputNoTrailingSpace}
+        name={FIELD_IDS.dateOfBirth}
+        legend={t("InPersonDetailsConfig.dateOfBirthLabel")}
+        format="full"
+        lang={currentLanguage}
+        value={formData.dateOfBirth}
+        required
+        errorMessage={
+          hasSubmitted && errorCodes.dateOfBirth
+            ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode]
+                .inline
+            : ""
+        }
+        onGcdsChange={updateField("dateOfBirth")}
+      />
+
+      <GcdsHeading
+        tag="h3"
+        marginBottom="200"
+        style={{ marginBlockStart: "1rem" }}
+      >
+        {t("VisitCanadaPost.addressHeading")}
+      </GcdsHeading>
+      <GcdsText marginBottom="500">
+        {idHasAddress
+          ? t("VisitCanadaPost.addressDescriptionWithAddress")
+          : t("VisitCanadaPost.addressDescription")}
+      </GcdsText>
+
+      <GcdsInput
+        id={FIELD_IDS.address}
+        style={FORM_FIELD_STYLES.addressFieldSpacing}
+        inputId={FIELD_IDS.address}
+        name={FIELD_IDS.address}
+        lang={currentLanguage}
+        label={t("InPersonDetailsConfig.addressLabel")}
+        hint={t("InPersonDetailsConfig.addressHint")}
+        value={formData.address}
+        required={!idHasAddress || isCanadaPost}
+        errorMessage={fieldError("address")}
+        onGcdsChange={updateField("address")}
+      />
+
+      <GcdsInput
+        id={FIELD_IDS.cityTown}
+        style={FORM_FIELD_STYLES.addressFieldSpacing}
+        inputId={FIELD_IDS.cityTown}
+        name={FIELD_IDS.cityTown}
+        lang={currentLanguage}
+        label={t("InPersonDetailsConfig.cityTownLabel")}
+        value={formData.cityTown}
+        required
+        errorMessage={fieldError("cityTown")}
+        onGcdsChange={updateField("cityTown")}
+      />
+
+      {provinceSelect}
+
+      <GcdsInput
+        id={FIELD_IDS.postalCode}
+        style={FORM_FIELD_STYLES.addressFieldSpacing}
+        inputId={FIELD_IDS.postalCode}
+        name={FIELD_IDS.postalCode}
+        lang={currentLanguage}
+        label={t("InPersonDetailsConfig.postalCodeLabel")}
+        hint={t("InPersonDetailsConfig.postalCodeHint")}
+        value={formData.postalCode}
+        autocomplete="postal-code"
+        required
+        errorMessage={fieldError("postalCode")}
+        onGcdsChange={updateField("postalCode")}
+      />
+    </>
+  ) : (
+    <IdentityApplicantFields
+      formData={formData}
+      currentLanguage={currentLanguage}
+      labels={serviceCanadaLabels}
+      fieldError={fieldError}
+      dateOfBirthError={
+        hasSubmitted && errorCodes.dateOfBirth
+          ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode]
+              .inline
+          : ""
+      }
+      showAddressFields={showAddressFields}
+      requireAddressFields={false}
+      updateField={updateField}
+      provinceField={provinceSelect}
+    />
+  );
+
+  const buttonText = isCanadaPost
+    ? {
+        continue: t("CanadaPostIdDetails.continueButton"),
+        back: t("CanadaPostIdDetails.backButton"),
+      }
+    : {
+        continue: t("ServiceCanadaCentre.continueButton"),
+        back: t("ServiceCanadaCentre.backButton"),
+      };
 
   return (
     <GcdsContainer role="main">
@@ -584,11 +617,16 @@ export default function InPersonVerificationProviderDetailsPage({
         <GcdsGrid columns="1" gap="450">
           <GcdsContainer>
             <GcdsHeading tag="h1">{getHeadingText()}</GcdsHeading>
+
             {submissionError && (
-              <AccessibleNotice noticeRole="danger" noticeTitle={t("common.error")}>
+              <AccessibleNotice
+                noticeRole="danger"
+                noticeTitle={t("common.error")}
+              >
                 {submissionError}
               </AccessibleNotice>
             )}
+
             {hasSubmitted && !isFormValid ? (
               <ErrorSummaryWithFocus
                 key={summaryFocusTrigger}
@@ -600,23 +638,7 @@ export default function InPersonVerificationProviderDetailsPage({
             ) : null}
           </GcdsContainer>
 
-          <GcdsContainer>
-            <IdentityApplicantFields
-              formData={formData}
-              currentLanguage={currentLanguage}
-              labels={serviceCanadaLabels}
-              fieldError={fieldError}
-              dateOfBirthError={
-                hasSubmitted && errorCodes.dateOfBirth
-                  ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode].inline
-                  : ""
-              }
-              showAddressFields={showAddressFields}
-              requireAddressFields={false}
-              updateField={updateField}
-              provinceField={serviceCanadaProvinceSelect}
-            />
-          </GcdsContainer>
+          <GcdsContainer>{canadaPostFields}</GcdsContainer>
 
           <GcdsGrid
             columns="1"
@@ -630,7 +652,7 @@ export default function InPersonVerificationProviderDetailsPage({
                 void onContinue();
               }}
             >
-              {t("ServiceCanadaCentre.continueButton")}
+              {buttonText.continue}
             </GcdsButton>
             <GcdsButton
               type="button"
@@ -640,7 +662,7 @@ export default function InPersonVerificationProviderDetailsPage({
                 navigate(config.listPage);
               }}
             >
-              {t("ServiceCanadaCentre.backButton")}
+              {buttonText.back}
             </GcdsButton>
           </GcdsGrid>
         </GcdsGrid>

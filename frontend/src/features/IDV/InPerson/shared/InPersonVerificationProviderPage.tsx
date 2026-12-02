@@ -61,7 +61,11 @@ export default function InPersonVerificationProviderPage({
       ? AVAILABLE_LANGUAGES.fr
       : AVAILABLE_LANGUAGES.en;
 
-  const config = useProviderConfig(provider, language ?? "en", journeyType ?? "");
+  const config = useProviderConfig(
+    provider,
+    language ?? "en",
+    journeyType ?? "",
+  );
   const proveIdentityInPersonPage = path(PAGES.idvProveIdentityInPersonPage, {
     language: language ?? "en",
     journeyType: journeyType ?? "",
@@ -78,7 +82,9 @@ export default function InPersonVerificationProviderPage({
   const { relyingPartyName: rpName } = useRelyingPartyInfo();
 
   const [selectedValue, setSelectedValue] = useState<
-    Exclude<IdentityDocumentType, "noIds"> | Exclude<ApprovedDocumentValue, "noIds"> | ""
+    | Exclude<IdentityDocumentType, "noIds">
+    | Exclude<ApprovedDocumentValue, "noIds">
+    | ""
   >("");
   const [nonExpiredIdAnswer, setNonExpiredIdAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -205,7 +211,9 @@ export default function InPersonVerificationProviderPage({
     <GcdsContainer role="main">
       <form>
         <GcdsGrid columns="1">
-          <GcdsHeading tag="h1">{t(`${config.translationPrefix}.heading`)}</GcdsHeading>
+          <GcdsHeading tag="h1">
+            {t(`${config.translationPrefix}.heading`)}
+          </GcdsHeading>
 
           {nonExpiredIdError || idTypeErrorMessage ? (
             <ErrorSummaryWithFocus
@@ -228,7 +236,9 @@ export default function InPersonVerificationProviderPage({
             {isCanadaPost ? (
               <>
                 <GcdsText>
-                  {t(`${config.translationPrefix}.verificationBarcodeInstructions`)}
+                  {t(
+                    `${config.translationPrefix}.verificationBarcodeInstructions`,
+                  )}
                 </GcdsText>
                 <GcdsText>
                   {t(`${config.translationPrefix}.canadaPostVisitInstruction`)}
@@ -238,7 +248,9 @@ export default function InPersonVerificationProviderPage({
                     ns="idv"
                     i18nKey={`${config.translationPrefix}.returnToServiceInstructions`}
                     values={{
-                      rpName: rpName || t(`${config.translationPrefix}.fallbackRpName`),
+                      rpName:
+                        rpName ||
+                        t(`${config.translationPrefix}.fallbackRpName`),
                     }}
                     components={{ bold: <strong /> }}
                   />
@@ -253,7 +265,9 @@ export default function InPersonVerificationProviderPage({
                     ns="idv"
                     i18nKey={`${config.translationPrefix}.intro3`}
                     values={{
-                      rpName: rpName || t(`${config.translationPrefix}.fallbackRpName`),
+                      rpName:
+                        rpName ||
+                        t(`${config.translationPrefix}.fallbackRpName`),
                     }}
                     components={{ bold: <strong /> }}
                   />

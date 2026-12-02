@@ -20,6 +20,31 @@
     "cityRequired": "City, town, or community is required.",
     "postalCodeRequiredOrInvalid": "Postal code is required or invalid."
   },
+  "InPersonDetailsConfig": {
+    "firstNameLabel": "First Name",
+    "firstNameHint": "Must match what is on your official ID",
+    "lastNameLabel": "Last Name",
+    "lastNameHint": "Must match what is on your official ID",
+    "dateOfBirthLabel": "Date of birth",
+    "addressLabel": "Address",
+    "addressHint": "Enter your street address",
+    "cityTownLabel": "City, town, or community",
+    "provinceLabel": "Province/ Territory",
+    "postalCodeLabel": "Postal Code",
+    "selectDefaultValue": "Select option",
+    "selectIdDropdownDefaultValue": "Select option",
+    "postalCodeHint": "For example, A1A 1A1",
+    "headings": {
+      "passport": "Enter your Canadian passport details",
+      "driverLicence": "Enter your driver's licence details",
+      "photoId": "Enter your photo ID or services card details",
+      "healthCard": "Enter your health card details",
+      "permanentResident": "Enter your permanent resident card details",
+      "indianStatus": "Enter your Secure Certificate of Indian Status details",
+      "comboCard": "Enter your combination driver's licence/health card details",
+      "default": "Enter your ID details"
+    }
+  },
   "ServiceCanadaCentre": {
     "heading": "Get ready to visit a Service Canada Centre",
     "loading": "Loading...",
@@ -184,8 +209,13 @@
     "noIds": "I don't have any of those IDs"
   },
   "CanadaPostIdDetails": {
-    "passportHeading": "Enter your passport details",
+    "passportHeading": "Enter your Canadian passport details",
     "driverLicenceHeading": "Enter your driver's licence details",
+    "photoIdHeading": "Enter your photo ID or services card details",
+    "healthCardHeading": "Enter your health card details",
+    "permanentResidentHeading": "Enter your permanent resident card details",
+    "indianStatusHeading": "Enter your Secure Certificate of Indian Status details",
+    "comboCardHeading": "Enter your combination driver's licence/health card details",
     "defaultHeading": "Enter your ID details",
     "idExpiryLabel": "When does the ID expire?",
     "idExpiryHint": "Must be valid for at least 1 month from today",

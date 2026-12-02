@@ -129,25 +129,40 @@ const mockUserState = {
   authenticatedPages: [],
 };
 
-const TestWrapper = ({ children, entryState = null }) => (
-  <MemoryRouter
-    initialEntries={[
-      {
-        pathname: "/en/idv/in-person/canada-post/idv-code",
-        state: entryState,
-      },
-    ]}
-  >
-    <Routes>
-      <Route
-        path="/:language/idv/in-person/canada-post/idv-code"
-        element={
-          <UserProvider initial={mockUserState}>{children}</UserProvider>
-        }
-      />
-    </Routes>
-  </MemoryRouter>
-);
+const TestWrapper = ({ children, entryState = null }) => {
+  const defaultState = {
+    idvCode: "CP387DHROGJ",
+    email: "user@example.com",
+    givenName: "--",
+    lastName: "--",
+    dateOfBirth: "--",
+    idSelected: "--",
+    acceptableIds: [],
+    verificationExpiresAt: "2026-12-01T00:00:00.000Z",
+    verificationValidityDays: 30,
+    proofOfAddressRequired: false,
+  };
+
+  return (
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: "/en/idv/in-person/canada-post/idv-code",
+          state: entryState || defaultState,
+        },
+      ]}
+    >
+      <Routes>
+        <Route
+          path="/:language/idv/in-person/canada-post/idv-code"
+          element={
+            <UserProvider initial={mockUserState}>{children}</UserProvider>
+          }
+        />
+      </Routes>
+    </MemoryRouter>
+  );
+};
 
 describe("ProofingBarcodeCanadaPostPage", () => {
   beforeEach(() => {
@@ -156,7 +171,20 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
   it("navigates to the Canada Post ID details page when update information is clicked", () => {
     render(
-      <TestWrapper>
+      <TestWrapper
+        entryState={{
+          idvCode: "CP12345678",
+          email: "testemail@emci.com",
+          givenName: "Name",
+          lastName: "Lastname",
+          dateOfBirth: "January 1, 1990",
+          idSelected: "passport",
+          acceptableIds: ["Passport", "Driver's licence"],
+          verificationExpiresAt: "2026-12-01T00:00:00.000Z",
+          verificationValidityDays: 14,
+          proofOfAddressRequired: true,
+        }}
+      >
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
@@ -172,7 +200,20 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
   it("renders the requested heading", () => {
     render(
-      <TestWrapper>
+      <TestWrapper
+        entryState={{
+          idvCode: "CP12345678",
+          email: "testemail@emci.com",
+          givenName: "Name",
+          lastName: "Lastname",
+          dateOfBirth: "January 1, 1990",
+          idSelected: "passport",
+          acceptableIds: ["Passport", "Driver's licence"],
+          verificationExpiresAt: "2026-12-01T00:00:00.000Z",
+          verificationValidityDays: 14,
+          proofOfAddressRequired: true,
+        }}
+      >
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );
@@ -208,7 +249,7 @@ describe("ProofingBarcodeCanadaPostPage", () => {
           givenName: "Name",
           lastName: "Lastname",
           dateOfBirth: "January 1, 1990",
-          idSelected: "passport",
+          idSelected: "Canadian and International Passport",
           acceptableIds: ["Passport", "Driver's licence"],
           verificationExpiresAt: "2026-12-01T00:00:00.000Z",
           verificationValidityDays: 14,
@@ -281,7 +322,20 @@ describe("ProofingBarcodeCanadaPostPage", () => {
 
   it("renders the update, Canada Post location, print, and sign-out actions", () => {
     render(
-      <TestWrapper>
+      <TestWrapper
+        entryState={{
+          idvCode: "CP12345678",
+          email: "testemail@emci.com",
+          givenName: "Name",
+          lastName: "Lastname",
+          dateOfBirth: "January 1, 1990",
+          idSelected: "passport",
+          acceptableIds: ["Passport", "Driver's licence"],
+          verificationExpiresAt: "2026-12-01T00:00:00.000Z",
+          verificationValidityDays: 14,
+          proofOfAddressRequired: true,
+        }}
+      >
         <ProofingBarcodeCanadaPostPage />
       </TestWrapper>,
     );

@@ -5,7 +5,7 @@ import VisitCanadaPost from "../InPerson/canada-post/SelectIdPage";
 import {
   getIdTypeRequiredMessage,
   getSelectOptionRequiredMessage,
-} from "../InPerson/validation/ErrorsDefinition";
+} from "../InPerson/shared/validation/ErrorsDefinition";
 import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();

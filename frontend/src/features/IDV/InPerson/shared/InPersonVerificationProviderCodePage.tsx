@@ -73,11 +73,16 @@ export default function InPersonVerificationProviderCodePage({
   const location = useLocation();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
-  const config = useProviderConfig(provider, language ?? "en", journeyType ?? "");
+  const config = useProviderConfig(
+    provider,
+    language ?? "en",
+    journeyType ?? "",
+  );
   const isCanadaPost = provider === "canada_post";
 
   const locationState =
-    (location.state as InPersonVerificationProviderCodePageState | null) ?? null;
+    (location.state as InPersonVerificationProviderCodePageState | null) ??
+    null;
 
   const idvCode = locationState?.idvCode ?? null;
   const email = state?.userProfile?.userName ?? "";
@@ -87,24 +92,20 @@ export default function InPersonVerificationProviderCodePage({
     return <Navigate to={config.listPage} replace />;
   }
 
-  // Canada Post specific processing
-  const barcodeValue = isCanadaPost ? idvCode : undefined;
-  const canadaPostGivenName = isCanadaPost
-    ? locationState?.givenName?.trim() || "--"
-    : "";
+  // In-person shared data
+  const givenName = locationState?.givenName?.trim() || "--";
+  const lastName = locationState?.lastName?.trim() || "--";
+  const dateOfBirth = formatDateOfBirthForDisplay(
+    locationState?.dateOfBirth?.trim() || "--",
+  );
+  const idSelected = locationState?.idSelected?.trim() || "--";
+  const address = locationState?.formData?.address?.trim();
   const proofOfAddressRequired = isCanadaPost
     ? locationState?.proofOfAddressRequired === true
     : false;
-  const rawIdSelected = isCanadaPost
-    ? locationState?.idSelected?.trim() || ""
-    : "";
-  const canadaPostIdSelected = rawIdSelected
-    ? isApprovedDocumentValue(rawIdSelected)
-      ? t(`ApprovedDocuments.${rawIdSelected}`)
-      : rawIdSelected
-    : "--";
 
-  // Service Canada specific processing
+  // Provider-specific processing
+  const barcodeValue = isCanadaPost ? idvCode : undefined;
   const formattedIdvCode = !isCanadaPost
     ? idvCode
       ? formatCodeWithHyphens(idvCode)
@@ -122,11 +123,7 @@ export default function InPersonVerificationProviderCodePage({
   // Shared data (works for both)
   const firstName = !isCanadaPost
     ? locationState?.firstName?.trim() || "--"
-    : canadaPostGivenName;
-  const lastName = locationState?.lastName?.trim() || "--";
-  const dateOfBirth = formatDateOfBirthForDisplay(
-    locationState?.dateOfBirth?.trim() || "--",
-  );
+    : givenName;
   const verificationExpiresAt = locationState?.verificationExpiresAt;
   const verificationValidityDays = locationState?.verificationValidityDays;
 
@@ -230,221 +227,364 @@ export default function InPersonVerificationProviderCodePage({
     : "service-canada-code-section-title";
   const detailClass = isCanadaPost ? "" : "service-canada-code-detail";
 
-  if (isCanadaPost) {
-    return (
-      <GcdsContainer role="main" className={containerClass}>
-        <section className={sectionClass}>
-          <div className={contentClass}>
-            <div className={printBannerClass}>
-              <img
-                src={governmentBannerImage}
-                alt={t("ProofingBarcodeCanadaPost.printBannerAlt")}
-                className={printBannerImageClass}
-              />
-            </div>
+  // Render "Your Information" section
+  const inPersonYourInformation = isCanadaPost && (
+    <section className="canada-post-code-section">
+      <GcdsHeading
+        tag="h2"
+        marginTop="0"
+        marginBottom="0"
+        className={sectionTitleClass}
+      >
+        {t("ProofingBarcodeCanadaPost.yourInformationHeading")}
+      </GcdsHeading>
+      <GcdsText>{t("ProofingBarcodeCanadaPost.yourInformationHint")}</GcdsText>
 
-            <GcdsHeading tag="h1" marginBottom="0">
-              {t("ProofingBarcodeCanadaPost.heading")}
-            </GcdsHeading>
+      <div>
+        <GcdsText marginBottom="0">
+          <strong>{t("ProofingBarcodeCanadaPost.givenName")}</strong>
+        </GcdsText>
+        <GcdsText marginTop="200" marginBottom="0">
+          {givenName}
+        </GcdsText>
+      </div>
 
-            <BarcodeDisplay
-              value={barcodeValue!}
-              ariaLabel={t("ProofingBarcodeCanadaPost.barcodeAriaLabel", {
-                code: barcodeValue,
+      <div className="separator" style={{ margin: "0" }} />
+
+      <div>
+        <GcdsText marginTop="0" marginBottom="0">
+          <strong>{t("ProofingBarcodeCanadaPost.lastName")}</strong>
+        </GcdsText>
+        <GcdsText marginTop="200" marginBottom="0">
+          {lastName}
+        </GcdsText>
+      </div>
+
+      <div className="separator" style={{ margin: "0" }} />
+
+      <div>
+        <GcdsText marginTop="0" marginBottom="0">
+          <strong>{t("ProofingBarcodeCanadaPost.dateOfBirth")}</strong>
+        </GcdsText>
+        <GcdsText marginTop="200" marginBottom="0">
+          {dateOfBirth}
+        </GcdsText>
+      </div>
+
+      <div className="separator" style={{ margin: "0" }} />
+
+      <div>
+        <GcdsText marginTop="0" marginBottom="0">
+          <strong>{t("ProofingBarcodeCanadaPost.idSelected")}</strong>
+        </GcdsText>
+        <GcdsText marginTop="200" marginBottom="0">
+          {idSelected}
+        </GcdsText>
+      </div>
+
+      <div className="separator" style={{ margin: "0" }} />
+
+      {address && (
+        <div>
+          <GcdsText marginTop="0" marginBottom="0">
+            <strong>{t("InPersonDetailsConfig.addressLabel")}</strong>
+          </GcdsText>
+          <GcdsText marginTop="200" marginBottom="0">
+            {address}
+          </GcdsText>
+        </div>
+      )}
+
+      <div className="separator" style={{ margin: "0" }} />
+
+      <div className={`canada-post-code-actions ${printHideClass}`}>
+        <GcdsButton
+          buttonRole="secondary"
+          type="button"
+          onGcdsClick={(event) => {
+            event.preventDefault();
+            navigate(getUpdateButtonLink(), {
+              state: getUpdateButtonState(),
+            });
+          }}
+        >
+          {t("ProofingBarcodeCanadaPost.update")}
+        </GcdsButton>
+
+        <GcdsLink
+          href="#"
+          onClick={(event) => {
+            event.preventDefault();
+            handlePrintPage();
+          }}
+        >
+          {t("ProofingBarcodeCanadaPost.printPageButton")}
+        </GcdsLink>
+      </div>
+
+      <GcdsButton
+        buttonRole="danger"
+        size="small"
+        type="button"
+        disabled={isSigningOut}
+        onGcdsClick={handleSignOut}
+        className={`canada-post-small-button ${printHideClass}`}
+      >
+        {t("ProofingBarcodeCanadaPost.signOut")}
+      </GcdsButton>
+    </section>
+  );
+
+  // Render "Your Information" section for Service Canada
+  const inPersonYourInformationServiceCanada = !isCanadaPost && (
+    <section className="service-canada-code-section">
+      <GcdsHeading
+        tag="h2"
+        marginTop="0"
+        marginBottom="0"
+        className={sectionTitleClass}
+      >
+        {t("ServiceCanadaCentreCode.yourInformationHeading")}
+      </GcdsHeading>
+      <GcdsText marginBottom="0">
+        {t("ServiceCanadaCentreCode.checkInformationHint")}
+      </GcdsText>
+
+      <GcdsGrid columns="1" gap="150">
+        {[
+          ["firstName", firstName],
+          ["lastName", lastName],
+          ["dateOfBirth", dateOfBirth],
+          ["idSelected", serviceCanadaIdSelectedText],
+        ].map(([label, value]) => (
+          <div className={detailClass} key={label}>
+            <GcdsText marginTop="0" marginBottom="0">
+              <strong>{t(`ServiceCanadaCentreCode.${label}`)}</strong>
+            </GcdsText>
+            <GcdsText marginTop="200" marginBottom="0">
+              {value}
+            </GcdsText>
+          </div>
+        ))}
+      </GcdsGrid>
+
+      <div className={`service-canada-code-actions ${printHideClass}`}>
+        <GcdsButton
+          buttonRole="secondary"
+          size="small"
+          type="button"
+          className="service-canada-small-button"
+          onGcdsClick={(event) => {
+            event.preventDefault();
+            navigate(getUpdateButtonLink(), {
+              state: getUpdateButtonState(),
+            });
+          }}
+        >
+          {t("ServiceCanadaCentreCode.updateButton")}
+        </GcdsButton>
+        <GcdsLink
+          href="#"
+          onClick={(event) => {
+            event.preventDefault();
+            handlePrintPage();
+          }}
+        >
+          {t("ServiceCanadaCentreCode.printPageButton")}
+        </GcdsLink>
+      </div>
+
+      <GcdsButton
+        buttonRole="danger"
+        size="small"
+        type="button"
+        disabled={isSigningOut}
+        onGcdsClick={handleSignOut}
+        className={`service-canada-small-button ${printHideClass}`}
+      >
+        {t("ServiceCanadaCentreCode.signOut")}
+      </GcdsButton>
+    </section>
+  );
+
+  // Barcode section
+  const inPersonBarcode = isCanadaPost && (
+    <>
+      <BarcodeDisplay
+        value={barcodeValue!}
+        ariaLabel={t("ProofingBarcodeCanadaPost.barcodeAriaLabel", {
+          code: barcodeValue,
+        })}
+        height={120}
+        maxWidth="22.5rem"
+        widthScale={0.7}
+      />
+
+      <section
+        className={`${printShowClass} canada-post-code-notice-bg`}
+        aria-labelledby="canada-post-code-label"
+      >
+        <GcdsIcon
+          name="info-circle"
+          size="h4"
+          aria-hidden="true"
+          className="canada-post-code-info-icon"
+        />
+        <GcdsText id="canada-post-code-label" marginBottom="0">
+          <strong>{t("ProofingBarcodeCanadaPost.codeLabel")}</strong>
+        </GcdsText>
+        <GcdsText>
+          {getCodeValidityText()} <strong>{email}</strong>
+        </GcdsText>
+      </section>
+
+      <section className="canada-post-code-section">
+        <GcdsHeading
+          marginTop="0"
+          marginBottom="0"
+          tag="h2"
+          className={sectionTitleClass}
+        >
+          {t("ProofingBarcodeCanadaPost.whatToBringHeading")}
+        </GcdsHeading>
+        <GcdsText>
+          <ul>
+            <li>{t("ProofingBarcodeCanadaPost.whatToBringCode")}</li>
+            <li>
+              {t("ProofingBarcodeCanadaPost.whatToBringId", {
+                idSelected: idSelected,
               })}
-              height={120}
-              maxWidth="22.5rem"
-              widthScale={0.7}
-            />
+            </li>
+            {proofOfAddressRequired && (
+              <li>
+                {t("ProofingBarcodeCanadaPost.whatToBringProofOfAddress")}
+              </li>
+            )}
+          </ul>
+        </GcdsText>
 
+        {proofOfAddressRequired && (
+          <div>
             <section
-              className={`${printShowClass} canada-post-code-notice-bg`}
+              className="canada-post-code-notice canada-post-warning-notice-bg"
               aria-labelledby="canada-post-code-label"
             >
               <GcdsIcon
-                name="info-circle"
+                name="warning-triangle"
                 size="h4"
                 aria-hidden="true"
-                className="canada-post-code-info-icon"
+                className="canada-post-warning-icon"
               />
               <GcdsText id="canada-post-code-label" marginBottom="0">
-                <strong>{t("ProofingBarcodeCanadaPost.codeLabel")}</strong>
+                <strong>
+                  {t("ProofingBarcodeCanadaPost.whatToBringAddress")}
+                </strong>
               </GcdsText>
               <GcdsText>
-                {getCodeValidityText()} <strong>{email}</strong>
+                {t("ProofingBarcodeCanadaPost.whatToBringHint")}
               </GcdsText>
             </section>
+            <div style={{ marginTop: "1rem" }} />
 
-            <section className="canada-post-code-section">
-              <GcdsHeading
-                marginTop="0"
-                marginBottom="0"
-                tag="h2"
-                className={sectionTitleClass}
-              >
-                {t("ProofingBarcodeCanadaPost.whatToBringHeading")}
-              </GcdsHeading>
-              <GcdsText>
-                <ul>
-                  <li>{t("ProofingBarcodeCanadaPost.whatToBringCode")}</li>
-                  <li>
-                    {t("ProofingBarcodeCanadaPost.whatToBringId", {
-                      idSelected: canadaPostIdSelected,
-                    })}
-                  </li>
-                  {proofOfAddressRequired && (
-                    <li>
-                      {t(
-                        "ProofingBarcodeCanadaPost.whatToBringProofOfAddress",
-                      )}
-                    </li>
-                  )}
-                </ul>
-              </GcdsText>
-
-              {proofOfAddressRequired && (
-                <div>
-                  <section
-                    className="canada-post-code-notice canada-post-warning-notice-bg"
-                    aria-labelledby="canada-post-code-label"
-                  >
-                    <GcdsIcon
-                      name="warning-triangle"
-                      size="h4"
-                      aria-hidden="true"
-                      className="canada-post-warning-icon"
-                    />
-                    <GcdsText id="canada-post-code-label" marginBottom="0">
-                      <strong>
-                        {t("ProofingBarcodeCanadaPost.whatToBringAddress")}
-                      </strong>
-                    </GcdsText>
-                    <GcdsText>
-                      {t("ProofingBarcodeCanadaPost.whatToBringHint")}
-                    </GcdsText>
-                  </section>
-                  <div style={{ marginTop: "1rem" }} />
-
-                  <AcceptableProofOfAddressDocuments
-                    detailsTitle={t(
-                      "ProofingBarcodeCanadaPost.listOfProofOfAddressDocuments",
-                    )}
-                  />
-                  <div style={{ marginBottom: "1rem" }} />
-                </div>
+            <AcceptableProofOfAddressDocuments
+              detailsTitle={t(
+                "ProofingBarcodeCanadaPost.listOfProofOfAddressDocuments",
               )}
-
-              <GcdsButton
-                buttonRole="primary"
-                type="link"
-                size="small"
-                href={t("ProofingBarcodeCanadaPost.findNearestPostOfficeLink")}
-                target="_blank"
-                rel="noreferrer"
-                className={printHideClass}
-              >
-                {t("ProofingBarcodeCanadaPost.findNearestTitle")}
-              </GcdsButton>
-            </section>
-
-            <section className="canada-post-code-section">
-              <GcdsHeading
-                tag="h2"
-                marginTop="0"
-                marginBottom="0"
-                className={sectionTitleClass}
-              >
-                {t("ProofingBarcodeCanadaPost.yourInformationHeading")}
-              </GcdsHeading>
-              <GcdsText>
-                {t("ProofingBarcodeCanadaPost.yourInformationHint")}
-              </GcdsText>
-
-              <div>
-                <GcdsText marginBottom="0">
-                  <strong>{t("ProofingBarcodeCanadaPost.givenName")}</strong>
-                </GcdsText>
-                <GcdsText marginTop="200" marginBottom="0">
-                  {canadaPostGivenName}
-                </GcdsText>
-              </div>
-
-              <div>
-                <GcdsText marginTop="0" marginBottom="0">
-                  <strong>{t("ProofingBarcodeCanadaPost.lastName")}</strong>
-                </GcdsText>
-                <GcdsText marginTop="200" marginBottom="0">
-                  {lastName}
-                </GcdsText>
-              </div>
-
-              <div className="separator" style={{ margin: "0" }} />
-
-              <div>
-                <GcdsText marginTop="0" marginBottom="0">
-                  <strong>{t("ProofingBarcodeCanadaPost.dateOfBirth")}</strong>
-                </GcdsText>
-                <GcdsText marginTop="200" marginBottom="0">
-                  {dateOfBirth}
-                </GcdsText>
-              </div>
-
-              <div className="separator" style={{ margin: "0" }} />
-
-              <div>
-                <GcdsText marginTop="0" marginBottom="0">
-                  <strong>{t("ProofingBarcodeCanadaPost.idSelected")}</strong>
-                </GcdsText>
-                <GcdsText marginTop="200" marginBottom="0">
-                  {canadaPostIdSelected}
-                </GcdsText>
-              </div>
-
-              <div className="separator" style={{ margin: "0" }} />
-
-              <div className={`canada-post-code-actions ${printHideClass}`}>
-                <GcdsButton
-                  buttonRole="secondary"
-                  type="button"
-                  onGcdsClick={(event) => {
-                    event.preventDefault();
-                    navigate(getUpdateButtonLink(), {
-                      state: getUpdateButtonState(),
-                    });
-                  }}
-                >
-                  {t("ProofingBarcodeCanadaPost.update")}
-                </GcdsButton>
-
-                <GcdsLink
-                  href="#"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    handlePrintPage();
-                  }}
-                >
-                  {t("ProofingBarcodeCanadaPost.printPageButton")}
-                </GcdsLink>
-              </div>
-
-              <GcdsButton
-                buttonRole="danger"
-                size="small"
-                type="button"
-                disabled={isSigningOut}
-                onGcdsClick={handleSignOut}
-                className={`canada-post-small-button ${printHideClass}`}
-              >
-                {t("ProofingBarcodeCanadaPost.signOut")}
-              </GcdsButton>
-            </section>
+            />
+            <div style={{ marginBottom: "1rem" }} />
           </div>
-        </section>
-      </GcdsContainer>
-    );
-  }
+        )}
 
-  // Service Canada
+        <GcdsButton
+          buttonRole="primary"
+          type="link"
+          size="small"
+          href={t("ProofingBarcodeCanadaPost.findNearestPostOfficeLink")}
+          target="_blank"
+          rel="noreferrer"
+          className={printHideClass}
+        >
+          {t("ProofingBarcodeCanadaPost.findNearestTitle")}
+        </GcdsButton>
+      </section>
+    </>
+  );
+
+  // Code section for Service Canada
+  const inPersonCode = !isCanadaPost && (
+    <>
+      <GcdsHeading
+        tag="h1"
+        marginTop="0"
+        className={codeValueClass ? `${codeValueClass}-title` : ""}
+      >
+        {t("ServiceCanadaCentreCode.heading")}
+      </GcdsHeading>
+
+      <section
+        className={printShowClass}
+        aria-labelledby="service-canada-code-label"
+      >
+        <GcdsIcon
+          name="info-circle"
+          size="h4"
+          aria-hidden="true"
+          className="service-canada-code-info-icon"
+        />
+        <GcdsText id="service-canada-code-label" marginBottom="0">
+          <strong>{t("ServiceCanadaCentreCode.codeLabel")}</strong>
+        </GcdsText>
+        <GcdsHeading
+          tag="h2"
+          marginBottom="0"
+          marginTop="0"
+          className={codeValueClass}
+        >
+          {formattedIdvCode}
+        </GcdsHeading>
+        <GcdsText marginBottom="0">
+          {formattedExpiryDate ? (
+            <>
+              Code expires <strong>{formattedExpiryDate}</strong> and has been
+              emailed to <strong>{email}</strong>.
+            </>
+          ) : (
+            `${getCodeValidityText()} `
+          )}
+          {!formattedExpiryDate && <strong>{email}</strong>}
+          {!formattedExpiryDate && "."}
+        </GcdsText>
+      </section>
+
+      <section className="service-canada-code-section">
+        <GcdsHeading tag="h2" marginTop="0" className={sectionTitleClass}>
+          {t("ServiceCanadaCentreCode.whatToBringHeading")}
+        </GcdsHeading>
+        <GcdsText marginBottom="0">
+          <ul>
+            <li>{t("ServiceCanadaCentreCode.whatToBringCode")}</li>
+            <li>
+              {t("ServiceCanadaCentreCode.whatToBringId", {
+                idSelected: serviceCanadaIdSelectedText,
+              })}
+            </li>
+          </ul>
+        </GcdsText>
+        <GcdsButton
+          buttonRole="primary"
+          type="link"
+          size="small"
+          href="https://offices.service.canada.ca/en"
+          target="_blank"
+          rel="noreferrer"
+          className={printHideClass}
+        >
+          {t("ServiceCanadaCentreCode.findCentreButton")}
+        </GcdsButton>
+      </section>
+    </>
+  );
+
   return (
     <GcdsContainer role="main" className={containerClass}>
       <section className={sectionClass}>
@@ -452,153 +592,23 @@ export default function InPersonVerificationProviderCodePage({
           <div className={printBannerClass}>
             <img
               src={governmentBannerImage}
-              alt={t("ServiceCanadaCentreCode.printBannerAlt")}
+              alt={t(
+                isCanadaPost
+                  ? "ProofingBarcodeCanadaPost.printBannerAlt"
+                  : "ServiceCanadaCentreCode.printBannerAlt",
+              )}
               className={printBannerImageClass}
             />
           </div>
 
-          <GcdsHeading
-            tag="h1"
-            marginTop="0"
-            className={codeValueClass ? `${codeValueClass}-title` : ""}
-          >
-            {t("ServiceCanadaCentreCode.heading")}
+          <GcdsHeading tag="h1" marginBottom={isCanadaPost ? "0" : undefined}>
+            {isCanadaPost ? t("ProofingBarcodeCanadaPost.heading") : undefined}
           </GcdsHeading>
 
-          <section
-            className={printShowClass}
-            aria-labelledby="service-canada-code-label"
-          >
-            <GcdsIcon
-              name="info-circle"
-              size="h4"
-              aria-hidden="true"
-              className="service-canada-code-info-icon"
-            />
-            <GcdsText id="service-canada-code-label" marginBottom="0">
-              <strong>{t("ServiceCanadaCentreCode.codeLabel")}</strong>
-            </GcdsText>
-            <GcdsHeading
-              tag="h2"
-              marginBottom="0"
-              marginTop="0"
-              className={codeValueClass}
-            >
-              {formattedIdvCode}
-            </GcdsHeading>
-            <GcdsText marginBottom="0">
-              {formattedExpiryDate ? (
-                <>
-                  Code expires <strong>{formattedExpiryDate}</strong> and has
-                  been emailed to <strong>{email}</strong>.
-                </>
-              ) : (
-                `${getCodeValidityText()} `
-              )}
-              {!formattedExpiryDate && <strong>{email}</strong>}
-              {!formattedExpiryDate && "."}
-            </GcdsText>
-          </section>
-
-          <section className="service-canada-code-section">
-            <GcdsHeading
-              tag="h2"
-              marginTop="0"
-              className={sectionTitleClass}
-            >
-              {t("ServiceCanadaCentreCode.whatToBringHeading")}
-            </GcdsHeading>
-            <GcdsText marginBottom="0">
-              <ul>
-                <li>{t("ServiceCanadaCentreCode.whatToBringCode")}</li>
-                <li>
-                  {t("ServiceCanadaCentreCode.whatToBringId", {
-                    idSelected: serviceCanadaIdSelectedText,
-                  })}
-                </li>
-              </ul>
-            </GcdsText>
-            <GcdsButton
-              buttonRole="primary"
-              type="link"
-              size="small"
-              href="https://offices.service.canada.ca/en"
-              target="_blank"
-              rel="noreferrer"
-              className={printHideClass}
-            >
-              {t("ServiceCanadaCentreCode.findCentreButton")}
-            </GcdsButton>
-          </section>
-
-          <section className="service-canada-code-section">
-            <GcdsHeading
-              tag="h2"
-              marginTop="0"
-              marginBottom="0"
-              className={sectionTitleClass}
-            >
-              {t("ServiceCanadaCentreCode.yourInformationHeading")}
-            </GcdsHeading>
-            <GcdsText marginBottom="0">
-              {t("ServiceCanadaCentreCode.checkInformationHint")}
-            </GcdsText>
-
-            <GcdsGrid columns="1" gap="150">
-              {[
-                ["firstName", firstName],
-                ["lastName", lastName],
-                ["dateOfBirth", dateOfBirth],
-                ["idSelected", serviceCanadaIdSelectedText],
-              ].map(([label, value]) => (
-                <div className={detailClass} key={label}>
-                  <GcdsText marginTop="0" marginBottom="0">
-                    <strong>{t(`ServiceCanadaCentreCode.${label}`)}</strong>
-                  </GcdsText>
-                  <GcdsText marginTop="200" marginBottom="0">
-                    {value}
-                  </GcdsText>
-                </div>
-              ))}
-            </GcdsGrid>
-
-            <div className={`service-canada-code-actions ${printHideClass}`}>
-              <GcdsButton
-                buttonRole="secondary"
-                size="small"
-                type="button"
-                className="service-canada-small-button"
-                onGcdsClick={(event) => {
-                  event.preventDefault();
-                  navigate(getUpdateButtonLink(), {
-                    state: getUpdateButtonState(),
-                  });
-                }}
-              >
-                {t("ServiceCanadaCentreCode.updateButton")}
-              </GcdsButton>
-              <GcdsLink
-                href="#"
-                onClick={(event) => {
-                  event.preventDefault();
-                  handlePrintPage();
-                }}
-              >
-                {t("ServiceCanadaCentreCode.printPageButton")}
-              </GcdsLink>
-            </div>
-
-            <GcdsButton
-              buttonRole="danger"
-              size="small"
-              type="button"
-              disabled={isSigningOut}
-              onGcdsClick={handleSignOut}
-              className={`service-canada-small-button ${printHideClass}`}
-            >
-              {t("ServiceCanadaCentreCode.signOut")}
-            </GcdsButton>
-          </section>
+          {inPersonBarcode}
+          {inPersonCode}
+          {inPersonYourInformation}
+          {inPersonYourInformationServiceCanada}
         </div>
       </section>
     </GcdsContainer>

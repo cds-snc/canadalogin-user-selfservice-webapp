@@ -49,7 +49,10 @@ export const getProviderConfig = (
     service_canada: {
       provider: "service_canada" as const,
       translationPrefix: "ServiceCanadaCentre",
-      listPage: path(PAGES.idvServiceCanadaCentrePage, { language, journeyType }),
+      listPage: path(PAGES.idvServiceCanadaCentrePage, {
+        language,
+        journeyType,
+      }),
       detailsPage: path(PAGES.idvServiceCanadaCentreIdDetailsPage, {
         language,
         journeyType,

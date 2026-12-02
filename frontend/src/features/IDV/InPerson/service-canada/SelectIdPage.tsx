@@ -5,7 +5,14 @@
 import InPersonVerificationProviderPage from "../shared/InPersonVerificationProviderPage";
 
 export const SERVICE_CANADA_CENTRE_DOCUMENTS: {
-  idType: "passport" | "driverLicence" | "photoIDServiceCard" | "photoIDHealthCard" | "canadianPRCard" | "indianStatus" | "COMBO_CARD";
+  idType:
+    | "passport"
+    | "driverLicence"
+    | "photoIDServiceCard"
+    | "photoIDHealthCard"
+    | "canadianPRCard"
+    | "indianStatus"
+    | "COMBO_CARD";
   hintKey?: string;
 }[] = [
   { idType: "passport" },

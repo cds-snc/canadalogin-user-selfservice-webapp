@@ -12,7 +12,10 @@ import {
 import { AVAILABLE_LANGUAGES, PAGES } from "../../../../utils/constants";
 import { path } from "../../../../utils/routeHelpers";
 import InPersonRadioButtons from "../../components/InPersonRadioButtons";
-import { IN_PERSON_METHOD, type InPersonMethod } from "../../components/methods";
+import {
+  IN_PERSON_METHOD,
+  type InPersonMethod,
+} from "../../components/methods";
 import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
 import ErrorSummaryWithFocus from "../../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
 import {
