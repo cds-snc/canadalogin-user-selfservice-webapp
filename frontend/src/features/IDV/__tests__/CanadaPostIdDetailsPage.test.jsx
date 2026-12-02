@@ -242,7 +242,9 @@ describe("CanadaPostIdDetailsPage", () => {
     renderPage(PASSPORT);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Canadian passport details" }),
+      screen.getByRole("heading", {
+        name: "Enter your Canadian passport details",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText("What country issued the passport?"),
@@ -264,7 +266,9 @@ describe("CanadaPostIdDetailsPage", () => {
       "data-testid",
       "select-province",
     );
-    expect(screen.queryByTestId("select-document-option")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
 

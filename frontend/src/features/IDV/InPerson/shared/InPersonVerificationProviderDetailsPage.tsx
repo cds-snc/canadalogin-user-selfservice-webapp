@@ -143,13 +143,21 @@ export default function InPersonVerificationProviderDetailsPage({
       (option) => option.province_code === formData.province,
     );
 
-    if (matchingOption && String(matchingOption.id) !== formData.documentOptionId) {
+    if (
+      matchingOption &&
+      String(matchingOption.id) !== formData.documentOptionId
+    ) {
       setFormData((previous) => ({
         ...previous,
         documentOptionId: String(matchingOption.id),
       }));
     }
-  }, [formData.province, isCanadaPost, selectedDocument, formData.documentOptionId]);
+  }, [
+    formData.province,
+    isCanadaPost,
+    selectedDocument,
+    formData.documentOptionId,
+  ]);
 
   // ✅ EARLY RETURNS MUST BE AFTER ALL HOOKS
   if (!isCanadaPost && DEV_ONLY_FEATURE === false) {
@@ -333,9 +341,7 @@ export default function InPersonVerificationProviderDetailsPage({
             "Service Canada API returned no verificationCode",
             response?.data,
           );
-          setSubmissionError(
-            t("common:Error.serverError")
-          );
+          setSubmissionError(t("common:Error.serverError"));
           return;
         }
 
@@ -361,9 +367,7 @@ export default function InPersonVerificationProviderDetailsPage({
           "Error with fallback Service Canada verification code:",
           error,
         );
-        setSubmissionError(
-          t("common:Error.serverError")
-        );
+        setSubmissionError(t("common:Error.serverError"));
       }
     } else {
       // Service Canada: Send verification
@@ -392,17 +396,13 @@ export default function InPersonVerificationProviderDetailsPage({
 
         if (!response) {
           console.error("sendInPersonVerificationCode returned undefined");
-          setSubmissionError(
-            t("common:Error.serverError")
-          );
+          setSubmissionError(t("common:Error.serverError"));
           return;
         }
 
         if (!response?.data?.verificationCode) {
           console.error("API returned no verificationCode", response.data);
-          setSubmissionError(
-            t("common:Error.serverError")
-          );
+          setSubmissionError(t("common:Error.serverError"));
           return;
         }
 
@@ -423,9 +423,7 @@ export default function InPersonVerificationProviderDetailsPage({
         });
       } catch (error) {
         console.error("Error sending verification code:", error);
-        setSubmissionError(
-          t("common:Error.serverError")
-        );
+        setSubmissionError(t("common:Error.serverError"));
       }
     }
   };

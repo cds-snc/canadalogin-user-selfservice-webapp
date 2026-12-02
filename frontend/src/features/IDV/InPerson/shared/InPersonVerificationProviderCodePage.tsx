@@ -82,7 +82,9 @@ interface ProviderCodeConfig {
   findNearestButton?: string;
 }
 
-const getProviderConfig = (provider: VerificationProvider): ProviderCodeConfig => {
+const getProviderConfig = (
+  provider: VerificationProvider,
+): ProviderCodeConfig => {
   if (provider === "canada_post") {
     return {
       containerClass: "canada-post-idv-code-page",
@@ -96,7 +98,8 @@ const getProviderConfig = (provider: VerificationProvider): ProviderCodeConfig =
       sectionTitleClass: "canada-post-code-section-title",
       detailClass: "",
       headingKey: "ProofingBarcodeCanadaPost.heading",
-      yourInformationHeadingKey: "ProofingBarcodeCanadaPost.yourInformationHeading",
+      yourInformationHeadingKey:
+        "ProofingBarcodeCanadaPost.yourInformationHeading",
       whatToBringHeadingKey: "ProofingBarcodeCanadaPost.whatToBringHeading",
       codeLabel: "ProofingBarcodeCanadaPost.codeLabel",
       findNearestLink: "ProofingBarcodeCanadaPost.findNearestPostOfficeLink",
@@ -263,7 +266,9 @@ export default function InPersonVerificationProviderCodePage({
 
   // Render "Your Information" section
   const inPersonYourInformation = (
-    <section className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}>
+    <section
+      className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}
+    >
       <GcdsHeading
         tag="h2"
         marginTop="0"
@@ -272,10 +277,12 @@ export default function InPersonVerificationProviderCodePage({
       >
         {t(providerConfig.yourInformationHeadingKey)}
       </GcdsHeading>
-      
+
       {isCanadaPost ? (
         <>
-          <GcdsText>{t("ProofingBarcodeCanadaPost.yourInformationHint")}</GcdsText>
+          <GcdsText>
+            {t("ProofingBarcodeCanadaPost.yourInformationHint")}
+          </GcdsText>
 
           <div>
             <GcdsText marginBottom="0">
@@ -334,7 +341,9 @@ export default function InPersonVerificationProviderCodePage({
 
           <div className="separator" style={{ margin: "0" }} />
 
-          <div className={`canada-post-code-actions ${providerConfig.printHideClass}`}>
+          <div
+            className={`canada-post-code-actions ${providerConfig.printHideClass}`}
+          >
             <GcdsButton
               buttonRole="secondary"
               type="button"
@@ -394,7 +403,9 @@ export default function InPersonVerificationProviderCodePage({
             ))}
           </GcdsGrid>
 
-          <div className={`service-canada-code-actions ${providerConfig.printHideClass}`}>
+          <div
+            className={`service-canada-code-actions ${providerConfig.printHideClass}`}
+          >
             <GcdsButton
               buttonRole="secondary"
               size="small"
@@ -466,7 +477,9 @@ export default function InPersonVerificationProviderCodePage({
         </GcdsText>
       </section>
 
-      <section className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}>
+      <section
+        className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}
+      >
         <GcdsHeading
           marginTop="0"
           marginBottom="0"
@@ -573,8 +586,14 @@ export default function InPersonVerificationProviderCodePage({
         </GcdsText>
       </section>
 
-      <section className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}>
-        <GcdsHeading tag="h2" marginTop="0" className={providerConfig.sectionTitleClass}>
+      <section
+        className={`${providerConfig.sectionClass.replace("code-card", "code-section")}`}
+      >
+        <GcdsHeading
+          tag="h2"
+          marginTop="0"
+          className={providerConfig.sectionTitleClass}
+        >
           {t(providerConfig.whatToBringHeadingKey)}
         </GcdsHeading>
         <GcdsText marginBottom="0">
