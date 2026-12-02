@@ -63,6 +63,7 @@ jobs:
       CI: true
       E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
       E2E_API_URL: ${{ vars.E2E_API_URL }}
+      E2E_RP_URL: ${{ vars.E2E_RP_URL }}
       E2E_PROVEN_USER_EMAIL: ${{ secrets.E2E_PROVEN_USER_EMAIL }}
       E2E_PROVEN_USER_PASSWORD: ${{ secrets.E2E_PROVEN_USER_PASSWORD }}
       E2E_UNPROVEN_USER_EMAIL: ${{ secrets.E2E_UNPROVEN_USER_EMAIL }}

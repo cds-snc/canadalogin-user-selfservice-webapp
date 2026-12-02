@@ -97,6 +97,16 @@ export default defineConfig({
       dependencies: ["setup-unproven"],
     },
     {
+      name: "idv-rp-redirect",
+      testMatch: /idv\/rp-redirect\.spec\.ts/,
+      retries: 0,
+      use: {
+        trace: "off",
+        video: "off",
+        screenshot: "off",
+      },
+    },
+    {
       name: "idv-proven-user",
       testMatch: /idv\/proven-information-card\.spec\.ts/,
       grep: /user with fake ID proofing \(User A\)/,

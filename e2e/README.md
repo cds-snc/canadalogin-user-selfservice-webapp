@@ -23,6 +23,7 @@ Assertions use the frontend's own translation files (`frontend/src/i18n/locales`
 ## Prerequisites
 
 - The target frontend must have the IDV routes enabled (`VITE_ENVIRONMENT=dev` or `test`).
+- The RP simulator must be running and its GC Profile link must point to the self-service frontend.
 - Test users must not be prompted for OTP/MFA. In dev/test tenants, add them to an MFA-exempt group (e.g. `MFA_Exempt`) that the self-service app's access policy allows without MFA, rather than removing the policy for everyone.
 - Four dedicated test users in the target IBM Verify tenant:
   - **User A** (`E2E_PROVEN_USER_*`) has completed fake ID proofing.
@@ -38,6 +39,7 @@ Set these in your shell, in CI secrets, or in an untracked `e2e/.env` file (git-
 | ---------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
 | `E2E_BASE_URL`                           | No (default `http://localhost:3000`) | Frontend URL, e.g. `https://local.dev.login-connexion.alpha.canada.ca:3000` |
 | `E2E_API_URL`                            | No (default `http://localhost:8000`) | Backend URL; must match the frontend's `VITE_BACKEND_API_URL`               |
+| `E2E_RP_URL`                             | No (default `http://localhost:8080`) | RP simulator URL used by the RP redirect test                               |
 | `E2E_IGNORE_HTTPS_ERRORS`                | No                                   | `true` for self-signed local certificates                                   |
 | `E2E_TIMEZONE`                           | No (default `America/Toronto`)       | Browser timezone, also used to compute expected dates                       |
 | `E2E_PROVEN_USER_EMAIL` / `_PASSWORD`    | Yes                                  | User A's credentials                                                        |
@@ -56,6 +58,7 @@ npm test                 # all projects
 npx playwright test --project=idv-canada-post # one project and only its required setup
 npx playwright test --project=idv-online-self-photo # self-photo and ID check path
 npx playwright test --project=idv-online-provincial # provincial sign-in path
+npx playwright test --project=idv-rp-redirect # RP simulator redirect (requires simulator and IBM Verify login)
 npm run test:headed      # watch the browser
 npm run test:ui          # Playwright UI mode
 npm run report           # open the last HTML report
