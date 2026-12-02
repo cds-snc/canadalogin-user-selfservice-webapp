@@ -238,7 +238,11 @@ export default function StartIdentityProofingPage() {
           errorMessage={selectOptionErrorMessage}
         />
 
-        <GcdsGrid columns="max-content max-content">
+        <GcdsGrid
+          columns="1"
+          columnsDesktop="max-content max-content"
+          gap="200"
+        >
           <GcdsButton
             type="button"
             onGcdsClick={(ev) => {
