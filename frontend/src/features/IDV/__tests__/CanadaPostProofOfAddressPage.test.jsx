@@ -127,7 +127,7 @@ describe("CanadaPostProofOfAddressPage", () => {
     render(<CanadaPostProofOfAddressPage />);
 
     fireEvent.change(screen.getByTestId("proof-of-address-select"), {
-      target: { value: "Bank or credit card statement" },
+      target: { value: "bankOrCreditCardStatement" },
     });
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -138,7 +138,7 @@ describe("CanadaPostProofOfAddressPage", () => {
           document: mockLocation.state.document,
           formData: mockLocation.state.formData,
           proofOfAddressAcknowledged: true,
-          proofOfAddress: "Bank or credit card statement",
+          proofOfAddress: "bankOrCreditCardStatement",
         },
       },
     );

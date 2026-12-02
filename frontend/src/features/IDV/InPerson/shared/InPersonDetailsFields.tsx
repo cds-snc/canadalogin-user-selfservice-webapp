@@ -22,8 +22,8 @@ export interface InPersonDetailsFieldsProps {
   addressDescription?: string;
   idHasAddress?: boolean;
   provinceField?: ReactNode;
-  issuerSelect?: ReactNode;
   showAddressFields?: boolean;
+  isCanadaPost?: boolean;
 }
 
 export default function InPersonDetailsFields({
@@ -39,13 +39,11 @@ export default function InPersonDetailsFields({
   addressDescription = "InPersonDetailsConfig.addressDescription",
   idHasAddress = false,
   provinceField,
-  issuerSelect,
   showAddressFields = true,
+  isCanadaPost = false,
 }: InPersonDetailsFieldsProps) {
   return (
     <>
-      {issuerSelect}
-
       <GcdsInput
         id="first-name-input"
         inputId="first-name-input"
@@ -114,7 +112,7 @@ export default function InPersonDetailsFields({
             label={t("InPersonDetailsConfig.addressLabel")}
             hint={t("InPersonDetailsConfig.addressHint")}
             value={formData.address}
-            required={!idHasAddress}
+            required={isCanadaPost || !idHasAddress}
             errorMessage={fieldError("address")}
             onGcdsChange={updateField("address")}
           />

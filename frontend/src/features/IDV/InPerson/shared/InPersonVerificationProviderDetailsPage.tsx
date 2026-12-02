@@ -449,41 +449,6 @@ export default function InPersonVerificationProviderDetailsPage({
     return t(getHeadingKey());
   };
 
-  // Auto-select first available issuer option (removed user-visible select field)
-  // The documentOptionId is automatically set in form initialization
-  const canadaPostIssuerSelect =
-    isCanadaPost &&
-    selectedDocument &&
-    variant !== "passport" &&
-    !selectedDocument.options.every(
-      (option) => option.option_type === "province",
-    ) ? (
-      <GcdsSelect
-        id={FIELD_IDS.documentOptionId}
-        selectId={FIELD_IDS.documentOptionId}
-        name={FIELD_IDS.documentOptionId}
-        label={t(
-          selectedDocument.options.every(
-            (option) => option.option_type === "province",
-          )
-            ? "InPersonDetailsConfig.provinceLabel"
-            : "InPersonDetailsConfig.countryLabel",
-        )}
-        lang={currentLanguage}
-        value={formData.documentOptionId}
-        defaultValue={t("InPersonDetailsConfig.selectDefaultValue")}
-        required
-        errorMessage={fieldError("documentOptionId")}
-        onGcdsChange={updateField("documentOptionId")}
-      >
-        {selectedDocument.options.map((option) => (
-          <option key={option.id} value={String(option.id)}>
-            {getLocalizedName(option, currentLanguage)}
-          </option>
-        ))}
-      </GcdsSelect>
-    ) : null;
-
   const provinceSelect =
     isCanadaPost || (!isCanadaPost && showAddressFields) ? (
       <GcdsSelect
@@ -532,8 +497,8 @@ export default function InPersonVerificationProviderDetailsPage({
       }
       idHasAddress={isCanadaPost ? idHasAddress : undefined}
       provinceField={provinceSelect}
-      issuerSelect={canadaPostIssuerSelect}
       showAddressFields={isCanadaPost || showAddressFields}
+      isCanadaPost={isCanadaPost}
     />
   );
 
