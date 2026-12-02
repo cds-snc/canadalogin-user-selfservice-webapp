@@ -4,6 +4,6 @@
  */
 import InPersonVerificationProviderCodePage from "../shared/InPersonVerificationProviderCodePage";
 
-export default function ProofingBarcodeCanadaPostPage() {
+export default function CodePage() {
   return <InPersonVerificationProviderCodePage provider="canada_post" />;
 }

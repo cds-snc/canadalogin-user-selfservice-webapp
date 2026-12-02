@@ -4,6 +4,6 @@
  */
 import InPersonVerificationProviderDetailsPage from "../shared/InPersonVerificationProviderDetailsPage";
 
-export default function ServiceCanadaCentreIdDetailsPage() {
+export default function IdDetailsPage() {
   return <InPersonVerificationProviderDetailsPage provider="service_canada" />;
 }

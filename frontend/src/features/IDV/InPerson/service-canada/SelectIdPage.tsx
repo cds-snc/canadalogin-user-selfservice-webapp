@@ -23,6 +23,6 @@ export const SERVICE_CANADA_CENTRE_DOCUMENTS: {
   },
 ];
 
-export default function ServiceCanadaCentrePage() {
+export default function SelectIdPage() {
   return <InPersonVerificationProviderPage provider="service_canada" />;
 }

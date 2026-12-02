@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import CanadaPostProofOfAddressPage from "../InPerson/CanadaPostProofOfAddressPage";
+import CanadaPostProofOfAddressPage from "../InPerson/canada-post/ProofOfAddressPage";
 
 const mockNavigate = vi.fn();
 const mockLocation = {

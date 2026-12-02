@@ -3,7 +3,7 @@ import React from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import ProofingBarcodeCanadaPostPage from "../InPerson/ProofingBarcodeCanadaPostPage";
+import ProofingBarcodeCanadaPostPage from "../InPerson/canada-post/CodePage";
 import { UserProvider } from "../../../components/Providers/UserProvider";
 import Header from "../../../components/Layout/Header";
 import { PAGES } from "../../../utils/constants";

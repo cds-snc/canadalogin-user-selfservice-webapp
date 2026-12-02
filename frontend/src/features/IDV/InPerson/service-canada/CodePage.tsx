@@ -4,6 +4,6 @@
  */
 import InPersonVerificationProviderCodePage from "../shared/InPersonVerificationProviderCodePage";
 
-export default function ServiceCanadaCentreIDVCodePage() {
+export default function CodePage() {
   return <InPersonVerificationProviderCodePage provider="service_canada" />;
 }

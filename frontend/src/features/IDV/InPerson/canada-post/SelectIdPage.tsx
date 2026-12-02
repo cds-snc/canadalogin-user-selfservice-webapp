@@ -4,6 +4,6 @@
  */
 import InPersonVerificationProviderPage from "../shared/InPersonVerificationProviderPage";
 
-export default function VisitCanadaPostPage() {
+export default function SelectIdPage() {
   return <InPersonVerificationProviderPage provider="canada_post" />;
 }

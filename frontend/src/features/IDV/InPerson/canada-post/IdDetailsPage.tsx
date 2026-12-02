@@ -10,6 +10,6 @@ import InPersonVerificationProviderDetailsPage, {
 export type CanadaPostIdDetailsLocationState =
   InPersonVerificationProviderIdDetailsLocationState;
 
-export default function CanadaPostIdDetailsPage() {
+export default function IdDetailsPage() {
   return <InPersonVerificationProviderDetailsPage provider="canada_post" />;
 }

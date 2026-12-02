@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import InPersonProofingInProgress from "../InPerson/InPersonProofingInProgress";
+import InPersonProofingInProgress from "../InPerson/shared/InPersonProofingInProgress";
 
 const mockSendInPersonVerificationCode = vi.fn();
 

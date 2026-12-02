@@ -40,7 +40,7 @@ import {
   useProviderConfig,
 } from "../hooks/useProviderConfig";
 import type { ApprovedDocumentValue } from "../../data/approvedDocuments";
-import { SERVICE_CANADA_CENTRE_DOCUMENTS } from "../service-canada/ServiceCanadaCentrePage";
+import { SERVICE_CANADA_CENTRE_DOCUMENTS } from "../service-canada/SelectIdPage";
 
 const ERROR_SUMMARY_ID = "in-person-verification-provider-error-summary";
 const ID_RADIOS_ID = "select-id-radios";

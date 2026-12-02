@@ -7,7 +7,7 @@ import {
   act,
 } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import ServiceCanadaCentrePage from "../InPerson/ServiceCanadaCentrePage";
+import ServiceCanadaCentrePage from "../InPerson/service-canada/SelectIdPage";
 import ServiceCanadaCentreIdDetailsPage from "../InPerson/ServiceCanadaCentreIdDetailsPage";
 import i18n from "../../../i18n/test";
 

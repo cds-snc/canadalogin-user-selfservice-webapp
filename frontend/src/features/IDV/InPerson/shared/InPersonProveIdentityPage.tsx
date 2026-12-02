@@ -23,7 +23,7 @@ import {
 const ERROR_SUMMARY_ID = "prove-identity-in-person-error-summary";
 const RADIOS_ID = "prove-identity-in-person-radios";
 
-export default function ProveIdentityInPersonPage() {
+export default function InPersonProveIdentityPage() {
   const navigate = useNavigate();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");

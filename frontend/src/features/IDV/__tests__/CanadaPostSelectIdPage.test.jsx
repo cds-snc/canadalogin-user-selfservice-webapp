@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import VisitCanadaPost from "../InPerson/VisitCanadaPostPage";
+import VisitCanadaPost from "../InPerson/canada-post/SelectIdPage";
 import {
   getIdTypeRequiredMessage,
   getSelectOptionRequiredMessage,

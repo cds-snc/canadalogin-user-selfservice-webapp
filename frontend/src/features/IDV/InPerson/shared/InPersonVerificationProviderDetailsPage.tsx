@@ -8,7 +8,7 @@ import {
   GcdsSelect,
   GcdsText,
 } from "@gcds-core/components-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 
@@ -20,12 +20,10 @@ import {
   CANADIAN_PROVINCES_AND_TERRITORIES,
   DEV_ONLY_FEATURE,
 } from "../../../../utils/constants";
-import type { IdentityDocument } from "../../api/identityDocumentsApi";
 import {
   getIdDetailsFormVariant,
   getLocalizedName,
   getSimpleApprovedDocName,
-  getSimpleIdName,
   isProvinceScopedDocument,
 } from "../../data/identityDocuments";
 import useGcdsSelectWidth from "../../helpers/useGcdsSelectWidth";
@@ -49,58 +47,18 @@ import {
   getValidationSummaryHeading,
   type SharedDateOfBirthErrorCode,
 } from "./validation/ErrorsDefinition";
-import {
-  type VerificationProvider,
-  useProviderConfig,
-} from "../hooks/useProviderConfig";
-import type { ApprovedDocumentValue } from "../../data/approvedDocuments";
+import { useProviderConfig } from "../hooks/useProviderConfig";
 import IdentityApplicantFields from "./IdentityApplicantFields";
+import {
+  FIELD_IDS,
+  FORM_CONSTANTS,
+  FORM_FIELD_STYLES,
+  ID_TYPE_BY_DOCUMENT,
+  type InPersonVerificationProviderDetailsPageProps,
+  type InPersonVerificationProviderIdDetailsLocationState,
+} from "./types";
 
-const ERROR_SUMMARY_ID = "in-person-verification-provider-id-details-error-summary";
-const CANADA_COUNTRY_CODE = "CA";
-const ID_TYPE_BY_DOCUMENT: Record<string, string> = {
-  DRIVERS_LICENCE: "driverLicence",
-  PASSPORT: "passport",
-  PROVINCIAL_PHOTO_ID: "photoIDServiceCard",
-  PROVINCIAL_HEALTH_CARD: "photoIDHealthCard",
-  PERMANENT_RESIDENT_CARD: "canadianPRCard",
-  INDIAN_STATUS_CARD: "indianStatus",
-  COMBO_CARD: "COMBO_CARD",
-};
-
-const ADDRESS_FIELD_SPACING = {
-  "--gcds-input-margin": "0 0 2.5rem",
-  "--gcds-select-margin": "0 0 2.5rem",
-} as CSSProperties;
-
-const DATE_INPUT_NO_TRAILING_SPACE = {
-  "--gcds-input-margin": "0",
-  "--gcds-select-margin": "0",
-} as CSSProperties;
-
-const FIELD_IDS: Record<keyof CanadaPostIdDetailsErrorCodes, string> = {
-  idExpiryDate: "id-expiry-date-input",
-  documentOptionId: "select-document-option",
-  province: "select-province",
-  firstName: "first-name-input",
-  lastName: "last-name-input",
-  dateOfBirth: "date-of-birth-input",
-  address: "address-input",
-  cityTown: "city-town-input",
-  postalCode: "postal-code-input",
-};
-
-export type InPersonVerificationProviderIdDetailsLocationState = {
-  document?: IdentityDocument;
-  idType?: ApprovedDocumentValue;
-  formData?: CanadaPostIdDetailsFormData;
-  proofOfAddressAcknowledged?: boolean;
-  proofOfAddress?: string;
-};
-
-interface InPersonVerificationProviderDetailsPageProps {
-  provider: VerificationProvider;
-}
+export type { InPersonVerificationProviderIdDetailsLocationState };
 
 export default function InPersonVerificationProviderDetailsPage({
   provider,
@@ -150,7 +108,7 @@ export default function InPersonVerificationProviderDetailsPage({
       isCanadaPost && variant === "passport"
         ? String(
             selectedDocument?.options.find(
-              (option) => option.country_code === CANADA_COUNTRY_CODE,
+              (option) => option.country_code === FORM_CONSTANTS.CANADA_COUNTRY_CODE,
             )?.id ??
               selectedDocument?.options[0]?.id ??
               "",
@@ -289,7 +247,7 @@ export default function InPersonVerificationProviderDetailsPage({
                 region:
                   formData.province || selectedOption?.province_code || undefined,
                 postalCode: formData.postalCode,
-                country: CANADA_COUNTRY_CODE,
+                country: FORM_CONSTANTS.CANADA_COUNTRY_CODE,
               },
               idType: ID_TYPE_BY_DOCUMENT[selectedDocument!.key],
             },
@@ -300,9 +258,14 @@ export default function InPersonVerificationProviderDetailsPage({
           return;
         }
 
+        if (!response?.data?.verificationCode) {
+          setSubmissionError(t("common.error") || "An error occurred. Please try again.");
+          return;
+        }
+
         navigate(config.codePage, {
           state: {
-            idvCode: response.data?.verificationCode,
+            idvCode: response.data.verificationCode,
             givenName: formData.firstName,
             lastName: formData.lastName,
             dateOfBirth: formatDateOfBirthForDisplay(
@@ -317,7 +280,7 @@ export default function InPersonVerificationProviderDetailsPage({
             formData,
           },
         });
-      } catch (error) {
+      } catch {
         setSubmissionError(t("common.error") || "An error occurred. Please try again.");
       }
     } else {
@@ -337,7 +300,7 @@ export default function InPersonVerificationProviderDetailsPage({
                       locality: formData.cityTown,
                       region: formData.province,
                       postalCode: formData.postalCode,
-                      country: CANADA_COUNTRY_CODE,
+                      country: FORM_CONSTANTS.CANADA_COUNTRY_CODE,
                     },
                   }
                 : {}),
@@ -365,7 +328,7 @@ export default function InPersonVerificationProviderDetailsPage({
             formData,
           },
         });
-      } catch (error) {
+      } catch {
         setSubmissionError(t("common.error") || "An error occurred. Please try again.");
       }
     }
@@ -384,7 +347,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
   const getHeadingText = (): string => {
     if (isCanadaPost && selectedDocument) {
-      return `Enter your ${getSimpleIdName(selectedDocument.key, currentLanguage)} details`;
+      return `Enter your ${getLocalizedName(selectedDocument, currentLanguage)} details`;
     }
     if (!isCanadaPost && idType) {
       return `Enter your ${getSimpleApprovedDocName(idType, currentLanguage)} details`;
@@ -399,7 +362,7 @@ export default function InPersonVerificationProviderDetailsPage({
   const canadaPostProvinceSelect = isCanadaPost && showProvince ? (
     <GcdsSelect
       id={FIELD_IDS.province}
-      style={ADDRESS_FIELD_SPACING}
+      style={FORM_FIELD_STYLES.addressFieldSpacing}
       selectId={FIELD_IDS.province}
       name={FIELD_IDS.province}
       label={t("CanadaPostIdDetails.provinceLabel")}
@@ -456,7 +419,7 @@ export default function InPersonVerificationProviderDetailsPage({
               {hasSubmitted && !isFormValid ? (
                 <ErrorSummaryWithFocus
                   key={summaryFocusTrigger}
-                  id={ERROR_SUMMARY_ID}
+                  id={FORM_CONSTANTS.ERROR_SUMMARY_ID}
                   errorMessage={getValidationSummaryHeading(t)}
                   errorLinks={summaryErrors}
                   language={currentLanguage}
@@ -495,7 +458,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
               <GcdsDateInput
                 id={FIELD_IDS.dateOfBirth}
-                style={DATE_INPUT_NO_TRAILING_SPACE}
+                style={FORM_FIELD_STYLES.dateInputNoTrailingSpace}
                 name={FIELD_IDS.dateOfBirth}
                 legend={t("VisitCanadaPost.dobLabel")}
                 format="full"
@@ -525,7 +488,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
               <GcdsInput
                 id={FIELD_IDS.address}
-                style={ADDRESS_FIELD_SPACING}
+                style={FORM_FIELD_STYLES.addressFieldSpacing}
                 inputId={FIELD_IDS.address}
                 name={FIELD_IDS.address}
                 lang={currentLanguage}
@@ -539,7 +502,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
               <GcdsInput
                 id={FIELD_IDS.cityTown}
-                style={ADDRESS_FIELD_SPACING}
+                style={FORM_FIELD_STYLES.addressFieldSpacing}
                 inputId={FIELD_IDS.cityTown}
                 name={FIELD_IDS.cityTown}
                 lang={currentLanguage}
@@ -554,7 +517,7 @@ export default function InPersonVerificationProviderDetailsPage({
 
               <GcdsInput
                 id={FIELD_IDS.postalCode}
-                style={ADDRESS_FIELD_SPACING}
+                style={FORM_FIELD_STYLES.addressFieldSpacing}
                 inputId={FIELD_IDS.postalCode}
                 name={FIELD_IDS.postalCode}
                 lang={currentLanguage}
@@ -629,7 +592,7 @@ export default function InPersonVerificationProviderDetailsPage({
             {hasSubmitted && !isFormValid ? (
               <ErrorSummaryWithFocus
                 key={summaryFocusTrigger}
-                id={ERROR_SUMMARY_ID}
+                id={FORM_CONSTANTS.ERROR_SUMMARY_ID}
                 errorMessage={getValidationSummaryHeading(t)}
                 errorLinks={summaryErrors}
                 language={currentLanguage}
