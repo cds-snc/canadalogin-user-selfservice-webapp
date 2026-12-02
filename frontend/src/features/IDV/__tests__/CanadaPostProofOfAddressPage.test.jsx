@@ -64,6 +64,12 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </button>
   ),
+  GcdsNotice: ({ children, noticeRole, noticeTitle }) => (
+    <div role="status" data-role={noticeRole}>
+      {noticeTitle && <strong>{noticeTitle}</strong>}
+      {children}
+    </div>
+  ),
 }));
 
 describe("CanadaPostProofOfAddressPage", () => {

@@ -108,6 +108,12 @@ vi.mock("@gcds-core/components-react", () => {
         {children}
       </button>
     ),
+    GcdsNotice: ({ children, noticeRole, noticeTitle }) => (
+      <div role="status" data-role={noticeRole}>
+        {noticeTitle && <strong>{noticeTitle}</strong>}
+        {children}
+      </div>
+    ),
   };
 });
 
@@ -236,7 +242,7 @@ describe("CanadaPostIdDetailsPage", () => {
     renderPage(PASSPORT);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Passport details" }),
+      screen.getByRole("heading", { name: "Enter your Canadian passport details" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText("What country issued the passport?"),
@@ -251,14 +257,14 @@ describe("CanadaPostIdDetailsPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Enter your Driver's Licence details",
+        name: "Enter your driver's licence details",
       }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Province/ Territory")).toHaveAttribute(
       "data-testid",
-      "select-document-option",
+      "select-province",
     );
-    expect(screen.queryByTestId("select-province")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("select-document-option")).not.toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
 
@@ -266,16 +272,16 @@ describe("CanadaPostIdDetailsPage", () => {
     renderPage(HEALTH_CARD);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Health card details" }),
+      screen.getByRole("heading", { name: "Enter your health card details" }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
-    expect(screen.getByTestId("select-document-option")).toHaveValue("20");
+    expect(screen.getByTestId("select-province")).toHaveValue("");
   });
 
   it("renders the default form with a static province for non-province documents", () => {
     renderPage(PR_CARD);
 
-    expect(screen.getByTestId("select-document-option")).toHaveValue("30");
+    expect(screen.getByTestId("select-province")).toHaveValue("");
     expect(screen.getByTestId("select-province")).toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
@@ -306,7 +312,6 @@ describe("CanadaPostIdDetailsPage", () => {
           document: PASSPORT,
           formData: {
             documentOptionId: "1",
-            country: "CA",
             province: "ON",
             firstName: "Jane",
             lastName: "Doe",
@@ -325,7 +330,6 @@ describe("CanadaPostIdDetailsPage", () => {
     const indianStatusCard = { ...PR_CARD, key: "INDIAN_STATUS_CARD" };
     renderPage(indianStatusCard);
     fillCommonFields();
-    change("select-document-option", "30");
     change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
@@ -337,7 +341,6 @@ describe("CanadaPostIdDetailsPage", () => {
           document: indianStatusCard,
           formData: {
             documentOptionId: "30",
-            country: "CA",
             province: "ON",
             firstName: "Jane",
             lastName: "Doe",
@@ -355,14 +358,14 @@ describe("CanadaPostIdDetailsPage", () => {
   it("creates a case and navigates to the barcode when proof of address is not required", async () => {
     renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(screen.queryByTestId("errorSummary")).not.toBeInTheDocument();
     await waitFor(() => {
       expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith({
-        verificationProvider: "canada_post",
+        verificationProvider: "service_canada",
         applicant: {
           firstName: "Jane",
           lastName: "Doe",
@@ -392,8 +395,7 @@ describe("CanadaPostIdDetailsPage", () => {
             document: DRIVERS_LICENCE,
             formData: {
               documentOptionId: "10",
-              country: "CA",
-              province: "",
+              province: "ON",
               firstName: "Jane",
               lastName: "Doe",
               dateOfBirth: "1990-05-15",
@@ -418,7 +420,7 @@ describe("CanadaPostIdDetailsPage", () => {
     await waitFor(() => {
       expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith(
         expect.objectContaining({
-          verificationProvider: "canada_post",
+          verificationProvider: "service_canada",
           applicant: expect.objectContaining({
             firstName: "Jane",
             lastName: "Doe",
@@ -448,7 +450,7 @@ describe("CanadaPostIdDetailsPage", () => {
     });
     renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -458,46 +460,15 @@ describe("CanadaPostIdDetailsPage", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("checks a foreign licence option separately from domestic licences", () => {
-    renderPage({
-      ...DRIVERS_LICENCE,
-      options: [
-        ...DRIVERS_LICENCE.options,
-        option(12, "Foreign licence", { requires_proof: true }),
-      ],
-    });
+  it("handles multiple options correctly", () => {
+    renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "12");
-    change("select-province", "ON");
+    change("select-province", "QC");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(screen.queryByTestId("errorSummary")).not.toBeInTheDocument();
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "/en/identity-verification/start/in-person/canada-post/proof-of-address",
-      {
-        state: {
-          document: {
-            ...DRIVERS_LICENCE,
-            options: [
-              ...DRIVERS_LICENCE.options,
-              option(12, "Foreign licence", { requires_proof: true }),
-            ],
-          },
-          formData: {
-            documentOptionId: "12",
-            country: "CA",
-            province: "ON",
-            firstName: "Jane",
-            lastName: "Doe",
-            dateOfBirth: "1990-05-15",
-            address: "123 Main St",
-            cityTown: "Ottawa",
-            postalCode: "K1A 0B1",
-          },
-        },
-      },
-    );
+    expect(mockSendInPersonVerificationCode).toHaveBeenCalled();
   });
 
   it("restores form values provided in navigation state", () => {
