@@ -24,8 +24,6 @@ import {
   getIdDetailsFormVariant,
   getIdDetailsHeadingKey,
   getLocalizedName,
-  getSimpleApprovedDocName,
-  isProvinceScopedDocument,
 } from "../../data/identityDocuments";
 import useGcdsSelectWidth from "../../helpers/useGcdsSelectWidth";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
