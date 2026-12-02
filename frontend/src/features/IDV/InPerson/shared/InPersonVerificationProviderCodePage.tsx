@@ -513,14 +513,6 @@ export default function InPersonVerificationProviderCodePage({
   // Code section for Service Canada
   const inPersonCode = !isCanadaPost && (
     <>
-      <GcdsHeading
-        tag="h1"
-        marginTop="0"
-        className={codeValueClass ? `${codeValueClass}-title` : ""}
-      >
-        {t("ServiceCanadaCentreCode.heading")}
-      </GcdsHeading>
-
       <section
         className={printShowClass}
         aria-labelledby="service-canada-code-label"
@@ -601,8 +593,10 @@ export default function InPersonVerificationProviderCodePage({
             />
           </div>
 
-          <GcdsHeading tag="h1" marginBottom={isCanadaPost ? "0" : undefined}>
-            {isCanadaPost ? t("ProofingBarcodeCanadaPost.heading") : undefined}
+          <GcdsHeading tag="h1" marginBottom={"0"}>
+            {isCanadaPost
+              ? t("ProofingBarcodeCanadaPost.heading")
+              : t("ServiceCanadaCentreCode.heading")}
           </GcdsHeading>
 
           {inPersonBarcode}

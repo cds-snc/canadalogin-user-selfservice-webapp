@@ -422,6 +422,14 @@ export default function InPersonVerificationProviderDetailsPage({
     if (isCanadaPost && selectedDocument) {
       return getIdDetailsHeadingKey(selectedDocument.key);
     }
+    if (!isCanadaPost && idType) {
+      const docKey = Object.entries(ID_TYPE_BY_DOCUMENT).find(
+        ([, value]) => value === idType,
+      )?.[0] as any;
+      if (docKey) {
+        return getIdDetailsHeadingKey(docKey);
+      }
+    }
     return "ServiceCanadaCentre.enterDetailsHeading";
   };
 
@@ -458,8 +466,8 @@ export default function InPersonVerificationProviderDetailsPage({
       </GcdsSelect>
     ) : null;
 
-  // Service Canada
-  const serviceCanadaLabels = {
+  // Labels for IdentityApplicantFields (used by Service Canada)
+  const applicantFieldsLabels = {
     idExpiry: t("ServiceCanadaCentre.idExpirationLabel"),
     idExpiryHint: t("ServiceCanadaCentre.idExpiryHint"),
     firstName: t("InPersonDetailsConfig.firstNameLabel"),
@@ -584,7 +592,7 @@ export default function InPersonVerificationProviderDetailsPage({
     <IdentityApplicantFields
       formData={formData}
       currentLanguage={currentLanguage}
-      labels={serviceCanadaLabels}
+      labels={applicantFieldsLabels}
       fieldError={fieldError}
       dateOfBirthError={
         hasSubmitted && errorCodes.dateOfBirth
