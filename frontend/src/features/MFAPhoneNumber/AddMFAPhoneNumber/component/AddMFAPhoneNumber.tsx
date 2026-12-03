@@ -202,6 +202,8 @@ export default function AddMFAPhoneNumber({
                 phone: t("AddMFANumber.phoneLabel"),
               }}
               onChange={onPhoneDataChange}
+              required
+              ariaRequired
             />
           </form>
         </section>

@@ -192,6 +192,8 @@ export default function EnterPhoneNumber({
                 phone: t("EnterNewPhoneNumber.phoneLabel"),
               }}
               onChange={onPhoneDataChange}
+              required
+              ariaRequired
             />
           </section>
           <MyCountryIsNotListed />

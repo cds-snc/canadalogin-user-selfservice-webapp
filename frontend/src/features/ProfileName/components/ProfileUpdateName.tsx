@@ -140,6 +140,8 @@ export default function ProfileUpdateName({
             lang={routeLanguage}
             value={nameFormData.givenName}
             errorMessage={givenNameErrorMessage}
+            required
+            aria-required
             onInput={(event) => {
               handleInputTarget(event.target as NameInputTarget | null);
             }}
@@ -155,6 +157,7 @@ export default function ProfileUpdateName({
             data-testid="familyName"
             lang={routeLanguage}
             required
+            aria-required
             value={nameFormData.familyName}
             errorMessage={familyNameErrorMessage}
             onInput={(event) => {
