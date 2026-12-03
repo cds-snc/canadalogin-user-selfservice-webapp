@@ -32,7 +32,7 @@ function CountryPhoneInput({
   inputName = "phone",
   labels,
   onChange,
-  required
+  required,
 }: CountryPhoneInputProps) {
   const countryOptions = useMemo(
     () => createCountryOptions(language),
