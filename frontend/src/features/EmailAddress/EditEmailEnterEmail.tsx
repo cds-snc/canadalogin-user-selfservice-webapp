@@ -93,6 +93,8 @@ export default function EditEmailEnterEmail({
               value={formData?.emailAddress || ""}
               errorMessage={errorMessage}
               validateOn="other"
+              required
+              aria-required
               onGcdsInput={handleInputChange}
               autoFocus
               lang={language ?? "en"}
