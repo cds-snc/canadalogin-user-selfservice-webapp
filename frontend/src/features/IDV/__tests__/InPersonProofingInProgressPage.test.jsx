@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import InPersonProofingInProgress from "../InPerson/shared/InPersonProofingInProgress";
 
-const mockSendInPersonVerificationCode = vi.fn();
+const mockResendInPersonVerificationEmail = vi.fn();
 const mockGetClaims = vi.hoisted(() => vi.fn());
 const mockRelyingPartyInfo = vi.hoisted(() => ({
   current: {
@@ -39,8 +39,8 @@ vi.mock("../../../components/Providers/useUser", () => ({
 
 vi.mock("../api/inPersonIdentityVerificationApi", () => ({
   inPersonIdentityVerificationApi: {
-    sendInPersonVerificationCode: (payload) =>
-      mockSendInPersonVerificationCode(payload),
+    resendInPersonVerificationEmail: () =>
+      mockResendInPersonVerificationEmail(),
     getLastEmailSentDate: () => Promise.resolve({ success: false }),
   },
 }));
@@ -118,7 +118,10 @@ describe("InPersonProofingInProgress", () => {
         en: { name: "RP Service Portal" },
       },
     };
-    mockSendInPersonVerificationCode.mockResolvedValue({ success: true });
+    mockResendInPersonVerificationEmail.mockResolvedValue({
+      success: true,
+      data: { sentAt: "2026-07-20T18:00:00+00:00" },
+    });
     mockGetClaims.mockResolvedValue({
       status: "in_progress",
       verification_provider: "canada_post",
@@ -136,13 +139,13 @@ describe("InPersonProofingInProgress", () => {
     ).toBeInTheDocument();
   });
 
-  it("uses CanadaLogin when the relying party name is unavailable", async () => {
+  it("uses the generic heading when the relying party name is unavailable", async () => {
     mockRelyingPartyInfo.current = null;
     render(<InPersonProofingInProgress />);
 
     expect(
       await screen.findByRole("heading", {
-        name: "CanadaLogin needs you to verify your identity",
+        name: "Verify your identity",
         level: 1,
       }),
     ).toBeInTheDocument();
@@ -227,19 +230,17 @@ describe("InPersonProofingInProgress", () => {
     );
   });
 
-  it("resends code with the current provider", async () => {
+  it("resends the existing verification email", async () => {
     render(<InPersonProofingInProgress />);
 
     fireEvent.click(await screen.findByTestId("resend-email-button"));
 
-    expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith({
-      verificationProvider: "canada_post",
-    });
+    expect(mockResendInPersonVerificationEmail).toHaveBeenCalledOnce();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
   it("uses sentAt from API response for the notice date when resending", async () => {
-    mockSendInPersonVerificationCode.mockResolvedValue({
+    mockResendInPersonVerificationEmail.mockResolvedValue({
       success: true,
       data: { sentAt: "2026-07-20T18:00:00+00:00" },
     });

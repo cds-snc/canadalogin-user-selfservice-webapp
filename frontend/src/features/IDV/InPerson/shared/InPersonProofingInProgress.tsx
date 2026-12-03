@@ -45,9 +45,6 @@ export default function InPersonProofingInProgress() {
   const [caseCheckError, setCaseCheckError] = useState(false);
 
   const { relyingPartyName: rpName, hasRelyingParty } = useRelyingPartyInfo();
-  const displayRpName = hasRelyingParty
-    ? rpName
-    : t("InPersonProofingInProgress.fallbackRpName");
 
   const startIdentityProofingPage = path(PAGES.idvStartIdentityProofingPage, {
     language,
@@ -147,9 +144,7 @@ export default function InPersonProofingInProgress() {
 
     try {
       const response =
-        await inPersonIdentityVerificationApi.sendInPersonVerificationCode({
-          verificationProvider,
-        });
+        await inPersonIdentityVerificationApi.resendInPersonVerificationEmail();
 
       if (!response?.success) {
         setError(t("InPersonProofingInProgress.resendEmailError"));
@@ -182,9 +177,9 @@ export default function InPersonProofingInProgress() {
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
           <GcdsHeading tag="h1">
-            {t("InPersonProofingInProgress.heading", {
-              rpName: displayRpName,
-            })}
+            {hasRelyingParty
+              ? t("InPersonProofingInProgress.heading", { rpName })
+              : t("InPersonProofingInProgress.headingWithoutRelyingParty")}
           </GcdsHeading>
         </GcdsContainer>
 

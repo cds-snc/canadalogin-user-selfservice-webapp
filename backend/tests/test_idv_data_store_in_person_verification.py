@@ -17,6 +17,9 @@ create_in_person_identity_verification_case = (
     identity_verification_module.create_in_person_identity_verification_case
 )
 get_last_email_sent = identity_verification_module.get_last_email_sent
+resend_in_person_verification_email = (
+    identity_verification_module.resend_in_person_verification_email
+)
 
 base_module = importlib.import_module(
     "app.identity_verification.services.base_idv_data_store_service"
@@ -29,6 +32,9 @@ MOCK_CONFIGURATION.idv_data_store_identity_verification_in_person_endpoint = (
 )
 MOCK_CONFIGURATION.idv_data_store_in_person_verification_last_email_endpoint = (
     "https://idv-data-store.example.com/v1/in-person-verification/last-email-sent"
+)
+MOCK_CONFIGURATION.idv_data_store_in_person_verification_resend_email_endpoint = (
+    "https://idv-data-store.example.com/v1/in-person-verification/resend-email"
 )
 MOCK_CONFIGURATION.idv_data_store_config.IDV_DATA_STORE_IDENTITY_VERIFICATION_SCOPES = (
     "idv:auth:verified-claims"
@@ -399,6 +405,55 @@ class TestGetLastEmailSent:
         assert result.data["last_email_sent"] is None
 
 
+class TestResendInPersonVerificationEmail:
+    @pytest.mark.asyncio
+    @patch.object(
+        identity_verification_module,
+        "get_configuration",
+        return_value=MOCK_CONFIGURATION,
+    )
+    @patch.object(base_module, "exchange_token_for_idv_data_store")
+    async def test_resends_existing_email_without_creating_a_case(
+        self,
+        mock_exchange,
+        mock_get_configuration,
+        mock_http_client,
+    ):
+        mock_exchange.return_value = "idv-scoped-access-token"
+        mock_http_client.post = AsyncMock(
+            return_value=_mock_response(
+                {
+                    "success": True,
+                    "message": "In-person verification email re-sent",
+                    "data": {
+                        "sent_at": "2026-07-10T14:30:00+00:00",
+                        "email_sent": True,
+                    },
+                }
+            )
+        )
+
+        result = await resend_in_person_verification_email(
+            mock_http_client,
+            "user-access-token",
+        )
+
+        assert result.success is True
+        assert result.data["email_sent"] is True
+        mock_exchange.assert_awaited_once_with(
+            mock_http_client,
+            "user-access-token",
+            scope="idv:in-person-verification:send",
+        )
+        mock_http_client.post.assert_awaited_once_with(
+            "https://idv-data-store.example.com/v1/in-person-verification/resend-email",
+            headers={
+                "Authorization": "Bearer idv-scoped-access-token",
+                "Accept": "application/json",
+            },
+        )
+
+
 class TestInPersonVerificationRouterEndpoints:
     @pytest.mark.asyncio
     async def test_send_in_person_verification_endpoint(self):
@@ -505,3 +560,33 @@ class TestInPersonVerificationRouterEndpoints:
             )
 
         assert result.data["last_email_sent"] is None
+
+    @pytest.mark.asyncio
+    async def test_resend_in_person_verification_endpoint(self):
+        from app.identity_verification.v1_router import (
+            resend_in_person_verification,
+        )
+
+        mock_request = MagicMock()
+        mock_request.app.state.request_client = AsyncMock()
+        expected_response = identity_verification_module.ResponseModel(
+            success=True,
+            message="In-person verification email re-sent",
+            data={"email_sent": True},
+        )
+
+        with patch.object(
+            importlib.import_module("app.identity_verification.v1_router"),
+            "resend_in_person_verification_email",
+            AsyncMock(return_value=expected_response),
+        ) as mock_resend:
+            result = await resend_in_person_verification(
+                mock_request,
+                "user-access-token",
+            )
+
+        assert result.data["email_sent"] is True
+        mock_resend.assert_awaited_once_with(
+            mock_request.app.state.request_client,
+            "user-access-token",
+        )
