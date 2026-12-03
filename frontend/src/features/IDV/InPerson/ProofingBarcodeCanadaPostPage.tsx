@@ -15,10 +15,8 @@ import { authService } from "../../../services/authService";
 import governmentBannerImage from "../../../assets/images/gov-canada-banner.svg";
 import {
   AVAILABLE_LANGUAGES,
-  DEV_ONLY_FEATURE,
   PAGES,
 } from "../../../utils/constants";
-import { PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import AcceptableProofOfAddressDocuments from "../components/AcceptableProofOfAddressDocuments";
 import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
