@@ -14,7 +14,6 @@ import ErrorSummaryWithFocus from "../../components/ErrorSummaryWithFocus/ErrorS
 
 import {
   AVAILABLE_LANGUAGES,
-  DEV_ONLY_FEATURE,
   IDV_TARGET_URL_KEY,
   PAGES,
 } from "../../utils/constants";
@@ -160,10 +159,6 @@ export default function StartIdentityProofingPage() {
     }
   };
 
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
-
   return (
     <GcdsContainer role="main">
       {resolvedJourneyType === IDV_JOURNEY_TYPE.REQUIRED && (
@@ -243,7 +238,11 @@ export default function StartIdentityProofingPage() {
           errorMessage={selectOptionErrorMessage}
         />
 
-        <GcdsGrid columns="max-content max-content">
+        <GcdsGrid
+          columns="1"
+          columnsDesktop="max-content max-content"
+          gap="200"
+        >
           <GcdsButton
             type="button"
             onGcdsClick={(ev) => {

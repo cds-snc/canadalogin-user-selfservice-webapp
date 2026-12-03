@@ -18,7 +18,7 @@ import {
   APPROVED_DOCUMENT_VALUES,
   type ApprovedDocumentValue,
 } from "../data/approvedDocuments";
-import { DEV_ONLY_FEATURE, PAGES } from "../../../utils/constants";
+import { PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import "./css/ServiceCanadaCentreIDVCodePage.css";
 import "./css/ServiceCanadaCentreIDVCodePage.print.css";
@@ -115,10 +115,6 @@ export default function ServiceCanadaCentreIDVCodePage() {
       window.location.href = "/";
     }
   };
-
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
 
   if (!idvCode) {
     return <Navigate to={serviceCanadaCentreIdDetailsPage} replace />;
