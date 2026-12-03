@@ -306,11 +306,16 @@
   },
   "InPersonProofingInProgress": {
     "pageTitle": "Prove your identity",
+    "headingWithoutRelyingParty": "Verify your identity",
     "heading": "{{rpName}} needs you to prove your identity",
-    "noticeHeading": "You're partway through proofing in person with Canada Post",
-    "noticeText": "Look for an email sent by CanadaLogin on {{date}} with instructions to complete proofing your identity at a Canada Post location. You can click resend email to receive another copy.",
-    "noticeTextNoEmail": "Look for an email sent by CanadaLogin with instructions to complete proofing your identity at a Canada Post location. You can click resend email to receive a copy.",
-    "changedMindText": "Changed your mind about in-person proofing at Canada Post? You can reset and choose a different method instead.",
+    "canadaPostProvider": "Postes Canada",
+    "serviceCanadaProvider": "Service Canada",
+    "noticeHeading": "Vous avez commencé la vérification en personne avec {{providerName}}",
+    "noticeText": "Recherchez un courriel envoyé par ConnexionCanada le {{date}} qui contient les instructions pour terminer la vérification de votre identité dans un établissement {{providerName}}.",
+    "noticeTextNoEmail": "Recherchez un courriel envoyé par ConnexionCanada qui contient les instructions pour terminer la vérification de votre identité dans un établissement {{providerName}}.",
+    "changedMindText": "Vous avez changé d’avis concernant la vérification en personne à {{providerName}}? Vous pouvez réinitialiser et choisir une autre méthode.",
+    "caseCheckErrorTitle": "Impossible de vérifier l’état de la confirmation",
+    "caseCheckError": "Nous n’avons pas pu vérifier l’état de votre confirmation d’identité en personne. Veuillez réessayer plus tard.",
     "resetButton": "Reset and choose another method",
     "resendButton": "Resend email",
     "resendingButton": "Sending...",
@@ -320,7 +325,8 @@
     "resendEmailError": "We were unable to send your email. Please try again or choose a different method.",
     "resendEmailSuccessTitle": "Email sent",
     "resendEmailSuccess": "Your email was sent on {{date}}.",
-    "completedProofingLabel": "Already completed proofing in-person?"
+    "completedProofingLabel": "Already completed proofing in-person?",
+    "completedProofingText": "If you had already completed in-person proofing at {{providerName}}, you should have received a confirmation email. If this is missing that means something went wrong and you may need to choose another method."
   },
   "StartIdentityProofing": {
     "pageTitle": "{{rpName}} vous demande de prouver votre identité",

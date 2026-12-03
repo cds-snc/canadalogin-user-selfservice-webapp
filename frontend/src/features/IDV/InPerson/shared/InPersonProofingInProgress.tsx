@@ -12,9 +12,17 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
+import { identityVerificationApi } from "../../api/identityVerificationApi";
 import { inPersonIdentityVerificationApi } from "../../api/inPersonIdentityVerificationApi";
 import { PAGES } from "../../../../utils/constants";
 import { path } from "../../../../utils/routeHelpers";
+
+type InPersonVerificationProvider = "canada_post" | "service_canada";
+
+const isInPersonVerificationProvider = (
+  provider: string | null | undefined,
+): provider is InPersonVerificationProvider =>
+  provider === "canada_post" || provider === "service_canada";
 
 const formatDisplayDate = (value: Date | string, locale: string = "en-CA") =>
   new Intl.DateTimeFormat(locale, {
@@ -31,16 +39,63 @@ export default function InPersonProofingInProgress() {
   const [error, setError] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const [verificationProvider, setVerificationProvider] =
+    useState<InPersonVerificationProvider | null>(null);
+  const [isCheckingCase, setIsCheckingCase] = useState(true);
+  const [caseCheckError, setCaseCheckError] = useState(false);
 
-  const { relyingPartyName: rpName } = useRelyingPartyInfo();
+  const { relyingPartyName: rpName, hasRelyingParty } = useRelyingPartyInfo();
 
   const startIdentityProofingPage = path(PAGES.idvStartIdentityProofingPage, {
     language,
     journeyType,
   });
 
-  // Fetch the last email sent date on component mount
   useEffect(() => {
+    let isCurrent = true;
+
+    const checkCurrentCase = async () => {
+      try {
+        const claims = await identityVerificationApi.getClaims();
+
+        if (!isCurrent) {
+          return;
+        }
+
+        const hasActiveCase =
+          claims?.status === "pending" || claims?.status === "in_progress";
+
+        if (
+          hasActiveCase &&
+          isInPersonVerificationProvider(claims?.verification_provider)
+        ) {
+          setVerificationProvider(claims.verification_provider);
+        } else {
+          navigate(startIdentityProofingPage, { replace: true });
+        }
+      } catch {
+        if (isCurrent) {
+          setCaseCheckError(true);
+        }
+      } finally {
+        if (isCurrent) {
+          setIsCheckingCase(false);
+        }
+      }
+    };
+
+    void checkCurrentCase();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [navigate, startIdentityProofingPage]);
+
+  useEffect(() => {
+    if (!verificationProvider) {
+      return;
+    }
+
     const fetchLastEmailSentDate = async () => {
       const response =
         await inPersonIdentityVerificationApi.getLastEmailSentDate();
@@ -56,11 +111,31 @@ export default function InPersonProofingInProgress() {
     };
 
     void fetchLastEmailSentDate();
-  }, [i18n.language]);
+  }, [i18n.language, verificationProvider]);
 
   const handleResetMethod = () => {
     navigate(startIdentityProofingPage);
   };
+
+  if (isCheckingCase || !verificationProvider) {
+    if (caseCheckError) {
+      return (
+        <GcdsContainer role="main">
+          <AccessibleNotice
+            noticeRole="danger"
+            noticeTitleTag="h2"
+            noticeTitle={t("InPersonProofingInProgress.caseCheckErrorTitle")}
+          >
+            <GcdsText>
+              {t("InPersonProofingInProgress.caseCheckError")}
+            </GcdsText>
+          </AccessibleNotice>
+        </GcdsContainer>
+      );
+    }
+
+    return null;
+  }
 
   const handleResendEmail = async () => {
     setError(null);
@@ -69,7 +144,7 @@ export default function InPersonProofingInProgress() {
 
     try {
       const response =
-        await inPersonIdentityVerificationApi.sendInPersonVerificationCode();
+        await inPersonIdentityVerificationApi.resendInPersonVerificationEmail();
 
       if (!response?.success) {
         setError(t("InPersonProofingInProgress.resendEmailError"));
@@ -91,12 +166,20 @@ export default function InPersonProofingInProgress() {
     }
   };
 
+  const providerName = t(
+    verificationProvider === "canada_post"
+      ? "InPersonProofingInProgress.canadaPostProvider"
+      : "InPersonProofingInProgress.serviceCanadaProvider",
+  );
+
   return (
     <GcdsContainer role="main">
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
           <GcdsHeading tag="h1">
-            {t("InPersonProofingInProgress.heading", { rpName })}
+            {hasRelyingParty
+              ? t("InPersonProofingInProgress.heading", { rpName })
+              : t("InPersonProofingInProgress.headingWithoutRelyingParty")}
           </GcdsHeading>
         </GcdsContainer>
 
@@ -129,24 +212,39 @@ export default function InPersonProofingInProgress() {
         <AccessibleNotice
           noticeRole="warning"
           noticeTitleTag="h2"
-          noticeTitle={t("InPersonProofingInProgress.noticeHeading")}
+          noticeTitle={t("InPersonProofingInProgress.noticeHeading", {
+            providerName,
+          })}
         >
           <GcdsText>
             {sendEmailDate
               ? t("InPersonProofingInProgress.noticeText", {
                   date: sendEmailDate,
+                  providerName,
                 })
-              : t("InPersonProofingInProgress.noticeTextNoEmail")}
+              : t("InPersonProofingInProgress.noticeTextNoEmail", {
+                  providerName,
+                })}
           </GcdsText>
 
-          <GcdsText>{t("InPersonProofingInProgress.changedMindText")}</GcdsText>
+          <GcdsText>
+            {t("InPersonProofingInProgress.changedMindText", {
+              providerName,
+            })}
+          </GcdsText>
         </AccessibleNotice>
         <GcdsContainer>
           <GcdsDetails
             detailsTitle={t(
               "InPersonProofingInProgress.completedProofingLabel",
             )}
-          />
+          >
+            <GcdsText>
+              {t("InPersonProofingInProgress.completedProofingText", {
+                providerName,
+              })}
+            </GcdsText>
+          </GcdsDetails>
         </GcdsContainer>
         <GcdsGrid
           columns="1"

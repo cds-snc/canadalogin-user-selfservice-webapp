@@ -17,6 +17,7 @@ from app.identity_verification.services.create_identity_verification import (
 from app.identity_verification.services.in_person_identity_verification import (
     create_in_person_identity_verification_case,
     get_last_email_sent,
+    resend_in_person_verification_email,
 )
 from app.identity_verification.services.identity_documents import (
     get_identity_documents,
@@ -127,6 +128,24 @@ async def get_in_person_last_email_sent(
 ):
     return await get_last_email_sent(
         request.app.state.request_client, user_access_token
+    )
+
+
+@router.post(
+    "/in-person/resend-email",
+    response_model=ResponseModel,
+    status_code=status.HTTP_200_OK,
+    tags=["Identity Verification"],
+    summary="Re-send the in-person identity verification email",
+    description="Re-sends the email using the existing in-person verification code, without creating a new case.",
+)
+async def resend_in_person_verification(
+    request: Request,
+    user_access_token: str = Depends(get_users_current_session),
+):
+    return await resend_in_person_verification_email(
+        request.app.state.request_client,
+        user_access_token,
     )
 
 
