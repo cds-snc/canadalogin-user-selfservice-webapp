@@ -218,6 +218,8 @@ export default function EmailOtpValidation({
                   validateOn="other"
                   errorMessage={displayError}
                   value={userOtpValue}
+                  required
+                  aria-required
                   onGcdsInput={handleInputChange}
                   lang={language}
                   size={otpInputSize}

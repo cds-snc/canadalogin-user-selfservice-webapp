@@ -93,6 +93,8 @@ export default function EditLanguagePreferences({
             legend={t("EditLanguagePreferences.chooseLanguage")}
             options={languageOptions}
             lang={language}
+            required
+            aria-required
             onChange={(event) => {
               const target = event.target as unknown as HTMLInputElement | null;
               applyLanguageSelection(target?.value);
