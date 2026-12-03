@@ -261,6 +261,8 @@ export default function AddMFAOtpVerification({
                   value={phoneFormData.otp}
                   validateOn="other"
                   errorMessage={displayError}
+                  required
+                  aria-required
                   onGcdsInput={handleChange}
                   lang={language}
                   size={otpInputSize}

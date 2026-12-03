@@ -105,6 +105,8 @@ export default function PasswordVerification({
             validateOn="other"
             errorMessage={errorMessage}
             value={userPasswordValue}
+            required
+            aria-required
             onGcdsInput={(ev: CustomEvent<string>) => {
               setUserPasswordValue((ev.target as HTMLInputElement).value);
             }}

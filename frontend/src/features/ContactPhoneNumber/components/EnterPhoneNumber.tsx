@@ -106,6 +106,8 @@ function RadioButtons({
       legend={t("OtpSelection.howToSendCode")}
       hint={t("OtpSelection.carrierCharges")}
       options={radioOptions}
+      required
+      aria-required
       onGcdsChange={(event: Event) => {
         const target = event.target as HTMLInputElement;
         const selectedType = target.value as ContactPhoneOtpType;
