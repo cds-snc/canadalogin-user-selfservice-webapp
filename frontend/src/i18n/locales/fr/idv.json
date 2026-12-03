@@ -16,8 +16,34 @@
     "idExpiryRequired": "ID expiry date is required.",
     "selectOptionRequired": "Select an option to continue."
   },
+  "InPersonDetailsConfig": {
+    "firstNameLabel": "First Name",
+    "firstNameHint": "Must match what is on your official ID",
+    "lastNameLabel": "Last Name",
+    "lastNameHint": "Must match what is on your official ID",
+    "dateOfBirthLabel": "Date of birth",
+    "addressLabel": "Address",
+    "addressHint": "Enter your street address",
+    "cityTownLabel": "City, town, or community",
+    "provinceLabel": "Province/ Territory",
+    "postalCodeLabel": "Postal Code",
+    "selectDefaultValue": "Select option",
+    "selectIdDropdownDefaultValue": "Select option",
+    "postalCodeHint": "For example, A1A 1A1",
+    "headings": {
+      "passport": "Enter your Canadian passport details",
+      "driverLicence": "Enter your driver's licence details",
+      "photoId": "Enter your photo ID or services card details",
+      "healthCard": "Enter your health card details",
+      "permanentResident": "Enter your permanent resident card details",
+      "indianStatus": "Enter your Secure Certificate of Indian Status details",
+      "comboCard": "Enter your combination driver's licence/health card details",
+      "default": "Enter your ID details"
+    }
+  },
   "ServiceCanadaCentre": {
     "heading": "Préparez-vous à vous rendre dans un centre Service Canada",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",
@@ -34,6 +60,7 @@
     "enterDetailsHeading": "Saisissez les renseignements de votre document d’identité",
     "continueButton": "Continuer",
     "chooseDifferentMethodButton": "Choisir une autre méthode",
+    "differentMethodButton": "Choisir une autre méthode",
     "moreInfoTitle": "Renseignements supplémentaires",
     "learnMoreLink": "Learn more about verifying at Service Canada Centre.",
     "selectIdLabel": "Select your ID",
@@ -104,6 +131,7 @@
   "VisitCanadaPost": {
     "heading": "Préparez-vous à vous rendre dans un bureau Postes Canada",
     "fallbackRpName": "RP Name",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",
@@ -150,6 +178,25 @@
         "hint": "Only valid for Alberta and British Columbia"
       }
     }
+  },
+  "CanadaPostIdDetails": {
+    "passportHeading": "Saisissez vos renseignements de passeport",
+    "driverLicenceHeading": "Saisissez vos renseignements de permis de conduire",
+    "photoIdHeading": "Saisissez vos renseignements de carte d'identité ou de service avec photo",
+    "healthCardHeading": "Saisissez vos renseignements de carte de santé",
+    "permanentResidentHeading": "Saisissez vos renseignements de carte de résident permanent",
+    "indianStatusHeading": "Saisissez vos renseignements de certificat sécurisé de statut d'Indien",
+    "comboCardHeading": "Saisissez vos renseignements de permis de conduire/carte de santé combinés",
+    "defaultHeading": "Saisissez vos renseignements de document d'identité",
+    "idExpiryLabel": "Quand le document d'identité expire-t-il?",
+    "idExpiryHint": "Le document doit être valide depuis au moins un mois à partir d'aujourd'hui",
+    "passportCountryLabel": "Quel pays a délivré le passeport?",
+    "countryLabel": "Pays",
+    "provinceLabel": "Province/Territoire",
+    "selectDefaultValue": "Sélectionnez une option",
+    "postalCodeHint": "Par exemple, A1A 1A1",
+    "continueButton": "Continuer",
+    "backButton": "Retour"
   },
   "CanadaPostProofOfAddress": {
     "heading": "You must bring a proof of address",

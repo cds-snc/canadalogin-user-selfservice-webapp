@@ -57,6 +57,20 @@ export const getIdDetailsFormVariant = (
   return "default";
 };
 
+export const getIdDetailsHeadingKey = (key: IdentityDocumentType): string => {
+  const headingKeyMap: Record<IdentityDocumentType, string> = {
+    PASSPORT: "InPersonDetailsConfig.headings.passport",
+    DRIVERS_LICENCE: "InPersonDetailsConfig.headings.driverLicence",
+    PROVINCIAL_PHOTO_ID: "InPersonDetailsConfig.headings.photoId",
+    PROVINCIAL_HEALTH_CARD: "InPersonDetailsConfig.headings.healthCard",
+    PERMANENT_RESIDENT_CARD: "InPersonDetailsConfig.headings.permanentResident",
+    INDIAN_STATUS_CARD: "InPersonDetailsConfig.headings.indianStatus",
+    COMBO_CARD: "InPersonDetailsConfig.headings.comboCard",
+  };
+
+  return headingKeyMap[key] || "InPersonDetailsConfig.headings.default";
+};
+
 export const isProvinceScopedDocument = (document: IdentityDocument): boolean =>
   document.options.length > 0 &&
   document.options.every((option) => option.option_type === "province");

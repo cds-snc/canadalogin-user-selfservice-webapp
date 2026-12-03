@@ -6,7 +6,7 @@ import {
   isValidName,
   type NameValidationError,
   type RequiredValidationError,
-} from "./InPersonIdentity.validation";
+} from "../../shared/validation/InPersonIdentity.validation";
 
 const IDS_REQUIRING_ADDRESS_AND_PROVINCE = new Set([
   "driverLicence",
