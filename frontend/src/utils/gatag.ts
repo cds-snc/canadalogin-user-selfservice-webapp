@@ -183,6 +183,91 @@ export function trackGA4Event(eventName: string, params?: GA4EventParams) {
   ReactGA.event(eventName, withCommonAnalyticsParams(params));
 }
 
+function sanitizeAnalyticsContext(value: string, fallback: string): string {
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "") || fallback
+  );
+}
+
+function shortenAnalyticsErrorId(errorId: string): string {
+  const maxLength = 39;
+  if (errorId.length <= maxLength) {
+    return errorId;
+  }
+
+  let hash = 2166136261;
+  for (let index = 0; index < errorId.length; index += 1) {
+    hash = Math.imul(hash ^ errorId.charCodeAt(index), 16777619);
+  }
+
+  const hashSuffix = (hash >>> 0).toString(36);
+  const prefixLength = maxLength - hashSuffix.length - 1;
+  return `${errorId.slice(0, prefixLength)}_${hashSuffix}`;
+}
+
+function getAnalyticsErrorId(
+  formId: string,
+  step: string,
+  error: string,
+): string | undefined {
+  const message = error.trim();
+  if (!message) {
+    return undefined;
+  }
+
+  const formContext = sanitizeAnalyticsContext(formId, "unknown_form");
+  const stepContext = sanitizeAnalyticsContext(step, "unknown_step");
+  const compactFormContext =
+    {
+      email_address_update: "email",
+      contact_phone_number_update: "phone",
+      mfa_phone_number: "mfa",
+    }[formId] ?? formContext;
+  const compactStepContext =
+    {
+      email_otp_validation: "email_otp",
+      enter_phone_number: "enter_phone",
+      confirm_update: "confirm",
+      enroll_mfa: "enroll",
+    }[step] ?? stepContext;
+  const scopedCode = (category: string) =>
+    `${compactFormContext}_${compactStepContext}_${category}`;
+
+  if (
+    message === "OTP verification is required to delete a validated MFA factor"
+  ) {
+    return "validated_mfa_delete_requires_otp";
+  }
+  if (message === "The provided data is not valid.") {
+    return scopedCode("invalid_data");
+  }
+
+  const upstreamStatus = message.match(
+    /^Upstream service returned the following HTTP status code:\s*(\d{3})\.?$/i,
+  );
+  if (upstreamStatus) {
+    return `upstream_http_${upstreamStatus[1]}`;
+  }
+  if (/^Upstream request timed out\.?$/i.test(message)) {
+    return "upstream_request_timed_out";
+  }
+  if (/^Authentication failed\. Please try again\.?$/i.test(message)) {
+    return "authentication_failed";
+  }
+  if (/^Network Error$/i.test(message)) {
+    return "network_error";
+  }
+
+  if (/^[A-Za-z0-9_]+$/.test(message)) {
+    return message;
+  }
+
+  return scopedCode("unclassified_error");
+}
+
 export function trackAnalyticsEvent(
   { event, form_id, step, type, flow, error, duration_ms }: AnalyticsTrackEvent,
   additionalParams?: GA4EventParams,
@@ -208,7 +293,10 @@ export function trackAnalyticsEvent(
     params.type = normalizedType;
   }
   if (error !== undefined) {
-    params.error_id = error;
+    const errorId = getAnalyticsErrorId(form_id, step, error);
+    if (errorId !== undefined) {
+      params.error_id = shortenAnalyticsErrorId(errorId);
+    }
   }
   if (duration_ms !== undefined) {
     params.duration_ms = duration_ms;
