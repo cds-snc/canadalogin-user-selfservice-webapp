@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import CanadaPostProofOfAddressPage from "../InPerson/CanadaPostProofOfAddressPage";
+import CanadaPostProofOfAddressPage from "../InPerson/canada-post/ProofOfAddressPage";
 
 const mockNavigate = vi.fn();
 const mockLocation = {
@@ -64,6 +64,12 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </button>
   ),
+  GcdsNotice: ({ children, noticeRole, noticeTitle }) => (
+    <div role="status" data-role={noticeRole}>
+      {noticeTitle && <strong>{noticeTitle}</strong>}
+      {children}
+    </div>
+  ),
 }));
 
 describe("CanadaPostProofOfAddressPage", () => {
@@ -121,7 +127,7 @@ describe("CanadaPostProofOfAddressPage", () => {
     render(<CanadaPostProofOfAddressPage />);
 
     fireEvent.change(screen.getByTestId("proof-of-address-select"), {
-      target: { value: "Bank or credit card statement" },
+      target: { value: "bankOrCreditCardStatement" },
     });
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -132,7 +138,7 @@ describe("CanadaPostProofOfAddressPage", () => {
           document: mockLocation.state.document,
           formData: mockLocation.state.formData,
           proofOfAddressAcknowledged: true,
-          proofOfAddress: "Bank or credit card statement",
+          proofOfAddress: "bankOrCreditCardStatement",
         },
       },
     );

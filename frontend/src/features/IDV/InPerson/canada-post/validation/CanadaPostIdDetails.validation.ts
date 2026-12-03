@@ -5,7 +5,7 @@ import {
   isValidName,
   type NameValidationError,
   type RequiredValidationError,
-} from "./InPersonIdentity.validation";
+} from "../../shared/validation/InPersonIdentity.validation";
 
 const CANADIAN_POSTAL_CODE_PATTERN =
   /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
@@ -13,7 +13,6 @@ const CANADIAN_POSTAL_CODE_PATTERN =
 export interface CanadaPostIdDetailsFormData {
   idExpiryDate?: string;
   documentOptionId: string;
-  country: string;
   province: string;
   firstName: string;
   lastName: string;
@@ -24,7 +23,6 @@ export interface CanadaPostIdDetailsFormData {
 }
 
 export interface CanadaPostIdDetailsFieldVisibility {
-  showCountry?: boolean;
   showProvince: boolean;
   idHasAddress?: boolean;
   requireAddressFields?: boolean;
@@ -37,7 +35,6 @@ export type PostalCodeValidationError = "required_or_invalid";
 export interface CanadaPostIdDetailsErrorCodes {
   idExpiryDate?: IdExpiryValidationError;
   documentOptionId?: RequiredValidationError;
-  country?: RequiredValidationError;
   province?: RequiredValidationError;
   firstName?: NameValidationError;
   lastName?: NameValidationError;
@@ -58,7 +55,6 @@ export const isValidCanadianPostalCode = (value: string): boolean =>
 export const getCanadaPostIdDetailsValidation = (
   formData: CanadaPostIdDetailsFormData,
   {
-    showCountry = false,
     showProvince,
     idHasAddress = false,
     requireAddressFields = true,
@@ -68,10 +64,6 @@ export const getCanadaPostIdDetailsValidation = (
 
   if (!isNonEmptyTrimmed(formData.documentOptionId)) {
     errorCodes.documentOptionId = "required";
-  }
-
-  if (showCountry && !isNonEmptyTrimmed(formData.country)) {
-    errorCodes.country = "required";
   }
 
   if (showProvince && !isNonEmptyTrimmed(formData.province)) {

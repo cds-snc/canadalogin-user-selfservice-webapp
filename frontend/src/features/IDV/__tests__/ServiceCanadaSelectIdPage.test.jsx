@@ -7,8 +7,8 @@ import {
   act,
 } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import ServiceCanadaCentrePage from "../InPerson/ServiceCanadaCentrePage";
-import ServiceCanadaCentreIdDetailsPage from "../InPerson/ServiceCanadaCentreIdDetailsPage";
+import ServiceCanadaCentrePage from "../InPerson/service-canada/SelectIdPage";
+import ServiceCanadaCentreIdDetailsPage from "../InPerson/service-canada/IdDetailsPage";
 import i18n from "../../../i18n/test";
 
 // ────────────────────────────────────────────────
@@ -171,7 +171,6 @@ vi.mock("@gcds-core/components-react", () => ({
           data-testid={selectId}
           required={required}
           value={selectValue}
-          defaultValue={defaultValue}
           onChange={(e) => {
             onGcdsChange?.({ target: e.target });
           }}
@@ -429,8 +428,15 @@ describe("ServiceCanadaCentre pages", () => {
   it("navigates to the not-ready page when the user cannot bring non-expired ID", async () => {
     render(<ServiceCanadaCentrePage />);
 
-    fireEvent.click(screen.getByRole("radio", { name: "No" }));
-    fireEvent.click(screen.getByTestId("continue-button"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("radio", { name: "Canadian passport" }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("radio", { name: "No" }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("continue-button"));
+    });
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledTimes(1);
@@ -487,7 +493,9 @@ describe("ServiceCanadaCentre pages", () => {
     render(<ServiceCanadaCentreIdDetailsPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Passport details" }),
+      screen.getByRole("heading", {
+        name: "Enter your Canadian passport details",
+      }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("first-name-input")).toHaveAttribute(
       "hint",
@@ -553,7 +561,7 @@ describe("ServiceCanadaCentre pages", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: "Enter your Driver's Licence details",
+        name: "Enter your driver's licence details",
       }),
     ).toBeInTheDocument();
     expect(screen.getByTestId("address-input")).toHaveAttribute(
@@ -628,7 +636,7 @@ describe("ServiceCanadaCentre pages", () => {
     render(<ServiceCanadaCentreIdDetailsPage />);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your Health card details" }),
+      screen.getByRole("heading", { name: "Enter your health card details" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByTestId("id-expiry-date-input"),
