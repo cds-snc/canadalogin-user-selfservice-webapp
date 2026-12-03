@@ -343,6 +343,7 @@
   },
   "InPersonProofingInProgress": {
     "pageTitle": "Verify your identity",
+    "fallbackRpName": "CanadaLogin",
     "heading": "{{rpName}} needs you to verify your identity",
     "canadaPostProvider": "Canada Post",
     "serviceCanadaProvider": "Service Canada",

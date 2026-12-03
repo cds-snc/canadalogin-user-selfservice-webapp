@@ -5,6 +5,14 @@ import InPersonProofingInProgress from "../InPerson/shared/InPersonProofingInPro
 
 const mockSendInPersonVerificationCode = vi.fn();
 const mockGetClaims = vi.hoisted(() => vi.fn());
+const mockRelyingPartyInfo = vi.hoisted(() => ({
+  current: {
+    linkName: "RP Name",
+    localized: {
+      en: { name: "RP Service Portal" },
+    },
+  },
+}));
 
 // ────────────────────────────────────────────────
 // Mocks
@@ -24,12 +32,7 @@ vi.mock("react-router", async () => {
 vi.mock("../../../components/Providers/useUser", () => ({
   useUser: () => ({
     state: {
-      relyingPartyInfo: {
-        linkName: "RP Name",
-        localized: {
-          en: { name: "RP Service Portal" },
-        },
-      },
+      relyingPartyInfo: mockRelyingPartyInfo.current,
     },
   }),
 }));
@@ -109,6 +112,12 @@ describe("InPersonProofingInProgress", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockDevOnlyFeature = true;
+    mockRelyingPartyInfo.current = {
+      linkName: "RP Name",
+      localized: {
+        en: { name: "RP Service Portal" },
+      },
+    };
     mockSendInPersonVerificationCode.mockResolvedValue({ success: true });
     mockGetClaims.mockResolvedValue({
       status: "in_progress",
@@ -122,6 +131,18 @@ describe("InPersonProofingInProgress", () => {
     expect(
       await screen.findByRole("heading", {
         name: "RP Service Portal needs you to verify your identity",
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("uses CanadaLogin when the relying party name is unavailable", async () => {
+    mockRelyingPartyInfo.current = null;
+    render(<InPersonProofingInProgress />);
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "CanadaLogin needs you to verify your identity",
         level: 1,
       }),
     ).toBeInTheDocument();

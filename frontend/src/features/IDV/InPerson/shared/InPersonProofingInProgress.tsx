@@ -44,7 +44,10 @@ export default function InPersonProofingInProgress() {
   const [isCheckingCase, setIsCheckingCase] = useState(true);
   const [caseCheckError, setCaseCheckError] = useState(false);
 
-  const { relyingPartyName: rpName } = useRelyingPartyInfo();
+  const { relyingPartyName: rpName, hasRelyingParty } = useRelyingPartyInfo();
+  const displayRpName = hasRelyingParty
+    ? rpName
+    : t("InPersonProofingInProgress.fallbackRpName");
 
   const startIdentityProofingPage = path(PAGES.idvStartIdentityProofingPage, {
     language,
@@ -179,7 +182,9 @@ export default function InPersonProofingInProgress() {
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
           <GcdsHeading tag="h1">
-            {t("InPersonProofingInProgress.heading", { rpName })}
+            {t("InPersonProofingInProgress.heading", {
+              rpName: displayRpName,
+            })}
           </GcdsHeading>
         </GcdsContainer>
 

@@ -306,6 +306,7 @@
   },
   "InPersonProofingInProgress": {
     "pageTitle": "Prove your identity",
+    "fallbackRpName": "ConnexionCanada",
     "heading": "{{rpName}} needs you to prove your identity",
     "canadaPostProvider": "Postes Canada",
     "serviceCanadaProvider": "Service Canada",
