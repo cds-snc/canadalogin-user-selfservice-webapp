@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { BrowserRouter } from "react-router";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import ServiceCanadaCentreIDVCodePage from "../InPerson/ServiceCanadaCentreIDVCodePage";
+import ServiceCanadaCentreIDVCodePage from "../InPerson/service-canada/CodePage";
 import { UserProvider } from "../../../components/Providers/UserProvider";
 import Header from "../../../components/Layout/Header";
 

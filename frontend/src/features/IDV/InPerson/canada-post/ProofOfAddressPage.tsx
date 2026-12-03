@@ -10,9 +10,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router";
 
-import { PAGES } from "../../../utils/constants";
-import { path } from "../../../utils/routeHelpers";
-import type { CanadaPostIdDetailsLocationState } from "./CanadaPostIdDetailsPage";
+import { PAGES } from "../../../../utils/constants";
+import { path } from "../../../../utils/routeHelpers";
+import type { InPersonVerificationProviderIdDetailsLocationState } from "../shared/InPersonVerificationProviderDetailsPage";
 
 const PROOF_OF_ADDRESS_OPTIONS = [
   "deliveryNotice",
@@ -35,22 +35,19 @@ const PROOF_OF_ADDRESS_OPTIONS = [
   "noneOfThese",
 ] as const;
 
-export default function CanadaPostProofOfAddressPage() {
+export default function ProofOfAddressPage() {
   const { t } = useTranslation("idv");
   const navigate = useNavigate();
   const location = useLocation();
   const { language, journeyType } = useParams();
   const locationState =
-    location.state as CanadaPostIdDetailsLocationState | null;
+    location.state as InPersonVerificationProviderIdDetailsLocationState | null;
   const selectedDocument = locationState?.document;
   const formData = locationState?.formData;
   const [selectedProof, setSelectedProof] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const currentLanguage = language === "fr" ? "fr" : "en";
 
-  const proofOfAddressOptions = PROOF_OF_ADDRESS_OPTIONS.map((option) =>
-    t(`CanadaPostProofOfAddress.options.${option}`),
-  );
   return (
     <GcdsContainer role="main">
       <GcdsGrid columns="1" gap="450">
@@ -79,9 +76,9 @@ export default function CanadaPostProofOfAddressPage() {
               setSelectedProof(target?.value ?? "");
             }}
           >
-            {proofOfAddressOptions.map((option) => (
+            {PROOF_OF_ADDRESS_OPTIONS.map((option) => (
               <option key={option} value={option}>
-                {option}
+                {t(`CanadaPostProofOfAddress.options.${option}`)}
               </option>
             ))}
           </GcdsSelect>

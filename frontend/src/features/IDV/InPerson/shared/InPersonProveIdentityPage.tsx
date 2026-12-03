@@ -9,12 +9,15 @@ import {
   GcdsContainer,
 } from "@gcds-core/components-react";
 
-import { AVAILABLE_LANGUAGES, PAGES } from "../../../utils/constants";
-import { path } from "../../../utils/routeHelpers";
-import InPersonRadioButtons from "../components/InPersonRadioButtons";
-import { IN_PERSON_METHOD, type InPersonMethod } from "../components/methods";
-import { useRelyingPartyInfo } from "../../../hooks/useRelyingPartyInfo";
-import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
+import { AVAILABLE_LANGUAGES, PAGES } from "../../../../utils/constants";
+import { path } from "../../../../utils/routeHelpers";
+import InPersonRadioButtons from "../../components/InPersonRadioButtons";
+import {
+  IN_PERSON_METHOD,
+  type InPersonMethod,
+} from "../../components/methods";
+import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
+import ErrorSummaryWithFocus from "../../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
 import {
   getSelectOptionRequiredMessage,
   getValidationSummaryHeading,
@@ -23,7 +26,7 @@ import {
 const ERROR_SUMMARY_ID = "prove-identity-in-person-error-summary";
 const RADIOS_ID = "prove-identity-in-person-radios";
 
-export default function ProveIdentityInPersonPage() {
+export default function InPersonProveIdentityPage() {
   const navigate = useNavigate();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
