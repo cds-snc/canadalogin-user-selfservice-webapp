@@ -103,7 +103,11 @@ export default function CompleteIdentityProofingPage() {
               </ol>
             </GcdsDetails>
           </GcdsText>
-          <GcdsGrid columns="max-content max-content" gap="200">
+          <GcdsGrid
+            columns="1"
+            columnsDesktop="max-content max-content"
+            gap="200"
+          >
             <GcdsButton
               type="button"
               onGcdsClick={(ev: Event) => {
