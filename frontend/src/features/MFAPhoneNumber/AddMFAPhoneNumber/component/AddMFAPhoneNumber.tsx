@@ -205,7 +205,6 @@ export default function AddMFAPhoneNumber({
               }}
               onChange={onPhoneDataChange}
               required
-              ariaRequired
             />
           </form>
         </section>

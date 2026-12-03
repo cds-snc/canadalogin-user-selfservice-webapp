@@ -32,8 +32,7 @@ function CountryPhoneInput({
   inputName = "phone",
   labels,
   onChange,
-  required,
-  ariaRequired,
+  required
 }: CountryPhoneInputProps) {
   const countryOptions = useMemo(
     () => createCountryOptions(language),
@@ -513,7 +512,6 @@ function CountryPhoneInput({
                   ? `${labels.country}, ${selectedCountryOption.iso2.toUpperCase()} +${selectedCountryOption.dialCode}`
                   : `${labels.country}, +${selectedDialCode}`
               }
-              aria-required={ariaRequired}
               onClick={() => {
                 if (isCountryMenuOpen) {
                   closeCountryMenu();
@@ -615,8 +613,7 @@ function CountryPhoneInput({
             label={labels.phone}
             name={inputName}
             value={displayedPhoneNumber}
-            required={required}
-            aria-required={ariaRequired}
+            {...(required && { required: true, "aria-required": true })}
             onGcdsInput={onPhoneInputChange}
             onKeyDown={onPhoneInputKeyDown}
           />

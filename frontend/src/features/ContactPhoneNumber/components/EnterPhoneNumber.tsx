@@ -195,7 +195,6 @@ export default function EnterPhoneNumber({
               }}
               onChange={onPhoneDataChange}
               required
-              ariaRequired
             />
           </section>
           <MyCountryIsNotListed />
