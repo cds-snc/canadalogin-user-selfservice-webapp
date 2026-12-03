@@ -238,7 +238,13 @@ export default function InPersonProofingInProgress() {
             detailsTitle={t(
               "InPersonProofingInProgress.completedProofingLabel",
             )}
-          />
+          >
+            <GcdsText>
+              {t("InPersonProofingInProgress.completedProofingText", {
+                providerName,
+              })}
+            </GcdsText>
+          </GcdsDetails>
         </GcdsContainer>
         <GcdsGrid
           columns="1"

@@ -361,7 +361,8 @@
     "resendEmailError": "We were unable to send your email. Please try again or choose a different method.",
     "resendEmailSuccessTitle": "Email sent",
     "resendEmailSuccess": "Your email was sent on {{date}}.",
-    "completedProofingLabel": "Already verified your identity in-person?"
+    "completedProofingLabel": "Already verified your identity in-person?",
+    "completedProofingText": "If you had already completed in-person proofing at {{providerName}}, you should have received a confirmation email. If this is missing that means something went wrong and you may need to choose another method."
   },
   "StartIdentityProofing": {
     "pageTitle": "{{rpName}} needs you to verify your identity",

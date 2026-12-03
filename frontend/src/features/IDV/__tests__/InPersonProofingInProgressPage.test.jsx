@@ -241,4 +241,18 @@ describe("InPersonProofingInProgress", () => {
       expect.stringContaining("details-confirmation"),
     );
   });
+
+  it("shows provider-specific guidance when the completed proofing details open", async () => {
+    render(<InPersonProofingInProgress />);
+
+    fireEvent.click(
+      await screen.findByText("Already verified your identity in-person?"),
+    );
+
+    expect(
+      await screen.findByText(
+        "If you had already completed in-person proofing at Canada Post, you should have received a confirmation email. If this is missing that means something went wrong and you may need to choose another method.",
+      ),
+    ).toBeInTheDocument();
+  });
 });
