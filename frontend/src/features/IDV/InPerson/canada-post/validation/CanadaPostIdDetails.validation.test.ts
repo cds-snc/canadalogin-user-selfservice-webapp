@@ -3,11 +3,10 @@ import {
   type CanadaPostIdDetailsFormData,
   getCanadaPostIdDetailsValidation,
   isValidCanadianPostalCode,
-} from "../CanadaPostIdDetails.validation";
+} from "./CanadaPostIdDetails.validation";
 
 const VALID_FORM: CanadaPostIdDetailsFormData = {
   documentOptionId: "1",
-  country: "CA",
   province: "ON",
   firstName: "Jane",
   lastName: "Doe",

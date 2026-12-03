@@ -1,11 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import VisitCanadaPost from "../InPerson/VisitCanadaPostPage";
+import VisitCanadaPost from "../InPerson/canada-post/SelectIdPage";
 import {
   getIdTypeRequiredMessage,
   getSelectOptionRequiredMessage,
-} from "../InPerson/validation/ErrorsDefinition";
+} from "../InPerson/shared/validation/ErrorsDefinition";
 import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();

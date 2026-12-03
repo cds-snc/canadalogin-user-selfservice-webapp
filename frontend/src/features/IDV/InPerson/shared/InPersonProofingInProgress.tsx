@@ -7,14 +7,14 @@ import {
   GcdsText,
 } from "@gcds-core/components-react";
 
-import AccessibleNotice from "../../../components/InfoBlocks/AccessibleNotice";
+import AccessibleNotice from "../../../../components/InfoBlocks/AccessibleNotice";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import { useRelyingPartyInfo } from "../../../hooks/useRelyingPartyInfo";
-import { inPersonIdentityVerificationApi } from "../api/inPersonIdentityVerificationApi";
-import { PAGES } from "../../../utils/constants";
-import { path } from "../../../utils/routeHelpers";
+import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
+import { inPersonIdentityVerificationApi } from "../../api/inPersonIdentityVerificationApi";
+import { PAGES } from "../../../../utils/constants";
+import { path } from "../../../../utils/routeHelpers";
 
 const formatDisplayDate = (value: Date | string, locale: string = "en-CA") =>
   new Intl.DateTimeFormat(locale, {
