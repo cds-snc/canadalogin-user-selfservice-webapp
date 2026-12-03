@@ -22,6 +22,10 @@ vi.mock("../../../hooks/useIdvFeatureAccess", () => ({
   useIdvFeatureAccess: () => mockFlags.idvFeatureAccess,
 }));
 
+vi.mock("../../../components/Badges/VerifiedBadge", () => ({
+  default: ({ text }) => <span data-testid="verified-badge">{text}</span>,
+}));
+
 vi.mock("../../../components/Providers/useUser", () => ({
   useUser: () => ({
     state: {
@@ -165,6 +169,34 @@ describe("ProvenInformationCard", () => {
     expect(
       screen.getByText("Permis de conduire (Ontario)"),
     ).toBeInTheDocument();
+  });
+
+  it("renders the verified date badge below the source of information", () => {
+    render(
+      <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
+    );
+
+    const sourceSection = screen.getByText(
+      "Driver's Licence (Ontario)",
+    ).parentElement;
+    expect(sourceSection).toContainElement(
+      screen.getByTestId("verified-badge"),
+    );
+    expect(sourceSection).toHaveTextContent(
+      /Driver's Licence \(Ontario\).*Verified on January 27, 2026/,
+    );
+  });
+
+  it("localizes the verified date in French", async () => {
+    await i18n.changeLanguage("fr");
+
+    render(
+      <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
+    );
+
+    expect(screen.getByTestId("verified-badge")).toHaveTextContent(
+      "Date de vérification: 27 janvier 2026",
+    );
   });
 
   it("does not render Source of information section when sourceDisplay is not provided", () => {
