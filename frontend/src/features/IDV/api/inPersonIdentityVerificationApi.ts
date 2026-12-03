@@ -58,6 +58,23 @@ export type InPersonVerificationCodeResponse = {
   };
 };
 
+const mapVerificationCodeResponse = (
+  responseData: InPersonVerificationApiResponse,
+): InPersonVerificationCodeResponse =>
+  ({
+    ...responseData,
+    data: {
+      verificationCode:
+        responseData.data?.verification_code ??
+        responseData.data?.verification_code_display,
+      verificationExpiresAt:
+        responseData.data?.verification_expires_at ??
+        responseData.data?.expires_at,
+      verificationValidityDays: responseData.data?.verification_validity_days,
+      sentAt: responseData.data?.sent_at,
+    },
+  }) as InPersonVerificationCodeResponse;
+
 export const inPersonIdentityVerificationApi = {
   /**
    * Creates an in-person identity verification case and returns generated verification metadata.
@@ -99,20 +116,23 @@ export const inPersonIdentityVerificationApi = {
 
       const responseData = response.data as InPersonVerificationApiResponse;
 
-      return {
-        ...responseData,
-        data: {
-          verificationCode:
-            responseData.data?.verification_code ??
-            responseData.data?.verification_code_display,
-          verificationExpiresAt:
-            responseData.data?.verification_expires_at ??
-            responseData.data?.expires_at,
-          verificationValidityDays:
-            responseData.data?.verification_validity_days,
-          sentAt: responseData.data?.sent_at,
-        },
-      } as InPersonVerificationCodeResponse;
+      return mapVerificationCodeResponse(responseData);
+    } catch (error) {
+      handleApiError(error as ApiErrorLike);
+    }
+  },
+
+  /**
+   * Resends the existing in-person verification email without creating a new case.
+   */
+  resendInPersonVerificationEmail: async () => {
+    try {
+      const response = await axios.post(
+        `${config.apiUrl}/v1/identity-verification/in-person/resend-email`,
+      );
+
+      const responseData = response.data as InPersonVerificationApiResponse;
+      return mapVerificationCodeResponse(responseData);
     } catch (error) {
       handleApiError(error as ApiErrorLike);
     }
