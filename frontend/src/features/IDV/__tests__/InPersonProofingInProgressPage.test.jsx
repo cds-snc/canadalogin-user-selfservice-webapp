@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import InPersonProofingInProgress from "../InPerson/shared/InPersonProofingInProgress";
 
 const mockSendInPersonVerificationCode = vi.fn();
+const mockGetClaims = vi.hoisted(() => vi.fn());
 
 // ────────────────────────────────────────────────
 // Mocks
@@ -35,8 +36,15 @@ vi.mock("../../../components/Providers/useUser", () => ({
 
 vi.mock("../api/inPersonIdentityVerificationApi", () => ({
   inPersonIdentityVerificationApi: {
-    sendInPersonVerificationCode: () => mockSendInPersonVerificationCode(),
+    sendInPersonVerificationCode: (payload) =>
+      mockSendInPersonVerificationCode(payload),
     getLastEmailSentDate: () => Promise.resolve({ success: false }),
+  },
+}));
+
+vi.mock("../api/identityVerificationApi", () => ({
+  identityVerificationApi: {
+    getClaims: mockGetClaims,
   },
 }));
 
@@ -102,59 +110,110 @@ describe("InPersonProofingInProgress", () => {
     vi.clearAllMocks();
     mockDevOnlyFeature = true;
     mockSendInPersonVerificationCode.mockResolvedValue({ success: true });
+    mockGetClaims.mockResolvedValue({
+      status: "in_progress",
+      verification_provider: "canada_post",
+    });
   });
 
-  it("renders the heading with relying party name", () => {
+  it("renders the heading with relying party name", async () => {
     render(<InPersonProofingInProgress />);
 
     expect(
-      screen.getByRole("heading", {
+      await screen.findByRole("heading", {
         name: "RP Service Portal needs you to verify your identity",
         level: 1,
       }),
     ).toBeInTheDocument();
   });
 
-  it("renders warning notice content", () => {
+  it.each([
+    ["canada_post", "Canada Post"],
+    ["service_canada", "Service Canada"],
+  ])("shows warning notice content for %s", async (provider, providerName) => {
+    mockGetClaims.mockResolvedValue({
+      status: "in_progress",
+      verification_provider: provider,
+    });
     render(<InPersonProofingInProgress />);
 
-    expect(screen.getByTestId("gcds-notice")).toHaveAttribute(
+    expect(await screen.findByTestId("gcds-notice")).toHaveAttribute(
       "data-role",
       "warning",
     );
     expect(
-      screen.getByText(
-        "You're partway through verifying your identity in person with Canada Post",
+      await screen.findByText(
+        `You're partway through proofing in person with ${providerName}`,
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Look for an email sent by CanadaLogin with instructions to verify your identity at a Canada Post location\./i,
+        new RegExp(
+          `Look for an email sent by CanadaLogin with instructions to verify your identity at a ${providerName} location`,
+        ),
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Change your mind about verifying your identity at Canada Post? You can reset and choose a different method instead.",
+        `Changed your mind about in-person proofing at ${providerName}? You can reset and choose a different method instead.`,
       ),
     ).toBeInTheDocument();
   });
 
-  it("navigates to start IDV route with journey type when reset button is clicked", () => {
+  it("redirects cases without a supported in-person provider", async () => {
+    mockGetClaims.mockResolvedValue({
+      status: "in_progress",
+      verification_provider: "online",
+    });
     render(<InPersonProofingInProgress />);
 
-    fireEvent.click(screen.getByTestId("reset-method-button"));
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/identity-verification/update",
+        { replace: true },
+      );
+    });
+    expect(
+      screen.queryByText("RP Service Portal needs you to verify your identity"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("redirects a supported provider when its case is no longer active", async () => {
+    mockGetClaims.mockResolvedValue({
+      status: "verified",
+      verification_provider: "service_canada",
+    });
+    render(<InPersonProofingInProgress />);
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/identity-verification/update",
+        { replace: true },
+      );
+    });
+    expect(
+      screen.queryByText("RP Service Portal needs you to verify your identity"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("navigates to start IDV route with journey type when reset button is clicked", async () => {
+    render(<InPersonProofingInProgress />);
+
+    fireEvent.click(await screen.findByTestId("reset-method-button"));
 
     expect(mockNavigate).toHaveBeenCalledWith(
       "/en/identity-verification/update",
     );
   });
 
-  it("resends code and does not navigate when resend button is clicked", () => {
+  it("resends code with the current provider", async () => {
     render(<InPersonProofingInProgress />);
 
-    fireEvent.click(screen.getByTestId("resend-email-button"));
+    fireEvent.click(await screen.findByTestId("resend-email-button"));
 
-    expect(mockSendInPersonVerificationCode).toHaveBeenCalledTimes(1);
+    expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith({
+      verificationProvider: "canada_post",
+    });
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
@@ -166,17 +225,17 @@ describe("InPersonProofingInProgress", () => {
 
     render(<InPersonProofingInProgress />);
 
-    fireEvent.click(screen.getByTestId("resend-email-button"));
+    fireEvent.click(await screen.findByTestId("resend-email-button"));
 
     const dateTexts = await screen.findAllByText(/July 20, 2026/);
     expect(dateTexts.length).toBeGreaterThan(0);
   });
 
-  it("renders the completed proofing collapsible header", () => {
+  it("renders the completed proofing collapsible header", async () => {
     render(<InPersonProofingInProgress />);
 
     expect(
-      screen.getByText("Already verified your identity in-person?"),
+      await screen.findByText("Already verified your identity in-person?"),
     ).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalledWith(
       expect.stringContaining("details-confirmation"),
