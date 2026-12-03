@@ -12,6 +12,7 @@ import { useParams } from "react-router";
 import { PAGES } from "../../utils/constants";
 import { path } from "../../utils/routeHelpers";
 import { useIdvFeatureAccess } from "../../hooks/useIdvFeatureAccess";
+import VerifiedBadge from "../../components/Badges/VerifiedBadge";
 import { IDV_JOURNEY_TYPE } from "./constants";
 import type { IdentityVerificationClaimsResponse } from "./api/identityVerificationApi";
 import { format, parseISO } from "date-fns";
@@ -43,6 +44,14 @@ export default function ProvenInformationCard({
 
   const sourceOfInformation =
     sourceDisplay?.documents?.[0]?.display_name?.[i18n.language as "en" | "fr"];
+  const verificationTime = claims?.verification?.time;
+  const verifiedDate = verificationTime
+    ? new Intl.DateTimeFormat(i18n.language, {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(new Date(verificationTime))
+    : undefined;
 
   const formatFrenchOrdinalDate = (value: string) => {
     if (i18n.language !== "fr" || !value.startsWith("1er ")) {
@@ -80,16 +89,24 @@ export default function ProvenInformationCard({
     </GcdsContainer>
   ) : null;
 
-  const SourceOfInformationSection = sourceOfInformation ? (
-    <GcdsContainer>
-      <GcdsHeading tag="h3" marginTop="0" marginBottom="0">
-        {t("ProvenInformationCard.sourceOfInformation")}
-      </GcdsHeading>
-      <GcdsText marginTop="200" marginBottom="0">
-        {sourceOfInformation}
-      </GcdsText>
-    </GcdsContainer>
-  ) : null;
+  const SourceOfInformationSection =
+    sourceOfInformation || verifiedDate ? (
+      <GcdsContainer>
+        {sourceOfInformation && (
+          <>
+            <GcdsHeading tag="h3" marginTop="0" marginBottom="0">
+              {t("ProvenInformationCard.sourceOfInformation")}
+            </GcdsHeading>
+            <GcdsText marginTop="200">{sourceOfInformation}</GcdsText>
+          </>
+        )}
+        {verifiedDate && (
+          <VerifiedBadge
+            text={`${t("ProfileHome.verifiedOn")} ${verifiedDate}`}
+          />
+        )}
+      </GcdsContainer>
+    ) : null;
 
   const sections = [
     <GcdsContainer key="name">
