@@ -335,23 +335,23 @@ describe("EnterPhoneNumber Component", () => {
     );
   });
 
-  it("disables continue button when phone number is invalid", () => {
+  it("allows submission but reports a missing phone number", () => {
     render(
       <TestWrapper>
         <EnterPhoneNumber {...defaultProps} />
       </TestWrapper>,
     );
 
-    // Simulate entering an invalid phone number
-    const phoneInput = screen.getByTestId("phone-input");
-    fireEvent.change(phoneInput, { target: { value: "123" } });
-
     const continueButtons = screen.getAllByTestId("gcds-button");
     const continueButton = continueButtons.find((btn) =>
       btn.textContent.includes("Continue"),
     );
 
-    expect(continueButton).toBeDisabled();
+    expect(continueButton).not.toBeDisabled();
+    fireEvent.click(continueButton);
+
+    expect(mockSetErrorCode).toHaveBeenLastCalledWith("phoneRequired");
+    expect(mockOnNext).not.toHaveBeenCalled();
   });
 
   it("calls onNext when continue button is clicked with valid phone", async () => {

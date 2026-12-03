@@ -84,6 +84,10 @@ export default function ChangePasswordIndex() {
     useState<PasswordUpdateStep>(defaultPasswordUpdateStep);
   const baseErrorMessage = getErrorMessage(language, errorCode);
   const errorMessage = customErrorMessage || baseErrorMessage;
+  const errorLinks =
+    passwordUpdateStep === "passwordChange" && errorCode && errorMessage
+      ? { "#input-password": errorMessage }
+      : undefined;
 
   const [userPasswordValue, setUserPasswordValue] = useState("");
   const { t } = useTranslation(["security", "layout"]);
@@ -411,6 +415,7 @@ export default function ChangePasswordIndex() {
       StepComponent={stepComponent}
       errorCode={errorCode}
       errorMessage={errorMessage}
+      errorLinks={errorLinks}
       language={language}
     />
   );

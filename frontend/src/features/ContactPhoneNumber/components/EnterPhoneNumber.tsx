@@ -135,9 +135,21 @@ export default function EnterPhoneNumber({
   const { t } = useTranslation(["phone", "security", "common"]);
   const [phoneNumberValid, setPhoneNumberValid] = useState(true);
 
+  const validatePhoneNumber = () => {
+    if (!phoneFormData.phoneNumber) {
+      setErrorCode?.("phoneRequired");
+      return false;
+    }
+    if (!phoneNumberValid) {
+      setErrorCode?.("invalidPhoneNumber");
+      return false;
+    }
+    return true;
+  };
+
   const onSubmitHandler: FormEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
-    if (!phoneNumberValid || !phoneFormData.phoneNumber) {
+    if (!validatePhoneNumber()) {
       return;
     }
     await onNext();
@@ -145,6 +157,9 @@ export default function EnterPhoneNumber({
 
   const onSubmitClick = (event: CustomEvent<string | void>) => {
     event.preventDefault();
+    if (!validatePhoneNumber()) {
+      return;
+    }
     void onNext();
   };
 
@@ -212,7 +227,6 @@ export default function EnterPhoneNumber({
 
       <GcdsGrid columns="max-content max-content" gap="200">
         <SubmitButton
-          disabled={!phoneNumberValid || !phoneFormData.phoneNumber}
           style={{ width: "fit-content" }}
           onGcdsClick={onSubmitClick}
           currentLang={language}
