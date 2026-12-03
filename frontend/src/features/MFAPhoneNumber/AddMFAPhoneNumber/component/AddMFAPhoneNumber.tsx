@@ -73,6 +73,8 @@ const RadioButtons = ({
       name="radio"
       legend={t("AddMFANumber.howToSendCode")}
       options={radioOptions}
+      required
+      aria-required
       onGcdsChange={(e: CustomEvent<string>) => {
         onChangePhoneForm("otpType", (e.target as HTMLInputElement).value);
       }}
@@ -202,6 +204,7 @@ export default function AddMFAPhoneNumber({
                 phone: t("AddMFANumber.phoneLabel"),
               }}
               onChange={onPhoneDataChange}
+              required
             />
           </form>
         </section>

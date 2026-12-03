@@ -155,6 +155,7 @@ export default function ProfileUpdateName({
             data-testid="familyName"
             lang={routeLanguage}
             required
+            aria-required
             value={nameFormData.familyName}
             errorMessage={familyNameErrorMessage}
             onInput={(event) => {

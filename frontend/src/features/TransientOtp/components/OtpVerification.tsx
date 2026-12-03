@@ -302,6 +302,8 @@ export default function OtpVerification({
                 validateOn="other"
                 errorMessage={displayError}
                 value={userOtpValue}
+                required
+                aria-required
                 onGcdsInput={handleChange}
                 lang={language}
                 size={otpInputSize}
