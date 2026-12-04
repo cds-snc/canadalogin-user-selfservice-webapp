@@ -375,13 +375,14 @@ describe("VisitCanadaPost (Select your ID)", () => {
   });
 
   it("shows an error notice when the documents request fails", async () => {
-    mockGetIdentityDocuments.mockRejectedValue(new Error("boom"));
+    mockGetIdentityDocuments.mockRejectedValueOnce(new Error("boom"));
     render(<VisitCanadaPost />);
 
     expect(
       await screen.findByText(t("CanadaPostSelectId.loadErrorTitle")),
     ).toBeInTheDocument();
     expect(screen.queryByLabelText("Canadian passport")).toBeNull();
+    expect(mockGetIdentityDocuments).toHaveBeenCalledTimes(1);
   });
 
   it("shows an error notice when the selected document has no options", async () => {

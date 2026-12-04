@@ -52,6 +52,7 @@ vi.mock("@gcds-core/components-react", () => ({
     defaultValue,
     children,
     errorMessage,
+    disabled,
     onGcdsChange,
   }) => (
     <div>
@@ -61,6 +62,7 @@ vi.mock("@gcds-core/components-react", () => ({
         id={selectId}
         data-testid={selectId}
         value={value}
+        disabled={disabled}
         onChange={(event) => onGcdsChange?.(event)}
       >
         <option value="">{defaultValue}</option>
@@ -69,11 +71,12 @@ vi.mock("@gcds-core/components-react", () => ({
       {errorMessage ? <span>{errorMessage}</span> : null}
     </div>
   ),
-  GcdsButton: ({ children, buttonRole, onGcdsClick }) => (
+  GcdsButton: ({ children, buttonRole, disabled, onGcdsClick }) => (
     <button
       data-testid={
         buttonRole === "secondary" ? "back-button" : "continue-button"
       }
+      disabled={disabled}
       onClick={(event) => onGcdsClick?.(event)}
     >
       {children}
@@ -145,6 +148,22 @@ describe("CanadaPostProofOfAddressPage", () => {
       screen.getByText("Select an option to continue."),
     ).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("blocks continuation when credentials fail to load", async () => {
+    mockGetProofOfResidence.mockRejectedValueOnce(new Error("boom"));
+    render(<CanadaPostProofOfAddressPage />);
+
+    expect(
+      await screen.findByText("We couldn't load the details for this ID"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("proof-of-address-select")).toBeDisabled();
+    expect(
+      screen.queryByRole("option", { name: "I don’t have any of these" }),
+    ).toBeNull();
+    expect(screen.getByTestId("continue-button")).toBeDisabled();
+    expect(screen.getByTestId("back-button")).toBeInTheDocument();
+    expect(mockGetProofOfResidence).toHaveBeenCalledTimes(1);
   });
 
   it("continues to ID details with the selected proof and acknowledgement", async () => {

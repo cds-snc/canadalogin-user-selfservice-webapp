@@ -170,6 +170,8 @@
     "learnMoreLink": "Apprenez-en davantage sur la confirmation d’identité dans un bureau Postes Canada"
   },
   "CanadaPostSelectId": {
+    "loadErrorTitle": "We couldn't load the details for this ID",
+    "loadErrorMessage": "Please try again or choose a different method.",
     "documents": {
       "PROVINCIAL_HEALTH_CARD": {
         "hint": "Only valid for Quebec"

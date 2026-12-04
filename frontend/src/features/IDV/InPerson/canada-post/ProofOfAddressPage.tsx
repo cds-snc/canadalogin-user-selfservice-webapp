@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router";
 
+import AccessibleNotice from "../../../../components/InfoBlocks/AccessibleNotice";
 import {
   identityDocumentsApi,
   type ProofOfResidenceCredential,
@@ -76,7 +77,14 @@ export default function ProofOfAddressPage() {
           </GcdsHeading>
           <GcdsText>{t("CanadaPostProofOfAddress.intro")}</GcdsText>
           {hasLoadError ? (
-            <GcdsText>{t("CanadaPostSelectId.loadErrorMessage")}</GcdsText>
+            <AccessibleNotice
+              noticeRole="danger"
+              noticeTitleTag="h2"
+              noticeTitle={t("CanadaPostSelectId.loadErrorTitle")}
+              focusOnMount
+            >
+              <GcdsText>{t("CanadaPostSelectId.loadErrorMessage")}</GcdsText>
+            </AccessibleNotice>
           ) : null}
           <GcdsSelect
             id="proof-of-address-select"
@@ -104,57 +112,60 @@ export default function ProofOfAddressPage() {
                   credential.name_en}
               </option>
             ))}
-            <option value={NONE_OF_THESE_VALUE}>
-              {t("CanadaPostProofOfAddress.options.noneOfThese")}
-            </option>
+            {!hasLoadError ? (
+              <option value={NONE_OF_THESE_VALUE}>
+                {t("CanadaPostProofOfAddress.options.noneOfThese")}
+              </option>
+            ) : null}
           </GcdsSelect>
-        </GcdsContainer>
 
-        <GcdsGrid
-          columns="1"
-          columnsDesktop="max-content max-content"
-          gap="200"
-        >
-          <GcdsButton
-            type="button"
-            onGcdsClick={(event: Event) => {
-              event.preventDefault();
-              setHasSubmitted(true);
-              if (!selectedProof) {
-                return;
-              }
+          <GcdsGrid
+            columns="1"
+            columnsDesktop="max-content max-content"
+            gap="200"
+          >
+            <GcdsButton
+              type="button"
+              disabled={hasLoadError}
+              onGcdsClick={(event: Event) => {
+                event.preventDefault();
+                setHasSubmitted(true);
+                if (hasLoadError || !selectedProof) {
+                  return;
+                }
 
-              if (selectedDocument) {
-                navigate(
-                  path(PAGES.idvCanadaPostIdDetailsPage, {
-                    language,
-                    journeyType,
-                  }),
-                  {
-                    state: {
-                      document: selectedDocument,
-                      formData,
-                      proofOfAddressAcknowledged: true,
-                      proofOfAddress: selectedProof,
+                if (selectedDocument) {
+                  navigate(
+                    path(PAGES.idvCanadaPostIdDetailsPage, {
+                      language,
+                      journeyType,
+                    }),
+                    {
+                      state: {
+                        document: selectedDocument,
+                        formData,
+                        proofOfAddressAcknowledged: true,
+                        proofOfAddress: selectedProof,
+                      },
                     },
-                  },
-                );
-              }
-            }}
-          >
-            {t("CanadaPostProofOfAddress.continueButton")}
-          </GcdsButton>
-          <GcdsButton
-            type="button"
-            buttonRole="secondary"
-            onGcdsClick={(event: Event) => {
-              event.preventDefault();
-              navigate(-1);
-            }}
-          >
-            {t("CanadaPostProofOfAddress.backButton")}
-          </GcdsButton>
-        </GcdsGrid>
+                  );
+                }
+              }}
+            >
+              {t("CanadaPostProofOfAddress.continueButton")}
+            </GcdsButton>
+            <GcdsButton
+              type="button"
+              buttonRole="secondary"
+              onGcdsClick={(event: Event) => {
+                event.preventDefault();
+                navigate(-1);
+              }}
+            >
+              {t("CanadaPostProofOfAddress.backButton")}
+            </GcdsButton>
+          </GcdsGrid>
+        </GcdsContainer>
       </GcdsGrid>
     </GcdsContainer>
   );
