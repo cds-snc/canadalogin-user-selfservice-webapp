@@ -15,6 +15,9 @@ identity_documents_module = importlib.import_module(
     "app.identity_verification.services.identity_documents"
 )
 get_identity_documents = identity_documents_module.get_identity_documents
+get_proof_of_residence_credentials = (
+    identity_documents_module.get_proof_of_residence_credentials
+)
 
 base_module = importlib.import_module(
     "app.identity_verification.services.base_idv_data_store_service"
@@ -24,6 +27,9 @@ ENDPOINT = "https://idv-data-store.example.com/v1/identity-documents"
 
 MOCK_CONFIGURATION = MagicMock()
 MOCK_CONFIGURATION.idv_data_store_identity_documents_endpoint = ENDPOINT
+MOCK_CONFIGURATION.idv_data_store_proof_of_residence_endpoint = (
+    f"{ENDPOINT}/proof-of-residence"
+)
 MOCK_CONFIGURATION.idv_data_store_config.IDV_DATA_STORE_IDENTITY_DOCUMENTS_SCOPES = (
     "idv:identity-documents:read"
 )
@@ -32,6 +38,8 @@ PR_CARD_DOCUMENT = {
     "key": "PERMANENT_RESIDENT_CARD",
     "name_en": "Permanent Resident Card",
     "name_fr": "Carte de résident permanent",
+    "hint_en": None,
+    "hint_fr": None,
     "options": [
         {
             "id": 14,
@@ -190,3 +198,45 @@ class TestIdentityDocumentsRouterEndpoint:
             "user-access-token",
             [IdentityDocumentType.PASSPORT],
         )
+
+
+class TestGetProofOfResidenceCredentials:
+    @pytest.mark.asyncio
+    async def test_returns_credentials_from_idv_data_store(
+        self, mock_http_client, patched_dependencies
+    ):
+        credential = {
+            "id": 1,
+            "code": "R000",
+            "name_en": "Delivery Notice Card/Final Notice Card",
+            "name_fr": None,
+        }
+        url = f"{ENDPOINT}/proof-of-residence"
+        mock_http_client.get = AsyncMock(
+            return_value=_response(
+                200, [{k: v for k, v in credential.items() if v}], url
+            )
+        )
+
+        result = await get_proof_of_residence_credentials(
+            mock_http_client, "user-access-token"
+        )
+
+        assert result.data == [credential]
+        assert mock_http_client.get.call_args.args[0] == url
+
+    @pytest.mark.asyncio
+    async def test_maps_upstream_unavailable(
+        self, mock_http_client, patched_dependencies
+    ):
+        url = f"{ENDPOINT}/proof-of-residence"
+        mock_http_client.get = AsyncMock(
+            return_value=_response(503, {"detail": "unavailable"}, url)
+        )
+
+        with pytest.raises(HTTPException) as exc_info:
+            await get_proof_of_residence_credentials(
+                mock_http_client, "user-access-token"
+            )
+
+        assert exc_info.value.status_code == 503

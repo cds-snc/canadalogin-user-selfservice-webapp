@@ -11,37 +11,30 @@ export type IdDetailsFormVariant = "passport" | "driverLicence" | "default";
 
 type Language = "en" | "fr";
 
-// Radio options (and their order) on the "Select your ID" page. The selected
-// type is sent to the identity documents API on submit.
-export const SELECTABLE_DOCUMENT_TYPES: IdentityDocumentType[] = [
-  "PASSPORT",
-  "DRIVERS_LICENCE",
-  "PROVINCIAL_PHOTO_ID",
-  "PROVINCIAL_HEALTH_CARD",
-  "PERMANENT_RESIDENT_CARD",
-  "INDIAN_STATUS_CARD",
-  "COMBO_CARD",
-];
-
-const DOCUMENTS_WITH_HINT = new Set<IdentityDocumentType>([
-  "PROVINCIAL_HEALTH_CARD",
-  "COMBO_CARD",
-]);
-
 export const getLocalizedName = (
   item: Pick<IdentityDocument | IdentityDocumentOption, "name_en" | "name_fr">,
   language: Language,
 ): string => (language === "fr" ? item.name_fr : item.name_en);
 
-export const getDocumentLabelKey = (key: IdentityDocumentType): string =>
-  `CanadaPostSelectId.documents.${key}.label`;
-
-export const getDocumentHintKey = (
-  key: IdentityDocumentType,
+export const getLocalizedHint = (
+  item: Pick<IdentityDocument, "hint_en" | "hint_fr">,
+  language: Language,
 ): string | undefined =>
-  DOCUMENTS_WITH_HINT.has(key)
-    ? `CanadaPostSelectId.documents.${key}.hint`
-    : undefined;
+  (language === "fr" ? item.hint_fr : item.hint_en) || undefined;
+
+// Service Canada identifies documents with its own ids
+export const SERVICE_CANADA_ID_TYPES: Record<
+  IdentityDocumentType,
+  Exclude<ApprovedDocumentValue, "noIds">
+> = {
+  PASSPORT: "passport",
+  DRIVERS_LICENCE: "driverLicence",
+  PROVINCIAL_PHOTO_ID: "photoIDServiceCard",
+  PROVINCIAL_HEALTH_CARD: "photoIDHealthCard",
+  PERMANENT_RESIDENT_CARD: "canadianPRCard",
+  INDIAN_STATUS_CARD: "indianStatus",
+  COMBO_CARD: "COMBO_CARD",
+};
 
 export const getIdDetailsFormVariant = (
   key: IdentityDocumentType,
