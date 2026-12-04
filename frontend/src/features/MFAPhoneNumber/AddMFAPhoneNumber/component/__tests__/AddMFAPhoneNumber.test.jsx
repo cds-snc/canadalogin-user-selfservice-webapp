@@ -849,7 +849,7 @@ describe("AddMFAPhoneNumber Unit Tests", () => {
       expect(continueButton).not.toHaveAttribute("disabled");
     });
 
-    it("should maintain disabled state for invalid phone numbers", () => {
+    it("should report invalid phone numbers when continue is clicked", () => {
       const invalidPhone = {
         phoneNumber: "+1",
         otpType: "smsotp",
@@ -862,13 +862,22 @@ describe("AddMFAPhoneNumber Unit Tests", () => {
             onCancel={mockOnCancel}
             onChangePhoneForm={mockOnChangePhoneForm}
             phoneFormData={invalidPhone}
+            setErrorCode={mockSetErrorCode}
+            errorMessage=""
           />
         </TestWrapper>,
       );
 
       const continueButton = screen.getByTestId("continue-button");
-      // Check that the button has the disabled property
-      expect(continueButton).toHaveProperty("disabled");
+      fireEvent.change(screen.getByRole("textbox"), {
+        target: { value: "1" },
+      });
+
+      expect(continueButton).not.toBeDisabled();
+      fireEvent.click(continueButton);
+
+      expect(mockSetErrorCode).toHaveBeenLastCalledWith("invalidPhoneNumber");
+      expect(mockOnNext).not.toHaveBeenCalled();
     });
   });
 
