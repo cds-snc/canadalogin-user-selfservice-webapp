@@ -96,6 +96,7 @@ export default function ProofOfAddressPage() {
             value={selectedProof}
             defaultValue={t("CanadaPostProofOfAddress.selectDefaultValue")}
             required
+            disabled={hasLoadError}
             errorMessage={
               hasSubmitted && !selectedProof
                 ? t("CanadaPostProofOfAddress.selectError")
