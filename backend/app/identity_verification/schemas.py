@@ -101,8 +101,17 @@ class IdentityDocumentOption(BaseModel):
     requires_proof: bool
 
 
+class ProofOfResidenceCredential(BaseModel):
+    id: int
+    code: str
+    name_en: str
+    name_fr: Optional[str] = None
+
+
 class IdentityDocument(BaseModel):
     key: IdentityDocumentType
     name_en: str
     name_fr: str
+    hint_en: Optional[str] = None
+    hint_fr: Optional[str] = None
     options: list[IdentityDocumentOption]
