@@ -6,34 +6,20 @@ import {
   GcdsSelect,
   GcdsText,
 } from "@gcds-core/components-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useParams } from "react-router";
 
+import {
+  identityDocumentsApi,
+  type ProofOfResidenceCredential,
+} from "../../api/identityDocumentsApi";
+import Loader from "../../../../components/Layout/Loading";
 import { PAGES } from "../../../../utils/constants";
 import { path } from "../../../../utils/routeHelpers";
 import type { InPersonVerificationProviderIdDetailsLocationState } from "../shared/InPersonVerificationProviderDetailsPage";
 
-const PROOF_OF_ADDRESS_OPTIONS = [
-  "deliveryNotice",
-  "municipalTaxNotice",
-  "leaseMortgageOrPurchaseAgreement",
-  "insurancePolicy",
-  "vehicleOwnershipOrInsurance",
-  "bankOrCreditCardStatement",
-  "recentUtilityBill",
-  "childTaxBenefitStatement",
-  "incomeTaxAssessment",
-  "governmentChequeOrStub",
-  "employmentInsuranceStatement",
-  "cppQppStatement",
-  "workplaceSafetyOrInsuranceBenefits",
-  "provincialDisabilityOrWorksBenefits",
-  "attestationOfResidence",
-  "privatePostOfficeBoxRentalAgreement",
-  "oldAgeSecurityOrCppBenefits",
-  "noneOfThese",
-] as const;
+const NONE_OF_THESE_VALUE = "noneOfThese";
 
 export default function ProofOfAddressPage() {
   const { t } = useTranslation("idv");
@@ -47,6 +33,39 @@ export default function ProofOfAddressPage() {
   const [selectedProof, setSelectedProof] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const currentLanguage = language === "fr" ? "fr" : "en";
+  const [credentials, setCredentials] = useState<ProofOfResidenceCredential[]>(
+    [],
+  );
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    identityDocumentsApi
+      .getProofOfResidenceCredentials()
+      .then((result) => {
+        if (!cancelled) {
+          setCredentials(result);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (isLoading) {
+    return <Loader text={t("CanadaPostProofOfAddress.loading")} />;
+  }
 
   return (
     <GcdsContainer role="main">
@@ -56,6 +75,9 @@ export default function ProofOfAddressPage() {
             {t("CanadaPostProofOfAddress.heading")}
           </GcdsHeading>
           <GcdsText>{t("CanadaPostProofOfAddress.intro")}</GcdsText>
+          {hasLoadError ? (
+            <GcdsText>{t("CanadaPostSelectId.loadErrorMessage")}</GcdsText>
+          ) : null}
           <GcdsSelect
             id="proof-of-address-select"
             selectId="proof-of-address-select"
@@ -76,11 +98,15 @@ export default function ProofOfAddressPage() {
               setSelectedProof(target?.value ?? "");
             }}
           >
-            {PROOF_OF_ADDRESS_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {t(`CanadaPostProofOfAddress.options.${option}`)}
+            {credentials.map((credential) => (
+              <option key={credential.code} value={credential.code}>
+                {(currentLanguage === "fr" && credential.name_fr) ||
+                  credential.name_en}
               </option>
             ))}
+            <option value={NONE_OF_THESE_VALUE}>
+              {t("CanadaPostProofOfAddress.options.noneOfThese")}
+            </option>
           </GcdsSelect>
         </GcdsContainer>
 

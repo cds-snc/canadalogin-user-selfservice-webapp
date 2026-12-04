@@ -21,6 +21,7 @@ const mockFlags = vi.hoisted(() => ({
   devOnlyFeature: true,
 }));
 const mockSendInPersonVerificationCode = vi.hoisted(() => vi.fn());
+const mockGetIdentityDocuments = vi.hoisted(() => vi.fn());
 const MOCK_GENERATED_VERIFICATION_CODE = "ZX91AB34CD";
 
 vi.mock("react-router", async () => {
@@ -43,6 +44,58 @@ vi.mock("../../../components/Providers/useUser", () => ({
     dispatch: vi.fn(),
   }),
 }));
+
+vi.mock("../api/identityDocumentsApi", () => ({
+  identityDocumentsApi: { getIdentityDocuments: mockGetIdentityDocuments },
+}));
+
+const doc = (key, name_en, name_fr, hint_en = null, hint_fr = null) => ({
+  key,
+  name_en,
+  name_fr,
+  hint_en,
+  hint_fr,
+  options: [],
+});
+
+const DOCUMENTS = [
+  doc("PASSPORT", "Canadian passport", "Passeport canadien"),
+  doc(
+    "DRIVERS_LICENCE",
+    "Provincial/Territorial driver's licence",
+    "Permis de conduire provincial/territorial",
+  ),
+  doc("PROVINCIAL_PHOTO_ID", "Photo ID or services card", "Carte avec photo"),
+  doc(
+    "PROVINCIAL_HEALTH_CARD",
+    "Provincial/Territorial Health card",
+    "Carte de santé",
+    "Only valid for Quebec",
+    "Valide seulement au Québec",
+  ),
+  doc(
+    "PERMANENT_RESIDENT_CARD",
+    "Permanent resident card",
+    "Carte de résident",
+  ),
+  doc(
+    "INDIAN_STATUS_CARD",
+    "Secure Certificate of Indian Status",
+    "Certificat",
+  ),
+  doc(
+    "COMBO_CARD",
+    "Combination driver's licence/health cards",
+    "Combinaison",
+    "Only valid for Alberta and British Columbia",
+    "Valide seulement en Alberta et en Colombie-Britannique",
+  ),
+];
+
+const renderSelectIdPage = async () => {
+  render(<ServiceCanadaCentrePage />);
+  await screen.findByTestId("continue-button");
+};
 
 vi.mock("../api/inPersonIdentityVerificationApi", async () => {
   const actual = await vi.importActual(
@@ -259,6 +312,7 @@ describe("ServiceCanadaCentre pages", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetIdentityDocuments.mockResolvedValue(DOCUMENTS);
     mockFlags.devOnlyFeature = true;
     mockRouteParams.language = "en";
     mockLocationState.idType = "passport";
@@ -276,8 +330,8 @@ describe("ServiceCanadaCentre pages", () => {
     i18n.changeLanguage("en");
   });
 
-  it("renders the ID selection screen without the details form", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("renders the ID selection screen without the details form", async () => {
+    await renderSelectIdPage();
 
     expect(
       screen.getByRole("heading", {
@@ -310,12 +364,12 @@ describe("ServiceCanadaCentre pages", () => {
         .slice(0, 7)
         .map((radio) => radio.value),
     ).toEqual([
-      "passport",
-      "driverLicence",
-      "photoIDServiceCard",
-      "photoIDHealthCard",
-      "canadianPRCard",
-      "indianStatus",
+      "PASSPORT",
+      "DRIVERS_LICENCE",
+      "PROVINCIAL_PHOTO_ID",
+      "PROVINCIAL_HEALTH_CARD",
+      "PERMANENT_RESIDENT_CARD",
+      "INDIAN_STATUS_CARD",
       "COMBO_CARD",
     ]);
     expect(screen.getByText("Only valid for Quebec")).toBeInTheDocument();
@@ -342,8 +396,8 @@ describe("ServiceCanadaCentre pages", () => {
     expect(screen.getByTestId("back-button")).toBeInTheDocument();
   });
 
-  it("renders the non-expired ID question and its options", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("renders the non-expired ID question and its options", async () => {
+    await renderSelectIdPage();
 
     expect(
       screen.getByRole("group", { name: "Can you bring a non-expired ID?" }),
@@ -358,8 +412,8 @@ describe("ServiceCanadaCentre pages", () => {
     expect(screen.getByRole("radio", { name: "Yes" })).toBeRequired();
   });
 
-  it("opens the details form after an ID is selected", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("opens the details form after an ID is selected", async () => {
+    await renderSelectIdPage();
 
     fireEvent.click(screen.getByRole("radio", { name: /passport/i }));
     fireEvent.click(screen.getByRole("radio", { name: "Yes" }));
@@ -372,8 +426,8 @@ describe("ServiceCanadaCentre pages", () => {
     expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
   });
 
-  it("passes the combination card selection to the ID details form", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("passes the combination card selection to the ID details form", async () => {
+    await renderSelectIdPage();
 
     fireEvent.click(
       screen.getByRole("radio", { name: /combination driver's licence/i }),
@@ -388,7 +442,7 @@ describe("ServiceCanadaCentre pages", () => {
   });
 
   it("requires an answer to the valid-ID question before continuing", async () => {
-    render(<ServiceCanadaCentrePage />);
+    await renderSelectIdPage();
 
     await act(async () => {
       fireEvent.click(screen.getByTestId("continue-button"));
@@ -411,7 +465,7 @@ describe("ServiceCanadaCentre pages", () => {
   });
 
   it("requires an ID selection when the user confirms they can bring valid ID", async () => {
-    render(<ServiceCanadaCentrePage />);
+    await renderSelectIdPage();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: "Yes" }));
@@ -426,7 +480,7 @@ describe("ServiceCanadaCentre pages", () => {
   });
 
   it("navigates to the not-ready page when the user cannot bring non-expired ID", async () => {
-    render(<ServiceCanadaCentrePage />);
+    await renderSelectIdPage();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("radio", { name: "Canadian passport" }));
@@ -448,8 +502,8 @@ describe("ServiceCanadaCentre pages", () => {
     expect(screen.queryByTestId("error-summary")).not.toBeInTheDocument();
   });
 
-  it("navigates to the not-ready page when the user has none of the listed IDs", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("navigates to the not-ready page when the user has none of the listed IDs", async () => {
+    await renderSelectIdPage();
 
     fireEvent.click(
       screen.getByRole("link", { name: /don't have any of these IDs/i }),
@@ -461,8 +515,8 @@ describe("ServiceCanadaCentre pages", () => {
     expect(mockSendInPersonVerificationCode).not.toHaveBeenCalled();
   });
 
-  it("navigates to prove identity in-person page when Choose different method button is clicked", () => {
-    render(<ServiceCanadaCentrePage />);
+  it("navigates to prove identity in-person page when Choose different method button is clicked", async () => {
+    await renderSelectIdPage();
 
     fireEvent.click(screen.getByTestId("back-button"));
 
@@ -471,21 +525,31 @@ describe("ServiceCanadaCentre pages", () => {
     );
   });
 
-  it("keeps ID labels in English when French translations were not provided", async () => {
+  it("uses the French document names and hints from the API", async () => {
     mockRouteParams.language = "fr";
     await act(async () => {
       await i18n.changeLanguage("fr");
     });
 
-    render(<ServiceCanadaCentrePage />);
+    await renderSelectIdPage();
     expect(
       screen.getByRole("heading", {
         name: "Préparez-vous à vous rendre dans un centre Service Canada",
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("radio", { name: "Canadian passport" }),
+      screen.getByRole("radio", { name: "Passeport canadien" }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Valide seulement au Québec")).toBeInTheDocument();
+  });
+
+  it("calls the documents API once and omits hints when there are none", async () => {
+    mockGetIdentityDocuments.mockResolvedValue([DOCUMENTS[0]]);
+    await renderSelectIdPage();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Yes" }));
+    expect(screen.queryByText(/Only valid for/)).not.toBeInTheDocument();
+    expect(mockGetIdentityDocuments).toHaveBeenCalledTimes(1);
   });
 
   it("validates all details before submitting the Service Canada request", async () => {
