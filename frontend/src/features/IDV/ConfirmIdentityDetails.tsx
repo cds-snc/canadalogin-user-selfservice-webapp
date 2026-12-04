@@ -16,6 +16,7 @@ import { IDV_JOURNEY_TYPE } from "./constants";
 import { useRelyingPartyInfo } from "../../hooks/useRelyingPartyInfo";
 import ProvenInformationCard from "./ProvenInformationCard";
 import { path } from "../../utils/routeHelpers";
+import { formatFrenchOrdinalDate } from "../../utils/formatFrenchOrdinalDate";
 import {
   identityVerificationApi,
   type IdentityVerificationClaimsResponse,
@@ -116,7 +117,12 @@ export default function ConfirmIdentityDetails() {
                 </GcdsHeading>
                 {provenDate && (
                   <VerifiedBadge
-                    text={`${t("profile:ProfileHome.verified")} ${provenDate}`}
+                    text={
+                      <>
+                        {t("profile:ProfileHome.verified")}{" "}
+                        {formatFrenchOrdinalDate(provenDate, i18n.language)}
+                      </>
+                    }
                   />
                 )}
               </GcdsGrid>
