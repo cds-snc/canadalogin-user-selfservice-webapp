@@ -33,7 +33,7 @@ Shared base class for all idv-data-store operations. Provides:
 
 - `_get(endpoint, *, scope, context)` / `_post(endpoint, *, scope, context, payload, include_idempotency_key)`
 - `_request(...)` — exchanges the user token via `exchange_token_for_idv_data_store`, builds headers (`Authorization`, `Accept`, optional `Idempotency-Key`), dispatches the request
-- `_dispatch_request(...)` — handles localhost TLS bypass, delegates to the shared `AsyncClient`
+- `_dispatch_request(...)` — delegates to the shared `AsyncClient`; unverified TLS is limited to loopback URLs and is enabled by default only for `ENVIRONMENT=local`. Set `IDV_DATA_STORE_ALLOW_INSECURE_LOOPBACK_TLS=true` in a local debug profile to test other environment behavior against a self-signed loopback service. Remote hosts always use certificate verification.
 
 Every outbound call performs a fresh token exchange. No tokens are cached or reused across operations.
 
@@ -43,6 +43,7 @@ Every outbound call performs a fresh token exchange. No tokens are cached or reu
 | ----------------------- | ------------------------------------------------- | ---------------------------------------------- | --------------- |
 | `send_code(payload)`    | `POST /v1/identity-verifications/in-person`       | `IDV_DATA_STORE_IDENTITY_VERIFICATION_SCOPES`  | `ResponseModel` |
 | `get_last_email_sent()` | `POST /v1/in-person-verification/last-email-sent` | `IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES` | `ResponseModel` |
+| `resend_email()`        | `POST /v1/in-person-verification/resend-email`    | `IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES` | `ResponseModel` |
 
 `send_code` defaults `verification_provider` to `"service_canada"` if not provided. Response data shape:
 
@@ -55,7 +56,9 @@ Every outbound call performs a fresh token exchange. No tokens are cached or reu
 }
 ```
 
-Module-level functions `create_in_person_identity_verification_case` and `get_last_email_sent` instantiate the client and delegate to it. These are what the router calls:
+`resend_email` reuses the user's active verification code and does not create a new case or require applicant data. It returns the send timestamp and whether the email was sent.
+
+Module-level functions `create_in_person_identity_verification_case`, `get_last_email_sent`, and `resend_in_person_verification_email` instantiate the client and delegate to it. These are what the router calls:
 
 ```python
 settings = get_configuration()
@@ -66,6 +69,8 @@ operation = InPersonIdentityVerificationClient(
 )
 return await operation.send_code(payload)
 ```
+
+The resend operation calls `operation.resend_email()` with no payload.
 
 ### `OnlineIdentityVerificationClient(BaseIdvDataStoreService)` (`services/online_identity_verification.py`)
 
@@ -120,10 +125,11 @@ Scopes are configured in `IdvDataStoreConfig` (read from env):
 
 Resolved from `Configuration` properties using `IDV_DATA_STORE_BASE_URL`:
 
-| Property                                                    | Path                                                  |
-| ----------------------------------------------------------- | ----------------------------------------------------- |
-| `idv_data_store_identity_verification_in_person_endpoint`   | `/v1/identity-verifications/in-person`                |
-| `idv_data_store_in_person_verification_last_email_endpoint` | `/v1/in-person-verification/last-email-sent`          |
-| `idv_data_store_online_verification_endpoint`               | `/v1/identity-verifications/online`                   |
-| `idv_data_store_online_session_endpoint(case_id)`           | `/v1/identity-verifications/{case_id}/online-session` |
-| `idv_data_store_identity_documents_endpoint`                | `/v1/identity-documents`                              |
+| Property                                                      | Path                                                  |
+| ------------------------------------------------------------- | ----------------------------------------------------- |
+| `idv_data_store_identity_verification_in_person_endpoint`     | `/v1/identity-verifications/in-person`                |
+| `idv_data_store_in_person_verification_last_email_endpoint`   | `/v1/in-person-verification/last-email-sent`          |
+| `idv_data_store_in_person_verification_resend_email_endpoint` | `/v1/in-person-verification/resend-email`             |
+| `idv_data_store_online_verification_endpoint`                 | `/v1/identity-verifications/online`                   |
+| `idv_data_store_online_session_endpoint(case_id)`             | `/v1/identity-verifications/{case_id}/online-session` |
+| `idv_data_store_identity_documents_endpoint`                  | `/v1/identity-documents`                              |

@@ -25,4 +25,5 @@ export interface CountryPhoneInputProps {
     phone: string;
   };
   onChange: (payload: PhoneInputChangePayload) => void;
+  required?: boolean;
 }

@@ -1,11 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ProfileHome from "../../../components/Manage/ProfileHome";
 import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();
 let mockDevOnlyFeature = true;
+let mockIdvFeatureAccess = true;
 let mockLocationState = null;
 const mockGetClaims = vi.hoisted(() => vi.fn());
 
@@ -36,6 +37,10 @@ vi.mock("../../../components/Providers/useUser", () => ({
   }),
 }));
 
+vi.mock("../../../hooks/useIdvFeatureAccess", () => ({
+  useIdvFeatureAccess: () => mockIdvFeatureAccess,
+}));
+
 vi.mock("../../../utils/constants", () => ({
   get DEV_ONLY_FEATURE() {
     return mockDevOnlyFeature;
@@ -43,7 +48,15 @@ vi.mock("../../../utils/constants", () => ({
   PAGES: {
     editEmailPage: "editEmailPage",
   },
-  VITE_ENVIRONMENTS: { dev: "dev", test: "test" },
+  VITE_ENVIRONMENTS: { local: "local", dev: "dev", test: "test" },
+}));
+
+vi.mock("../../../config", () => ({
+  default: {
+    get environment() {
+      return mockDevOnlyFeature ? "dev" : "prod";
+    },
+  },
 }));
 
 vi.mock("../../../utils/routeHelpers", () => ({
@@ -125,6 +138,7 @@ describe("ProfileHome", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     mockDevOnlyFeature = true;
+    mockIdvFeatureAccess = true;
     mockLocationState = null;
     await i18n.changeLanguage("en");
     mockGetClaims.mockResolvedValue({
@@ -184,7 +198,7 @@ describe("ProfileHome", () => {
     expect(screen.getByTestId("gcds-link")).toHaveTextContent("Change");
   });
 
-  it("renders the Proven information section when DEV_ONLY_FEATURE is true", async () => {
+  it("renders the Proven information section when IDV access is enabled", async () => {
     render(<ProfileHome />);
     await waitFor(() => {
       expect(
@@ -197,8 +211,41 @@ describe("ProfileHome", () => {
     });
   });
 
-  it("hides the Proven information section when DEV_ONLY_FEATURE is false", () => {
-    mockDevOnlyFeature = false;
+  it("does not render IDV content until identity claims are fetched", async () => {
+    let resolveClaims;
+    const claimsPromise = new Promise((resolve) => {
+      resolveClaims = resolve;
+    });
+    mockGetClaims.mockReturnValue(claimsPromise);
+
+    render(<ProfileHome />);
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("idv-complete-notice")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("proven-information-card"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Identity details" }),
+    ).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveClaims({
+        status: "verified",
+        case_id: "case-123",
+        verified_claims: {
+          verification: { time: "2026-01-27T12:00:00Z" },
+          claims: { given_name: "Jane", family_name: "Doe" },
+        },
+      });
+    });
+
+    expect(screen.getByTestId("proven-information-card")).toBeInTheDocument();
+  });
+
+  it("hides the Proven information section when IDV access is disabled", () => {
+    mockIdvFeatureAccess = false;
     render(<ProfileHome />);
     expect(screen.queryByTestId("idv-complete-notice")).not.toBeInTheDocument();
     expect(
@@ -209,35 +256,12 @@ describe("ProfileHome", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the verified badge for proven information when DEV_ONLY_FEATURE is true", async () => {
-    render(<ProfileHome />);
-    await waitFor(() => {
-      const badges = screen.getAllByTestId("verified-badge");
-      expect(
-        badges.some((b) => b.textContent.match(/Verified on [\w\s,]+/)),
-      ).toBe(true);
-    });
-  });
-
-  it("renders the verified badge date in the selected French language", async () => {
-    await i18n.changeLanguage("fr");
-
-    render(<ProfileHome />);
-
-    await waitFor(() => {
-      const badges = screen.getAllByTestId("verified-badge");
-      const label = i18n.t("profile:ProfileHome.verifiedOn", { lng: "fr" });
-
-      expect(
-        badges.some((b) => new RegExp(`${label} .+`).test(b.textContent ?? "")),
-      ).toBe(true);
-    });
-  });
-
-  it("renders the IDV success notice when location state enables it and DEV_ONLY_FEATURE is true", () => {
+  it("renders the IDV success notice when location state enables it and IDV access is enabled", async () => {
     mockLocationState = { showIDVSuccessNotice: true };
     render(<ProfileHome />);
-    expect(screen.getByTestId("idv-success-notice")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("idv-success-notice")).toBeInTheDocument();
+    });
   });
 
   it("hides the complete identity proofing notice when location state enables success notice", () => {
@@ -251,22 +275,27 @@ describe("ProfileHome", () => {
     expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();
   });
 
-  it("shows only IdentityInfoSuccessNotice when location state enables success notice", () => {
+  it("shows only IdentityInfoSuccessNotice when location state enables success notice", async () => {
     mockLocationState = { showIDVSuccessNotice: true };
     render(<ProfileHome />);
-    expect(screen.getByTestId("idv-success-notice")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("idv-success-notice")).toBeInTheDocument();
+    });
     expect(screen.queryByTestId("idv-complete-notice")).not.toBeInTheDocument();
   });
 
-  it("shows only CompleteIdentityProofingNotice when location state does not enable success notice", () => {
+  it("shows only CompleteIdentityProofingNotice when location state does not enable success notice", async () => {
     mockLocationState = { showIDVSuccessNotice: false };
+    mockGetClaims.mockResolvedValue({ status: "pending", case_id: "case-123" });
     render(<ProfileHome />);
-    expect(screen.getByTestId("idv-complete-notice")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("idv-complete-notice")).toBeInTheDocument();
+    });
     expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();
   });
 
-  it("hides the IDV success notice when DEV_ONLY_FEATURE is false", () => {
-    mockDevOnlyFeature = false;
+  it("hides the IDV success notice when IDV access is disabled", () => {
+    mockIdvFeatureAccess = false;
     mockLocationState = { showIDVSuccessNotice: true };
     render(<ProfileHome />);
     expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();

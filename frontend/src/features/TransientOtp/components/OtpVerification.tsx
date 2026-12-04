@@ -197,6 +197,7 @@ export default function OtpVerification({
     <GcdsContainer role="main">
       {shouldShowSuccessNotice ? (
         <AccessibleNotice
+          focusOnMount
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("Verification.successTitle")}
@@ -301,6 +302,8 @@ export default function OtpVerification({
                 validateOn="other"
                 errorMessage={displayError}
                 value={userOtpValue}
+                required
+                aria-required
                 onGcdsInput={handleChange}
                 lang={language}
                 size={otpInputSize}

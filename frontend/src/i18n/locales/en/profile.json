@@ -5,6 +5,7 @@
     "preferredNameDescription": "This name is used for display purposes only",
     "exampleName": "Example Name",
     "edit": "Edit",
+    "editPreferredName": "Edit name",
     "change": "Change",
     "contactInfo": "Contact details",
     "email": "Email",
@@ -30,7 +31,7 @@
     "name": "Legal name",
     "dateOfBirth": "Date of birth",
     "idDocument": "Source of information",
-    "updateInfo": "To update this information, you'll need to complete identity proofing again.",
+    "updateInfo": "To update this information you will need to verify your identity again.",
     "updateButton": "Update information",
     "sourceOfInformation": "Source of information"
   },

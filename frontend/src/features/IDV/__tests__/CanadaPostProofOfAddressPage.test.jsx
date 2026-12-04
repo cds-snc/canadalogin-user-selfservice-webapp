@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import CanadaPostProofOfAddressPage from "../InPerson/CanadaPostProofOfAddressPage";
+import CanadaPostProofOfAddressPage from "../InPerson/canada-post/ProofOfAddressPage";
 
 const mockNavigate = vi.fn();
 const mockLocation = {
@@ -10,7 +10,6 @@ const mockLocation = {
     formData: { firstName: "Jane", lastName: "Doe" },
   },
 };
-const mockFlags = vi.hoisted(() => ({ devOnlyFeature: true }));
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -19,16 +18,6 @@ vi.mock("react-router", async () => {
     useNavigate: () => mockNavigate,
     useLocation: () => mockLocation,
     useParams: () => ({ language: "en", journeyType: "start" }),
-  };
-});
-
-vi.mock("../../../utils/constants", async () => {
-  const actual = await vi.importActual("../../../utils/constants");
-  return {
-    ...actual,
-    get DEV_ONLY_FEATURE() {
-      return mockFlags.devOnlyFeature;
-    },
   };
 });
 
@@ -75,24 +64,21 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </button>
   ),
+  GcdsNotice: ({ children, noticeRole, noticeTitle }) => (
+    <div role="status" data-role={noticeRole}>
+      {noticeTitle && <strong>{noticeTitle}</strong>}
+      {children}
+    </div>
+  ),
 }));
 
 describe("CanadaPostProofOfAddressPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFlags.devOnlyFeature = true;
     mockLocation.state = {
       document: { key: "PERMANENT_RESIDENT_CARD", options: [] },
       formData: { firstName: "Jane", lastName: "Doe" },
     };
-  });
-
-  it("renders nothing when DEV_ONLY_FEATURE is false", () => {
-    mockFlags.devOnlyFeature = false;
-
-    const { container } = render(<CanadaPostProofOfAddressPage />);
-
-    expect(container).toBeEmptyDOMElement();
   });
 
   it("renders the proof-of-address selector and its options", () => {
@@ -141,7 +127,7 @@ describe("CanadaPostProofOfAddressPage", () => {
     render(<CanadaPostProofOfAddressPage />);
 
     fireEvent.change(screen.getByTestId("proof-of-address-select"), {
-      target: { value: "Bank or credit card statement" },
+      target: { value: "bankOrCreditCardStatement" },
     });
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -152,7 +138,7 @@ describe("CanadaPostProofOfAddressPage", () => {
           document: mockLocation.state.document,
           formData: mockLocation.state.formData,
           proofOfAddressAcknowledged: true,
-          proofOfAddress: "Bank or credit card statement",
+          proofOfAddress: "bankOrCreditCardStatement",
         },
       },
     );

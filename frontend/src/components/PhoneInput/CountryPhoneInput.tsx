@@ -32,6 +32,7 @@ function CountryPhoneInput({
   inputName = "phone",
   labels,
   onChange,
+  required,
 }: CountryPhoneInputProps) {
   const countryOptions = useMemo(
     () => createCountryOptions(language),
@@ -612,6 +613,7 @@ function CountryPhoneInput({
             label={labels.phone}
             name={inputName}
             value={displayedPhoneNumber}
+            {...(required && { required: true, "aria-required": true })}
             onGcdsInput={onPhoneInputChange}
             onKeyDown={onPhoneInputKeyDown}
           />

@@ -2,12 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import CanadaPostIdDetailsPage from "../InPerson/CanadaPostIdDetailsPage";
-import {
-  getIdExpiryRequiredMessage,
-  getIdExpiryTooSoonMessage,
-  getPostalCodeRequiredOrInvalidMessage,
-} from "../InPerson/validation/ErrorsDefinition";
+import CanadaPostIdDetailsPage from "../InPerson/canada-post/IdDetailsPage";
+import { getPostalCodeRequiredOrInvalidMessage } from "../InPerson/shared/validation/ErrorsDefinition";
 import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();
@@ -48,6 +44,7 @@ vi.mock("@gcds-core/components-react", () => {
   return {
     GcdsContainer: ({ children }) => <div>{children}</div>,
     GcdsGrid: ({ children }) => <div>{children}</div>,
+    GcdsText: ({ children }) => <p>{children}</p>,
     GcdsHeading: ({ children, tag }) => {
       const Tag = tag ?? "h2";
       return <Tag>{children}</Tag>;
@@ -110,6 +107,12 @@ vi.mock("@gcds-core/components-react", () => {
       >
         {children}
       </button>
+    ),
+    GcdsNotice: ({ children, noticeRole, noticeTitle }) => (
+      <div role="status" data-role={noticeRole}>
+        {noticeTitle && <strong>{noticeTitle}</strong>}
+        {children}
+      </div>
     ),
   };
 });
@@ -200,7 +203,6 @@ const change = (testId, value) =>
   fireEvent.change(screen.getByTestId(testId), { target: { value } });
 
 const fillCommonFields = () => {
-  change("id-expiry-date-input", "2099-01-01");
   change("first-name-input", "Jane");
   change("last-name-input", "Doe");
   change("date-of-birth-input", "1990-05-15");
@@ -230,32 +232,25 @@ describe("CanadaPostIdDetailsPage", () => {
     });
   });
 
-  it("renders nothing when DEV_ONLY_FEATURE is false", () => {
-    mockFlags.devOnlyFeature = false;
-
-    const { container } = renderPage(PASSPORT);
-
-    expect(container).toBeEmptyDOMElement();
-  });
-
   it("redirects to the Select your ID page without a selected document", () => {
     renderPage(null);
 
     expect(screen.getByText("select id page")).toBeInTheDocument();
   });
 
-  it("renders the passport form with API countries and a static province", () => {
+  it("renders the passport form with a hidden country and a static province", () => {
     renderPage(PASSPORT);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your passport details" }),
+      screen.getByRole("heading", {
+        name: "Enter your Canadian passport details",
+      }),
     ).toBeInTheDocument();
-    const issuer = screen.getByLabelText("What country issued the passport?");
     expect(
-      Array.from(issuer.querySelectorAll("option")).map((o) => o.textContent),
-    ).toEqual(["-", "Canada", "France"]);
-    expect(screen.getByTestId("select-province")).toBeInTheDocument();
+      screen.queryByLabelText("What country issued the passport?"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
+    expect(screen.getByTestId("select-province")).toBeInTheDocument();
     expect(screen.getByTestId("postal-code-input")).toBeInTheDocument();
   });
 
@@ -269,26 +264,28 @@ describe("CanadaPostIdDetailsPage", () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Province/ Territory")).toHaveAttribute(
       "data-testid",
-      "select-document-option",
+      "select-province",
     );
-    expect(screen.queryByTestId("select-province")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
 
-  it("renders the default form with a country select and preselects a single option", () => {
+  it("renders the default form with a province issuer and preselects a single option", () => {
     renderPage(HEALTH_CARD);
 
     expect(
-      screen.getByRole("heading", { name: "Enter your ID details" }),
+      screen.getByRole("heading", { name: "Enter your health card details" }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("select-country")).toHaveValue("CA");
-    expect(screen.getByTestId("select-document-option")).toHaveValue("20");
+    expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
+    expect(screen.getByTestId("select-province")).toHaveValue("");
   });
 
   it("renders the default form with a static province for non-province documents", () => {
     renderPage(PR_CARD);
 
-    expect(screen.getByTestId("select-document-option")).toHaveValue("30");
+    expect(screen.getByTestId("select-province")).toHaveValue("");
     expect(screen.getByTestId("select-province")).toBeInTheDocument();
     expect(screen.queryByTestId("select-country")).not.toBeInTheDocument();
   });
@@ -299,28 +296,14 @@ describe("CanadaPostIdDetailsPage", () => {
     fireEvent.click(screen.getByTestId("continue-button"));
 
     const summary = screen.getByTestId("errorSummary");
-    expect(summary).toHaveTextContent(getIdExpiryRequiredMessage(t));
     expect(summary).toHaveTextContent(getPostalCodeRequiredOrInvalidMessage(t));
+    expect(screen.getByTestId("select-province")).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
-  });
-
-  it("rejects IDs expiring in less than one month", () => {
-    renderPage(DRIVERS_LICENCE);
-    fillCommonFields();
-    change("select-document-option", "10");
-    change("id-expiry-date-input", new Date().toISOString().slice(0, 10));
-
-    fireEvent.click(screen.getByTestId("continue-button"));
-
-    expect(screen.getByTestId("errorSummary")).toHaveTextContent(
-      getIdExpiryTooSoonMessage(t),
-    );
   });
 
   it("navigates to the proof of address page when the option requires proof", () => {
     renderPage(PASSPORT);
     fillCommonFields();
-    change("select-document-option", "2");
     change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
@@ -332,9 +315,7 @@ describe("CanadaPostIdDetailsPage", () => {
         state: {
           document: PASSPORT,
           formData: {
-            idExpiryDate: "2099-01-01",
-            documentOptionId: "2",
-            country: "",
+            documentOptionId: "1",
             province: "ON",
             firstName: "Jane",
             lastName: "Doe",
@@ -353,7 +334,6 @@ describe("CanadaPostIdDetailsPage", () => {
     const indianStatusCard = { ...PR_CARD, key: "INDIAN_STATUS_CARD" };
     renderPage(indianStatusCard);
     fillCommonFields();
-    change("select-document-option", "30");
     change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
@@ -364,9 +344,7 @@ describe("CanadaPostIdDetailsPage", () => {
         state: {
           document: indianStatusCard,
           formData: {
-            idExpiryDate: "2099-01-01",
             documentOptionId: "30",
-            country: "",
             province: "ON",
             firstName: "Jane",
             lastName: "Doe",
@@ -384,14 +362,14 @@ describe("CanadaPostIdDetailsPage", () => {
   it("creates a case and navigates to the barcode when proof of address is not required", async () => {
     renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(screen.queryByTestId("errorSummary")).not.toBeInTheDocument();
     await waitFor(() => {
       expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith({
-        verificationProvider: "canada_post",
+        verificationProvider: "service_canada",
         applicant: {
           firstName: "Jane",
           lastName: "Doe",
@@ -404,7 +382,6 @@ describe("CanadaPostIdDetailsPage", () => {
             country: "CA",
           },
           idType: "driverLicence",
-          idExpiryDate: "2099-01-01",
         },
       });
       expect(mockNavigate).toHaveBeenCalledWith(
@@ -418,6 +395,18 @@ describe("CanadaPostIdDetailsPage", () => {
             idSelected: "Driver's licence",
             verificationExpiresAt: "2026-08-12T20:58:26.760127+00:00",
             verificationValidityDays: 30,
+            proofOfAddressRequired: false,
+            document: DRIVERS_LICENCE,
+            formData: {
+              documentOptionId: "10",
+              province: "ON",
+              firstName: "Jane",
+              lastName: "Doe",
+              dateOfBirth: "1990-05-15",
+              address: "123 Main St",
+              cityTown: "Ottawa",
+              postalCode: "K1A 0B1",
+            },
           },
         },
       );
@@ -435,7 +424,7 @@ describe("CanadaPostIdDetailsPage", () => {
     await waitFor(() => {
       expect(mockSendInPersonVerificationCode).toHaveBeenCalledWith(
         expect.objectContaining({
-          verificationProvider: "canada_post",
+          verificationProvider: "service_canada",
           applicant: expect.objectContaining({
             firstName: "Jane",
             lastName: "Doe",
@@ -465,7 +454,7 @@ describe("CanadaPostIdDetailsPage", () => {
     });
     renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "10");
+    change("select-province", "ON");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -475,54 +464,21 @@ describe("CanadaPostIdDetailsPage", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("checks a foreign licence option separately from domestic licences", () => {
-    renderPage({
-      ...DRIVERS_LICENCE,
-      options: [
-        ...DRIVERS_LICENCE.options,
-        option(12, "Foreign licence", { requires_proof: true }),
-      ],
-    });
+  it("handles multiple options correctly", () => {
+    renderPage(DRIVERS_LICENCE);
     fillCommonFields();
-    change("select-document-option", "12");
-    change("select-province", "ON");
+    change("select-province", "QC");
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(screen.queryByTestId("errorSummary")).not.toBeInTheDocument();
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "/en/identity-verification/start/in-person/canada-post/proof-of-address",
-      {
-        state: {
-          document: {
-            ...DRIVERS_LICENCE,
-            options: [
-              ...DRIVERS_LICENCE.options,
-              option(12, "Foreign licence", { requires_proof: true }),
-            ],
-          },
-          formData: {
-            idExpiryDate: "2099-01-01",
-            documentOptionId: "12",
-            country: "",
-            province: "ON",
-            firstName: "Jane",
-            lastName: "Doe",
-            dateOfBirth: "1990-05-15",
-            address: "123 Main St",
-            cityTown: "Ottawa",
-            postalCode: "K1A 0B1",
-          },
-        },
-      },
-    );
+    expect(mockSendInPersonVerificationCode).toHaveBeenCalled();
   });
 
   it("restores form values provided in navigation state", () => {
     const formData = {
-      idExpiryDate: "2099-01-01",
       documentOptionId: "2",
-      country: "",
+      country: "CA",
       province: "ON",
       firstName: "Jane",
       lastName: "Doe",
@@ -534,12 +490,12 @@ describe("CanadaPostIdDetailsPage", () => {
 
     renderPage(PASSPORT, { formData });
 
-    expect(screen.getByTestId("id-expiry-date-input")).toHaveValue(
-      formData.idExpiryDate,
-    );
-    expect(screen.getByTestId("select-document-option")).toHaveValue(
-      formData.documentOptionId,
-    );
+    expect(
+      screen.queryByTestId("id-expiry-date-input"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("select-document-option"),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("select-province")).toHaveValue(
       formData.province,
     );
@@ -561,11 +517,13 @@ describe("CanadaPostIdDetailsPage", () => {
     );
   });
 
-  it("goes back to the previous page", () => {
+  it("goes back to the select ID page", () => {
     renderPage(PASSPORT);
 
     fireEvent.click(screen.getByTestId("back-button"));
 
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/identity-verification/start/in-person/canada-post",
+    );
   });
 });

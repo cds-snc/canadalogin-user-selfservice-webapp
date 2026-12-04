@@ -19,6 +19,7 @@ export type OnlineIdentityVerificationResponse = {
 export type IdentityVerificationClaimsResponse = {
   status: "pending" | "in_progress" | "verified" | "failed" | "cancelled";
   case_id: string;
+  verification_provider?: string | null;
   verified_claims?: {
     verification?: {
       trust_framework?: string | null;

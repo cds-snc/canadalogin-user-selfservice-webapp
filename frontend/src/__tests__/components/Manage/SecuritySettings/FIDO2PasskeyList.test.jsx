@@ -108,8 +108,9 @@ vi.mock("@gcds-core/components-react", () => ({
   ),
   GcdsGrid: ({ children }) => <div data-testid="gcds-grid">{children}</div>,
   GcdsSrOnly: () => null,
-  GcdsButton: ({ children, onGcdsClick, onClick, id, disabled }) => (
+  GcdsButton: ({ children, onGcdsClick, onClick, id, disabled, ref }) => (
     <button
+      ref={ref}
       data-testid={id}
       onClick={onGcdsClick ?? onClick}
       disabled={disabled}
@@ -117,9 +118,14 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </button>
   ),
-  GcdsInput: ({ inputId, value, onInput, errorMessage }) => (
+  GcdsInput: ({ inputId, value, onInput, errorMessage, autofocus }) => (
     <>
-      <input data-testid={inputId} value={value ?? ""} onChange={onInput} />
+      <input
+        data-testid={inputId}
+        value={value ?? ""}
+        onChange={onInput}
+        autoFocus={autofocus}
+      />
       {errorMessage && (
         <span data-testid={`${inputId}-error`}>{errorMessage}</span>
       )}
@@ -214,6 +220,23 @@ describe("FIDO2PasskeyList", () => {
       renamePasskeyPageIds.edit,
       mockRpParams,
     );
+  });
+
+  it("focuses the name input when Rename is clicked", async () => {
+    render(<FIDO2PasskeyList userFIDO2CredentialsData={[makeCredential()]} />);
+
+    await userEvent.click(screen.getByTestId("rename-fido2-button"));
+
+    expect(screen.getByTestId("passkeyNickname")).toHaveFocus();
+  });
+
+  it("returns focus to Rename when editing is canceled", async () => {
+    render(<FIDO2PasskeyList userFIDO2CredentialsData={[makeCredential()]} />);
+
+    await userEvent.click(screen.getByTestId("rename-fido2-button"));
+    await userEvent.click(screen.getByTestId("cancel-fido2-button"));
+
+    expect(screen.getByTestId("rename-fido2-button")).toHaveFocus();
   });
 
   it("shows rename info notice only while editing", async () => {

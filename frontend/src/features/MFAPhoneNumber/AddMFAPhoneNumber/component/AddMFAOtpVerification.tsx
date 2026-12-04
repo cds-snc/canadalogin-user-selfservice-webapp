@@ -195,6 +195,7 @@ export default function AddMFAOtpVerification({
       <GcdsGrid columns="1" gap="300">
         {shouldShowSuccessNotice && (
           <AccessibleNotice
+            focusOnMount
             noticeRole="success"
             noticeTitleTag="h2"
             noticeTitle={t("Verification.successTitle")}
@@ -260,6 +261,8 @@ export default function AddMFAOtpVerification({
                   value={phoneFormData.otp}
                   validateOn="other"
                   errorMessage={displayError}
+                  required
+                  aria-required
                   onGcdsInput={handleChange}
                   lang={language}
                   size={otpInputSize}

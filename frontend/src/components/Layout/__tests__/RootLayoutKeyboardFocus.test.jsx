@@ -89,6 +89,15 @@ function setup(initialEntry = "/step-one") {
             ),
           },
           {
+            path: "form",
+            element: (
+              <div>
+                <h1>Form Page</h1>
+                <input aria-label="Password" />
+              </div>
+            ),
+          },
+          {
             path: "custom",
             element: (
               <div>
@@ -166,6 +175,46 @@ describe("RootLayout keyboard focus behavior", () => {
     const wasIntercepted = !fireEvent.keyDown(window, { key: "Tab" });
 
     expect(wasIntercepted).toBe(true);
+    expect(heading).toHaveFocus();
+  });
+
+  it("preserves Tab navigation when a control in the new page has focus", async () => {
+    const { router } = setup();
+
+    await act(() => router.navigate("/form"));
+    const password = await screen.findByRole("textbox", { name: "Password" });
+    password.focus();
+
+    const wasIntercepted = !fireEvent.keyDown(window, { key: "Tab" });
+
+    expect(wasIntercepted).toBe(false);
+    expect(password).toHaveFocus();
+  });
+
+  it("does not redirect to the heading after a page control loses focus", async () => {
+    const { router } = setup();
+
+    await act(() => router.navigate("/form"));
+    const password = await screen.findByRole("textbox", { name: "Password" });
+    password.focus();
+    password.blur();
+
+    const wasIntercepted = !fireEvent.keyDown(window, { key: "Tab" });
+
+    expect(wasIntercepted).toBe(false);
+  });
+
+  it("preserves Tab behavior when the page heading is already focused", async () => {
+    const { router } = setup();
+
+    await act(() => router.navigate("/step-two"));
+    const heading = await screen.findByRole("heading", { name: "Step Two" });
+    heading.setAttribute("tabindex", "-1");
+    heading.focus();
+
+    const wasIntercepted = !fireEvent.keyDown(window, { key: "Tab" });
+
+    expect(wasIntercepted).toBe(false);
     expect(heading).toHaveFocus();
   });
 

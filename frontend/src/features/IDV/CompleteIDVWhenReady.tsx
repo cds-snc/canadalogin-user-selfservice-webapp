@@ -10,7 +10,7 @@ import {
   GcdsDetails,
 } from "@gcds-core/components-react";
 
-import { DEV_ONLY_FEATURE, PAGES } from "../../utils/constants";
+import { PAGES } from "../../utils/constants";
 import { path } from "../../utils/routeHelpers";
 import { useUser } from "../../components/Providers/useUser";
 import { authService } from "../../services/authService";
@@ -27,13 +27,7 @@ export default function CompleteIdentityProofingPage() {
   const { t } = useTranslation("idv");
   const { t: tCommon } = useTranslation("common");
   const appName = tCommon("RelyingParty.canadaLogin");
-  const { relyingPartyName: relyingPartyLinkName, hasRelyingParty } =
-    useRelyingPartyInfo();
-  const heading = hasRelyingParty
-    ? t("CompleteIdentityProofing.headingWithRpName", {
-        rpName: relyingPartyLinkName,
-      })
-    : t("CompleteIdentityProofing.headingWithoutRpName");
+  const { relyingPartyName: relyingPartyLinkName } = useRelyingPartyInfo();
 
   const handleStartIdentityProofing = () => {
     navigate(
@@ -63,15 +57,13 @@ export default function CompleteIdentityProofingPage() {
     }
   };
 
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
-
   return (
     <GcdsContainer role="main">
       <GcdsGrid columns="1" gap="450">
         <GcdsContainer>
-          <GcdsHeading tag="h1">{heading}</GcdsHeading>
+          <GcdsHeading tag="h1">
+            {t("CompleteIdentityProofing.headingWithoutRpName")}
+          </GcdsHeading>
           <GcdsText>
             <strong>
               {t("CompleteIdentityProofing.accessRPServicePortalTitle", {
@@ -111,7 +103,11 @@ export default function CompleteIdentityProofingPage() {
               </ol>
             </GcdsDetails>
           </GcdsText>
-          <GcdsGrid columns="max-content max-content" gap="200">
+          <GcdsGrid
+            columns="1"
+            columnsDesktop="max-content max-content"
+            gap="200"
+          >
             <GcdsButton
               type="button"
               onGcdsClick={(ev: Event) => {

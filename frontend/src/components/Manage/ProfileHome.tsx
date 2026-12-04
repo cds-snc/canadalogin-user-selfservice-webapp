@@ -8,9 +8,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 
 import { useTranslation } from "react-i18next";
-import { DEV_ONLY_FEATURE } from "../../utils/constants";
 import { useUser } from "../Providers/useUser";
-import VerifiedBadge from "../Badges/VerifiedBadge";
+import { useIdvFeatureAccess } from "../../hooks/useIdvFeatureAccess";
 import ViewContactPhoneNumber from "../../features/ContactPhoneNumber/components/ViewContactPhoneNumber";
 import ViewNameCard from "../../features/ProfileName/components/ViewProfileNameCard";
 import ViewLanguagePreferences from "../../features/LanguagePreference/components/ViewLanguagePreference";
@@ -29,38 +28,53 @@ type ProfileHomeLocationState = {
 
 export default function ProfileHome() {
   const location = useLocation();
-  const { t, i18n } = useTranslation("profile");
+  const { t } = useTranslation("profile");
   const { state } = useUser();
+  const idvFeatureEnabled = useIdvFeatureAccess();
   const phoneNumbers = state?.userProfile?.phoneNumbers || [];
   const [identityVerificationClaims, setIdentityVerificationClaims] =
     useState<IdentityVerificationClaimsResponse>();
+  const [
+    isLoadingIdentityVerificationClaims,
+    setIsLoadingIdentityVerificationClaims,
+  ] = useState(true);
   const showIDVSuccessNotice = Boolean(
     (location.state as ProfileHomeLocationState | null)?.showIDVSuccessNotice,
   );
 
   useEffect(() => {
-    if (!DEV_ONLY_FEATURE) {
+    if (!idvFeatureEnabled) {
       return;
     }
 
+    let isMounted = true;
+    setIsLoadingIdentityVerificationClaims(true);
+
     void identityVerificationApi
       .getClaims()
-      .then(setIdentityVerificationClaims)
-      .catch(() => undefined);
-  }, []);
+      .then((claims) => {
+        if (isMounted) {
+          setIdentityVerificationClaims(claims);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Unable to fetch identity verification claims:", error);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoadingIdentityVerificationClaims(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [idvFeatureEnabled]);
 
   const verifiedClaims =
     identityVerificationClaims?.status === "verified"
       ? identityVerificationClaims.verified_claims
       : undefined;
-  const verificationTime = verifiedClaims?.verification?.time;
-  const provenDate = verificationTime
-    ? new Intl.DateTimeFormat(i18n.language, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(new Date(verificationTime))
-    : undefined;
 
   return (
     <GcdsContainer role="main">
@@ -68,35 +82,33 @@ export default function ProfileHome() {
         <GcdsHeading tag="h1" marginTop="0">
           {t("ProfileHome.title")}
         </GcdsHeading>
-        {DEV_ONLY_FEATURE && (
+        {idvFeatureEnabled && !isLoadingIdentityVerificationClaims && (
           <IdentityInfoSuccessNotice
             showIDVSuccessNotice={showIDVSuccessNotice}
           />
         )}
-        {DEV_ONLY_FEATURE && !showIDVSuccessNotice && !verifiedClaims && (
-          <GcdsContainer className="idvNoticeSpacing">
-            <CompleteIdentityProofingNotice />
-          </GcdsContainer>
-        )}
-        {DEV_ONLY_FEATURE && verifiedClaims && (
-          <GcdsContainer>
-            <GcdsGrid columns="1fr auto" className="gridInline">
+        {idvFeatureEnabled &&
+          !isLoadingIdentityVerificationClaims &&
+          !showIDVSuccessNotice &&
+          !verifiedClaims && (
+            <GcdsContainer className="idvNoticeSpacing">
+              <CompleteIdentityProofingNotice />
+            </GcdsContainer>
+          )}
+        {idvFeatureEnabled &&
+          !isLoadingIdentityVerificationClaims &&
+          verifiedClaims && (
+            <GcdsContainer>
               <GcdsHeading tag="h2" marginTop="0">
                 {t("ProfileHome.provenInformation")}
               </GcdsHeading>
-              {provenDate && (
-                <VerifiedBadge
-                  text={`${t("ProfileHome.verifiedOn")} ${provenDate}`}
-                />
-              )}
-            </GcdsGrid>
 
-            <ProvenInformationCard
-              claims={verifiedClaims}
-              sourceDisplay={identityVerificationClaims?.source_display}
-            />
-          </GcdsContainer>
-        )}
+              <ProvenInformationCard
+                claims={verifiedClaims}
+                sourceDisplay={identityVerificationClaims?.source_display}
+              />
+            </GcdsContainer>
+          )}
         <GcdsContainer>
           <GcdsHeading tag="h2" marginTop="0">
             {t("ProfileHome.contactInfo")}

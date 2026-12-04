@@ -6,7 +6,7 @@ import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();
 const mockFlags = vi.hoisted(() => ({
-  devOnlyFeature: true,
+  idvFeatureAccess: true,
 }));
 
 vi.mock("react-router", async () => {
@@ -17,6 +17,14 @@ vi.mock("react-router", async () => {
     useNavigate: () => mockNavigate,
   };
 });
+
+vi.mock("../../../hooks/useIdvFeatureAccess", () => ({
+  useIdvFeatureAccess: () => mockFlags.idvFeatureAccess,
+}));
+
+vi.mock("../../../components/Badges/VerifiedBadge", () => ({
+  default: ({ text }) => <span data-testid="verified-badge">{text}</span>,
+}));
 
 vi.mock("../../../components/Providers/useUser", () => ({
   useUser: () => ({
@@ -38,9 +46,6 @@ vi.mock("../../../utils/constants", async () => {
   const actual = await vi.importActual("../../../utils/constants");
   return {
     ...actual,
-    get DEV_ONLY_FEATURE() {
-      return mockFlags.devOnlyFeature;
-    },
     PAGES: {
       ...actual.PAGES,
       idvServiceCanadaCentrePage: "idvServiceCanadaCentrePage",
@@ -88,15 +93,13 @@ describe("ProvenInformationCard", () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-    mockFlags.devOnlyFeature = true;
+    mockFlags.idvFeatureAccess = true;
     await i18n.changeLanguage("en");
   });
 
-  it("renders null when DEV_ONLY_FEATURE is false", () => {
-    mockFlags.devOnlyFeature = false;
-    const { container } = render(
-      <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
-    );
+  it("renders nothing when IDV access is disabled", () => {
+    mockFlags.idvFeatureAccess = false;
+    const { container } = render(<ProvenInformationCard claims={claims} />);
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -168,6 +171,34 @@ describe("ProvenInformationCard", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the verified date badge below the source of information", () => {
+    render(
+      <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
+    );
+
+    const sourceSection = screen.getByText(
+      "Driver's Licence (Ontario)",
+    ).parentElement;
+    expect(sourceSection).toContainElement(
+      screen.getByTestId("verified-badge"),
+    );
+    expect(sourceSection).toHaveTextContent(
+      /Driver's Licence \(Ontario\).*Verified on January 27, 2026/,
+    );
+  });
+
+  it("localizes the verified date in French", async () => {
+    await i18n.changeLanguage("fr");
+
+    render(
+      <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
+    );
+
+    expect(screen.getByTestId("verified-badge")).toHaveTextContent(
+      "Date de vérification: 27 janvier 2026",
+    );
+  });
+
   it("does not render Source of information section when sourceDisplay is not provided", () => {
     const claimsWithoutSource = {
       verification: { time: "2026-01-27T12:00:00Z" },
@@ -193,7 +224,7 @@ describe("ProvenInformationCard", () => {
     );
     expect(
       screen.getByText(
-        "To update this information, you'll need to complete identity proofing again.",
+        "To update this information you will need to verify your identity again.",
       ),
     ).toBeInTheDocument();
   });

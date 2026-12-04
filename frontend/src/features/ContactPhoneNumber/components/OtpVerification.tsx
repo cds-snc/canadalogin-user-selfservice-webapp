@@ -190,6 +190,7 @@ export default function OtpVerification({
           noticeTitleTag="h2"
           noticeTitle={t("Verification.newCodeSent")}
           data-testid="linkSuccess"
+          focusOnMount
         >
           &nbsp;
         </AccessibleNotice>
@@ -254,6 +255,8 @@ export default function OtpVerification({
                 value={phoneFormData.otp}
                 validateOn="other"
                 errorMessage={displayError}
+                required
+                aria-required
                 onGcdsInput={handleChange}
                 lang={language}
                 size={otpInputSize}
