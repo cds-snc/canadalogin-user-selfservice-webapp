@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ConfirmIdentityDetails from "../ConfirmIdentityDetails";
 import { identityVerificationApi } from "../api/identityVerificationApi";
+import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();
 let mockDevOnlyFeature = true;
@@ -115,8 +116,9 @@ vi.mock("@gcds-core/components-react", () => ({
 }));
 
 describe("ConfirmIdentityDetails", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
     mockDevOnlyFeature = true;
     mockJourneyType = undefined;
     Object.defineProperty(window, "location", {
@@ -189,6 +191,26 @@ describe("ConfirmIdentityDetails", () => {
       expect(window.location.assign).toHaveBeenCalledWith(
         "https://rp.example.com/service/return",
       );
+    });
+  });
+
+  it("renders a superscript ordinal in the French verified date label", async () => {
+    await i18n.changeLanguage("fr");
+    identityVerificationApi.getClaims.mockResolvedValueOnce({
+      status: "verified",
+      verified_claims: {
+        verification: {
+          time: new Date(2000, 0, 1, 12).toISOString(),
+        },
+      },
+    });
+
+    const { container } = render(<ConfirmIdentityDetails />);
+
+    await waitFor(() => {
+      const badge = container.querySelector(".verifiedText");
+      expect(badge).toHaveTextContent("1er janvier 2000");
+      expect(badge.querySelector("sup")).toHaveTextContent("er");
     });
   });
 });
