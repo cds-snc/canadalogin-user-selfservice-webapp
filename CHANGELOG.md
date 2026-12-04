@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.40.1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.0...v1.40.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **frontend:** GA error_id fix ([#2669](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2669)) ([803d323](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/803d323e4fbfa1fef735838eab08e949b890d880))
+* handle logic to display in person progress page only when necessary ([#2676](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2676)) ([77ebd4d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/77ebd4d7c6095589dd8a62aaa447b999781d4b1e))
+* **identity-verification:** Duplicate Claims API requests ([#2683](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2683)) ([9c7b46b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9c7b46b1716e7b1cbfadd896a05f2d1d96235209))
+* **IDV:** stack buttons on mobile by adjusting GcdsGrid columns ([#2671](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2671)) ([650fede](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/650fede8d8ebdf5297304026c9ab96e616bb5002))
+* Required field not marked as required ([#2675](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2675)) ([6bf7775](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6bf7775a928495764de4bd83fcc6867778b81178))
+
+
+### Code Refactoring
+
+* 'formatFrenchOrdinalDate' into a utility function to be used… ([#2682](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2682)) ([bdb05ef](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/bdb05efa1f04eaaf21f651b54145c0ee50ab5152))
+* Add verified date display in ProvenInformationCard  ([#2672](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2672)) ([4ceead0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4ceead0f09c76bd61127afe4882246751d1e20a3))
+* Add verified date display in ProvenInformationCard with localization support ([4ceead0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4ceead0f09c76bd61127afe4882246751d1e20a3))
+* **identity-verification:** Utilising same component for service canada and canada post ([#2663](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2663)) ([950b94a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/950b94a3ee6737b8df564b990aef526bcbd6193a))
+* Retrieve List of ID documents via API ([#2681](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2681)) ([1e365a1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1e365a193fc28874324974b299b5caaf31df3181))
+
 ## [1.40.0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.39.2...v1.40.0) (2026-12-02)
 
 
