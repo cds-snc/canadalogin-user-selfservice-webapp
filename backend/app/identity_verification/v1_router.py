@@ -21,6 +21,7 @@ from app.identity_verification.services.in_person_identity_verification import (
 )
 from app.identity_verification.services.identity_documents import (
     get_identity_documents,
+    get_proof_of_residence_credentials,
 )
 from app.identity_verification.services.redirect_target_url import (
     get_identity_verification_redirect_url,
@@ -170,6 +171,24 @@ async def list_identity_documents(
         request.app.state.request_client,
         user_access_token,
         types,
+    )
+
+
+@router.get(
+    "/identity-documents/proof-of-residence",
+    response_model=ResponseModel,
+    status_code=status.HTTP_200_OK,
+    tags=["Identity Verification"],
+    summary="Get the available proof-of-residence credentials",
+    description="Returns the proof-of-residence credentials from idv-data-store.",
+)
+async def list_proof_of_residence_credentials(
+    request: Request,
+    user_access_token: str = Depends(get_users_current_session),
+):
+    return await get_proof_of_residence_credentials(
+        request.app.state.request_client,
+        user_access_token,
     )
 
 

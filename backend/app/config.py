@@ -277,6 +277,11 @@ class Configuration(BaseSettings):
         """idv-data-store's endpoint for the approved identity documents catalog."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents"
 
+    @property
+    def idv_data_store_proof_of_residence_endpoint(self) -> str:
+        """idv-data-store's endpoint for the proof-of-residence credentials catalog."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents/proof-of-residence"
+
     def idv_data_store_online_session_endpoint(self, case_id: str) -> str:
         """idv-data-store's endpoint for reissuing an online verification session URL."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-verifications/{case_id}/online-session"

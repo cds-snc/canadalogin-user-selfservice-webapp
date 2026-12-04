@@ -170,6 +170,8 @@
     "learnMoreLink": "Apprenez-en davantage sur la confirmation d’identité dans un bureau Postes Canada"
   },
   "CanadaPostSelectId": {
+    "loadErrorTitle": "We couldn't load the details for this ID",
+    "loadErrorMessage": "Please try again or choose a different method.",
     "documents": {
       "PROVINCIAL_HEALTH_CARD": {
         "hint": "Only valid for Quebec"
@@ -199,6 +201,7 @@
     "backButton": "Retour"
   },
   "CanadaPostProofOfAddress": {
+    "loading": "Chargement...",
     "heading": "You must bring a proof of address",
     "intro": "Since the ID you selected does not have an address on it, you will need to bring one of the documents listed below:",
     "selectLabel": "Select your proof of address (required)",
