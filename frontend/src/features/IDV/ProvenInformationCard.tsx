@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { PAGES } from "../../utils/constants";
 import { path } from "../../utils/routeHelpers";
+import { formatFrenchOrdinalDate } from "../../utils/formatFrenchOrdinalDate";
 import { useIdvFeatureAccess } from "../../hooks/useIdvFeatureAccess";
 import VerifiedBadge from "../../components/Badges/VerifiedBadge";
 import { IDV_JOURNEY_TYPE } from "./constants";
@@ -53,19 +54,6 @@ export default function ProvenInformationCard({
       }).format(new Date(verificationTime))
     : undefined;
 
-  const formatFrenchOrdinalDate = (value: string) => {
-    if (i18n.language !== "fr" || !value.startsWith("1er ")) {
-      return value;
-    }
-
-    return (
-      <>
-        1<sup>er</sup>
-        {value.slice(3)}
-      </>
-    );
-  };
-
   const startIdentityVerificationFlow = path(
     PAGES.idvStartIdentityProofingPage,
     {
@@ -84,7 +72,7 @@ export default function ProvenInformationCard({
         {t("ProvenInformationCard.dateOfBirth")}
       </GcdsHeading>
       <GcdsText marginTop="200" marginBottom="0">
-        {formatFrenchOrdinalDate(dateOfBirth)}
+        {formatFrenchOrdinalDate(dateOfBirth, i18n.language)}
       </GcdsText>
     </GcdsContainer>
   ) : null;
@@ -102,7 +90,12 @@ export default function ProvenInformationCard({
         )}
         {verifiedDate && (
           <VerifiedBadge
-            text={`${t("ProfileHome.verifiedOn")} ${verifiedDate}`}
+            text={
+              <>
+                {t("ProfileHome.verifiedOn")}{" "}
+                {formatFrenchOrdinalDate(verifiedDate, i18n.language)}
+              </>
+            }
           />
         )}
       </GcdsContainer>
