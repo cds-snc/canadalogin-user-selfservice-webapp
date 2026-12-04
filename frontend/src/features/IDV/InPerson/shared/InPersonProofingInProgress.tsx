@@ -10,14 +10,21 @@ import {
 import AccessibleNotice from "../../../../components/InfoBlocks/AccessibleNotice";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
-import { identityVerificationApi } from "../../api/identityVerificationApi";
+import {
+  identityVerificationApi,
+  type IdentityVerificationClaimsResponse,
+} from "../../api/identityVerificationApi";
 import { inPersonIdentityVerificationApi } from "../../api/inPersonIdentityVerificationApi";
 import { PAGES } from "../../../../utils/constants";
 import { path } from "../../../../utils/routeHelpers";
 
 type InPersonVerificationProvider = "canada_post" | "service_canada";
+
+type InPersonProofingInProgressLocationState = {
+  claims?: IdentityVerificationClaimsResponse;
+};
 
 const isInPersonVerificationProvider = (
   provider: string | null | undefined,
@@ -35,6 +42,10 @@ export default function InPersonProofingInProgress() {
   const { t, i18n } = useTranslation("idv");
   const { language, journeyType } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const storedClaims = (
+    location.state as InPersonProofingInProgressLocationState | null
+  )?.claims;
   const [sendEmailDate, setSendEmailDate] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
@@ -56,7 +67,8 @@ export default function InPersonProofingInProgress() {
 
     const checkCurrentCase = async () => {
       try {
-        const claims = await identityVerificationApi.getClaims();
+        const claims =
+          storedClaims ?? (await identityVerificationApi.getClaims());
 
         if (!isCurrent) {
           return;
@@ -89,7 +101,7 @@ export default function InPersonProofingInProgress() {
     return () => {
       isCurrent = false;
     };
-  }, [navigate, startIdentityProofingPage]);
+  }, [navigate, startIdentityProofingPage, storedClaims]);
 
   useEffect(() => {
     if (!verificationProvider) {

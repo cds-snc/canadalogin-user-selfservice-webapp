@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import CompleteIdentityProofingNotice from "../components/CompleteIdentityProofingNotice";
 
@@ -85,28 +85,28 @@ describe("CompleteIdentityProofingNotice", () => {
   });
 
   it("renders the notice with correct title", () => {
-    render(<CompleteIdentityProofingNotice />);
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(
       "Get access to more services",
     );
   });
 
   it("renders the notice description text", () => {
-    render(<CompleteIdentityProofingNotice />);
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
     expect(
       screen.getByText(/Complete identity proofing to secure your CanadaLogin/),
     ).toBeInTheDocument();
   });
 
   it("renders the CTA button with correct text", () => {
-    render(<CompleteIdentityProofingNotice />);
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
     expect(
       screen.getByRole("button", { name: "Complete identity proofing" }),
     ).toBeInTheDocument();
   });
 
   it("renders the button with secondary role", () => {
-    render(<CompleteIdentityProofingNotice />);
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
     const button = screen.getByRole("button", {
       name: "Complete identity proofing",
     });
@@ -114,7 +114,7 @@ describe("CompleteIdentityProofingNotice", () => {
   });
 
   it("renders the notice with info role", () => {
-    render(<CompleteIdentityProofingNotice />);
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
     const notice = screen.getByRole("note");
     expect(notice).toHaveAttribute("data-notice-role", "info");
   });
@@ -123,20 +123,39 @@ describe("CompleteIdentityProofingNotice", () => {
     ["pending", "/en/IdvInPersonProofingInProgressPage"],
     ["in_progress", "/en/IdvInPersonProofingInProgressPage"],
     ["verified", "/en/IdvStartIdentityProofingPage/start"],
+    ["failed", "/en/IdvStartIdentityProofingPage/start"],
+    ["cancelled", "/en/IdvStartIdentityProofingPage/start"],
   ] as const)(
-    "loads claims and navigates to the correct page for status %s",
-    async (status, expectedRoute) => {
-      mockGetClaims.mockResolvedValue({ status });
-      render(<CompleteIdentityProofingNotice />);
+    "uses stored claims to navigate for status %s without fetching again",
+    (status, expectedRoute) => {
+      const claims = { status, case_id: "case-123" };
+      render(<CompleteIdentityProofingNotice claims={claims} />);
 
       fireEvent.click(
         screen.getByRole("button", { name: "Complete identity proofing" }),
       );
 
-      await waitFor(() => {
-        expect(mockGetClaims).toHaveBeenCalledOnce();
+      expect(mockGetClaims).not.toHaveBeenCalled();
+      if (status === "pending" || status === "in_progress") {
+        expect(mockNavigate).toHaveBeenCalledWith(expectedRoute, {
+          state: { claims },
+        });
+      } else {
         expect(mockNavigate).toHaveBeenCalledWith(expectedRoute);
-      });
+      }
     },
   );
+
+  it("starts proofing when no claims were returned without fetching again", () => {
+    render(<CompleteIdentityProofingNotice claims={undefined} />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Complete identity proofing" }),
+    );
+
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/en/IdvStartIdentityProofingPage/start",
+    );
+    expect(mockGetClaims).not.toHaveBeenCalled();
+  });
 });

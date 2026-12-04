@@ -92,7 +92,9 @@ export default function ProfileHome() {
           !showIDVSuccessNotice &&
           !verifiedClaims && (
             <GcdsContainer className="idvNoticeSpacing">
-              <CompleteIdentityProofingNotice />
+              <CompleteIdentityProofingNotice
+                claims={identityVerificationClaims}
+              />
             </GcdsContainer>
           )}
         {idvFeatureEnabled &&
