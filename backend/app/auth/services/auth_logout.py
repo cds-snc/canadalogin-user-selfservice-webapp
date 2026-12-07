@@ -36,9 +36,11 @@ _jwk_fetch_failure_status_code: Optional[int] = None
 
 
 async def _fetch_logout_jwk_set(client):
-    global _jwk_set_last_refreshed_at
-    global _jwk_fetch_failure_until
-    global _jwk_fetch_failure_status_code
+    # This cache and failure throttle are process-local by design; each container
+    # refreshes independently, and correctness does not depend on shared state.
+    global _jwk_set_last_refreshed_at  # nosemgrep: no-mutable-module-global
+    global _jwk_fetch_failure_until  # nosemgrep: no-mutable-module-global
+    global _jwk_fetch_failure_status_code  # nosemgrep: no-mutable-module-global
 
     async with _jwk_fetch_lock:
         now = time.monotonic()
