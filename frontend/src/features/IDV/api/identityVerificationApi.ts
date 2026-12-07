@@ -19,6 +19,7 @@ export type OnlineIdentityVerificationResponse = {
 export type IdentityVerificationClaimsResponse = {
   status: "pending" | "in_progress" | "verified" | "failed" | "cancelled";
   case_id: string;
+  verification_provider?: string | null;
   verified_claims?: {
     verification?: {
       trust_framework?: string | null;
@@ -31,6 +32,14 @@ export type IdentityVerificationClaimsResponse = {
       birthdate?: string | null;
       id_document?: string | null;
     };
+  };
+  source_display?: {
+    documents?: Array<{
+      display_name?: {
+        en?: string | null;
+        fr?: string | null;
+      };
+    }>;
   };
 };
 

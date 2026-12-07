@@ -8,11 +8,7 @@ import {
   GcdsContainer,
 } from "@gcds-core/components-react";
 
-import {
-  AVAILABLE_LANGUAGES,
-  DEV_ONLY_FEATURE,
-  PAGES,
-} from "../../../utils/constants";
+import { AVAILABLE_LANGUAGES, PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import OnlineRadioButtons from "../components/OnlineRadioButtons";
 import { ONLINE_IDV_METHOD, type IdvMethod } from "../components/methods";
@@ -20,7 +16,7 @@ import ErrorSummaryWithFocus from "../../../components/ErrorSummaryWithFocus/Err
 import {
   getSelectOptionRequiredMessage,
   getValidationSummaryHeading,
-} from "../InPerson/validation/ErrorsDefinition";
+} from "../InPerson/shared/validation/ErrorsDefinition";
 
 const ERROR_SUMMARY_ID = "prove-identity-online-error-summary";
 const RADIOS_ID = "prove-identity-online-radios";
@@ -78,53 +74,47 @@ export default function ProveIdentityOnlinePage() {
     handleContinue();
   };
 
-  if (!DEV_ONLY_FEATURE) {
-    return null;
-  }
-
   return (
     <GcdsContainer role="main">
-      <GcdsGrid columns="1" gap="450">
-        <GcdsHeading tag="h1">{t("ProveIdentityOnline.heading")}</GcdsHeading>
+      <GcdsHeading tag="h1">{t("ProveIdentityOnline.heading")}</GcdsHeading>
 
-        {selectMethodErrorMessage ? (
-          <ErrorSummaryWithFocus
-            key={summaryFocusTrigger}
-            id={ERROR_SUMMARY_ID}
-            errorMessage={getValidationSummaryHeading(t)}
-            errorLinks={{ [`#${RADIOS_ID}`]: selectMethodErrorMessage }}
-            language={currentLanguage}
-          />
-        ) : null}
+      {selectMethodErrorMessage ? (
+        <ErrorSummaryWithFocus
+          key={summaryFocusTrigger}
+          id={ERROR_SUMMARY_ID}
+          errorMessage={getValidationSummaryHeading(t)}
+          errorLinks={{ [`#${RADIOS_ID}`]: selectMethodErrorMessage }}
+          language={currentLanguage}
+        />
+      ) : null}
 
-        <form onSubmit={handleSubmit}>
-          <OnlineRadioButtons
-            id={RADIOS_ID}
-            selectedMethod={selectedMethod}
-            onMethodChange={setSelectedMethod}
-            errorMessage={selectMethodErrorMessage}
-          />
+      <form onSubmit={handleSubmit}>
+        <OnlineRadioButtons
+          id={RADIOS_ID}
+          selectedMethod={selectedMethod}
+          onMethodChange={setSelectedMethod}
+          errorMessage={selectMethodErrorMessage}
+        />
 
-          <GcdsGrid
-            columns="1"
-            columnsDesktop="max-content max-content"
-            gap="200"
+        <GcdsGrid
+          columns="1"
+          columnsDesktop="max-content max-content"
+          gap="200"
+        >
+          <GcdsButton type="submit">
+            {t("ProveIdentityOnline.continueButton")}
+          </GcdsButton>
+          <GcdsButton
+            type="button"
+            buttonRole="secondary"
+            onClick={() => {
+              navigate(startIdentityProofingPage);
+            }}
           >
-            <GcdsButton type="submit">
-              {t("ProveIdentityOnline.continueButton")}
-            </GcdsButton>
-            <GcdsButton
-              type="button"
-              buttonRole="secondary"
-              onClick={() => {
-                navigate(startIdentityProofingPage);
-              }}
-            >
-              {t("ProveIdentityOnline.backButton")}
-            </GcdsButton>
-          </GcdsGrid>
-        </form>
-      </GcdsGrid>
+            {t("ProveIdentityOnline.backButton")}
+          </GcdsButton>
+        </GcdsGrid>
+      </form>
     </GcdsContainer>
   );
 }
