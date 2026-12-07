@@ -1,7 +1,10 @@
+import asyncio
 import logging
+import time
 from fastapi import HTTPException, Request, status
 from typing import Optional
 from urllib.parse import urlencode
+from httpx import HTTPStatusError, RequestError, TimeoutException
 from authlib.jose import jwt
 from authlib.jose.errors import JoseError
 from authlib.jose.rfc7519.jwt import create_load_key
@@ -22,21 +25,83 @@ from app.auth.services.auth_session_index import (
 
 logger = logging.getLogger(__name__)
 
+JWK_SET_REFRESH_INTERVAL_SECONDS = 300
+JWK_FETCH_FAILURE_COOLDOWN_SECONDS = 2
+JWK_FETCH_UNAVAILABLE_DETAIL = "Unable to validate logout token at this time"
+
+_jwk_fetch_lock = asyncio.Lock()
+_jwk_set_last_refreshed_at: Optional[float] = None
+_jwk_fetch_failure_until = 0.0
+_jwk_fetch_failure_status_code: Optional[int] = None
+
+
+async def _fetch_logout_jwk_set(client):
+    global _jwk_set_last_refreshed_at
+    global _jwk_fetch_failure_until
+    global _jwk_fetch_failure_status_code
+
+    async with _jwk_fetch_lock:
+        now = time.monotonic()
+        if now < _jwk_fetch_failure_until:
+            raise HTTPException(
+                status_code=_jwk_fetch_failure_status_code
+                or status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            )
+
+        force_refresh = (
+            _jwk_set_last_refreshed_at is not None
+            and now - _jwk_set_last_refreshed_at >= JWK_SET_REFRESH_INTERVAL_SECONDS
+        )
+        try:
+            jwk_set_data = await client.fetch_jwk_set(force=force_refresh)
+        except TimeoutException as exc:
+            _jwk_fetch_failure_until = (
+                time.monotonic() + JWK_FETCH_FAILURE_COOLDOWN_SECONDS
+            )
+            _jwk_fetch_failure_status_code = status.HTTP_504_GATEWAY_TIMEOUT
+            logger.warning("Timed out fetching logout-token signing keys")
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            ) from exc
+        except (HTTPStatusError, RequestError) as exc:
+            _jwk_fetch_failure_until = (
+                time.monotonic() + JWK_FETCH_FAILURE_COOLDOWN_SECONDS
+            )
+            _jwk_fetch_failure_status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+            logger.warning(
+                "Failed to fetch logout-token signing keys (%s)", type(exc).__name__
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            ) from exc
+
+        _jwk_set_last_refreshed_at = time.monotonic()
+        _jwk_fetch_failure_until = 0.0
+        _jwk_fetch_failure_status_code = None
+        return jwk_set_data
+
 
 async def validate_logout_token(request: Request):
     """Validate logout token using your registered OAuth client"""
     form_data = await request.form()
     if form_data is None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing logout_token parameter",
         )
     form_dict = dict(form_data)
 
     logout_token = form_dict.get("logout_token")
-    if logout_token is None or not isinstance(logout_token, str):
+    if (
+        logout_token is None
+        or not isinstance(logout_token, str)
+        or not logout_token.strip()
+    ):
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing or invalid logout_token parameter",
         )
 
@@ -45,7 +110,7 @@ async def validate_logout_token(request: Request):
     if client is None:
         raise RuntimeError("OAuth client 'verify' is not registered")
 
-    jwk_set_data = await client.fetch_jwk_set()
+    jwk_set_data = await _fetch_logout_jwk_set(client)
     load_key = create_load_key(jwk_set_data)
 
     # Configure logout token specific claims
@@ -65,7 +130,7 @@ async def validate_logout_token(request: Request):
         return claims
     except JoseError as e:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid logout token",
         ) from e
 
@@ -181,13 +246,13 @@ async def backchannel_logout(request: Request):
     # Ensure sid is present (it should be based on validation)
     if not sid:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing sid claim in logout token",
         )
     # Ensure jti is present (it should be based on validation)
     if not jti:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing jti claim in logout token",
         )
 
