@@ -115,7 +115,7 @@ describe("ProvincialVerificationPage", () => {
 
     expect(
       screen.getByText(
-        "Select the appropriate option and follow the steps to sign in and prove your identity",
+        "Select the appropriate option and follow the steps to sign in and verify your identity",
       ),
     ).toBeInTheDocument();
     expect(
@@ -244,13 +244,5 @@ describe("ProvincialVerificationPage", () => {
 
     const link = screen.getByText("Learn more about provincial verfication");
     expect(link.closest("a")).toHaveAttribute("target", "_blank");
-  });
-
-  it("renders nothing when DEV_ONLY_FEATURE is false", () => {
-    mockState.devOnlyFeature = false;
-
-    const { container } = render(<ProvincialVerificationPage />);
-
-    expect(container).toBeEmptyDOMElement();
   });
 });

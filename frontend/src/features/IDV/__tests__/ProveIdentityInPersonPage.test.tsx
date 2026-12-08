@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import ProveIdentityInPersonPage from "../InPerson/ProveIdentityInPersonPage";
+import ProveIdentityInPersonPage from "../InPerson/shared/InPersonProveIdentityPage";
 import { PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 

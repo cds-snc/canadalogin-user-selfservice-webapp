@@ -7,8 +7,15 @@ import { useNavigate, useParams } from "react-router";
 import { PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import { IDV_JOURNEY_TYPE } from "../constants";
+import type { IdentityVerificationClaimsResponse } from "../api/identityVerificationApi";
 
-export default function CompleteIdentityProofingNotice() {
+type CompleteIdentityProofingNoticeProps = {
+  claims: IdentityVerificationClaimsResponse | undefined;
+};
+
+export default function CompleteIdentityProofingNotice({
+  claims,
+}: CompleteIdentityProofingNoticeProps) {
   const { language } = useParams<{ language: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation("idv");
@@ -16,6 +23,20 @@ export default function CompleteIdentityProofingNotice() {
     language,
     journeyType: IDV_JOURNEY_TYPE.START,
   });
+  const InProgressIdentityProofingPage = path(
+    PAGES.idvInPersonProofingInProgressPage,
+    {
+      language,
+    },
+  );
+
+  const handleNavigation = () => {
+    if (claims?.status === "pending" || claims?.status === "in_progress") {
+      navigate(InProgressIdentityProofingPage, { state: { claims } });
+    } else {
+      navigate(startIdentityProofingPage);
+    }
+  };
 
   return (
     <AccessibleNotice
@@ -27,9 +48,7 @@ export default function CompleteIdentityProofingNotice() {
       <GcdsButton
         type="button"
         buttonRole="secondary"
-        onGcdsClick={() => {
-          navigate(startIdentityProofingPage);
-        }}
+        onGcdsClick={handleNavigation}
       >
         {t("CompleteIdentityProofing.noticeCta")}
       </GcdsButton>

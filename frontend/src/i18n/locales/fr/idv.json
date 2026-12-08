@@ -16,20 +16,54 @@
     "idExpiryRequired": "ID expiry date is required.",
     "selectOptionRequired": "Select an option to continue."
   },
+  "InPersonDetailsConfig": {
+    "firstNameLabel": "First Name",
+    "firstNameHint": "Must match what is on your official ID",
+    "lastNameLabel": "Last Name",
+    "lastNameHint": "Must match what is on your official ID",
+    "dateOfBirthLabel": "Date of birth",
+    "addressLabel": "Address",
+    "addressHint": "Enter your street address",
+    "cityTownLabel": "City, town, or community",
+    "provinceLabel": "Province/ Territory",
+    "postalCodeLabel": "Postal Code",
+    "selectDefaultValue": "Select option",
+    "selectIdDropdownDefaultValue": "Select option",
+    "postalCodeHint": "For example, A1A 1A1",
+    "headings": {
+      "passport": "Enter your Canadian passport details",
+      "driverLicence": "Enter your driver's licence details",
+      "photoId": "Enter your photo ID or services card details",
+      "healthCard": "Enter your health card details",
+      "permanentResident": "Enter your permanent resident card details",
+      "indianStatus": "Enter your Secure Certificate of Indian Status details",
+      "comboCard": "Enter your combination driver's licence/health card details",
+      "default": "Enter your ID details"
+    }
+  },
   "ServiceCanadaCentre": {
     "heading": "Préparez-vous à vous rendre dans un centre Service Canada",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",
     "step3": "Rendez-vous dans n’importe quel centre Service Canada et munissez-vous de votre code et du document d’identité avec photo que vous avez sélectionné.",
     "step4": "Un agent ou une agente de service vérifiera votre identité. Après cela, connectez-vous à nouveau à {{rpName}} pour continuer.",
+    "intro1": "Choose your ID and enter your details to get a verification code which is valid for 30 days.",
+    "intro2": "Bring the code and your ID to any Service Canada Centre, where an agent will check your identity.",
+    "intro3": "Sign back in to <bold>{{rpName}}</bold> once done to access the service.",
+    "nonExpiredIdTitle": "Can you bring a non-expired ID?",
+    "nonExpiredIdHint": "ID must be valid when you visit the Service Canada Centre",
+    "yesOption": "Yes",
+    "noOption": "No",
     "fallbackRpName": "RP Name",
     "enterDetailsHeading": "Saisissez les renseignements de votre document d’identité",
     "continueButton": "Continuer",
     "chooseDifferentMethodButton": "Choisir une autre méthode",
+    "differentMethodButton": "Choisir une autre méthode",
     "moreInfoTitle": "Renseignements supplémentaires",
-    "learnMoreLink": "Apprenez-en davantage sur la confirmation d’identité en centre Service Canada",
-    "selectIdLabel": "Quel type de document d’identité avez-vous",
+    "learnMoreLink": "Learn more about verifying at Service Canada Centre.",
+    "selectIdLabel": "Select your ID",
     "selectIdDropdownDefaultValue": "Sélectionnez une option",
     "driverLicenceOption": "Permis de conduire provincial/territorial",
     "photoIDHealthCardOption": "Carte d’assurance maladie provinciale/territoriale avec photo",
@@ -38,8 +72,33 @@
     "canadianPRCardOption": "Carte de résident permanent canadienne",
     "indianStatusOption": "Certificat sécurisé de statut d’Indien",
     "noIds": "Je ne possède aucun des documents d’identité ci-dessus",
-    "idHint": "Vous devrez vous munir de ce document d’identité lors de votre rendez-vous",
-    "idExpirationLabel": "Date d’expiration",
+    "idHint": "You must bring the valid and original ID",
+    "documents": {
+      "passport": {
+        "label": "Canadian passport"
+      },
+      "driverLicence": {
+        "label": "Provincial/Territorial driver's licence"
+      },
+      "photoIDServiceCard": {
+        "label": "Provincial/Territorial photo ID or service card"
+      },
+      "photoIDHealthCard": {
+        "label": "Provincial/Territorial Health card",
+        "hint": "Only valid for Quebec"
+      },
+      "canadianPRCard": {
+        "label": "Permanent resident card"
+      },
+      "indianStatus": {
+        "label": "Secure Certificate of Indian Status"
+      },
+      "COMBO_CARD": {
+        "label": "Provincial/Territorial combination driver's licence/health cards",
+        "hint": "Only valid for Alberta and British Columbia"
+      }
+    },
+    "idExpirationLabel": "Date d'expiration",
     "enterDetailsIdHeading": "Enter your details as shown on the ID",
     "firstNameLabel": "Prénom",
     "firstNameHint": "Doit correspondre à ce qui apparaît sur votre document d’identité officiel",
@@ -71,11 +130,17 @@
   },
   "VisitCanadaPost": {
     "heading": "Préparez-vous à vous rendre dans un bureau Postes Canada",
+    "fallbackRpName": "RP Name",
+    "loading": "Chargement...",
     "followSteps": "Suivez les différentes étapes pour terminer le processus",
     "step1": "Sélectionnez votre type de document d’identité et entrez les renseignements correspondants.",
     "step2": "Recevez par courriel un code unique, valide pour une durée de 30 jours.",
     "step3": "Rendez-vous dans n’importe quel bureau Postes Canada et munissez-vous de votre code et du document d’identité avec photo que vous avez sélectionné.",
     "step4": "Un agent ou une agente de service vérifiera votre identité. Après cela, connectez-vous à nouveau à {{rpName}} pour continuer.",
+    "nonExpiredIdTitle": "Can you bring a non-expired ID?",
+    "nonExpiredIdHint": "ID must be valid when you visit the Canada Post.",
+    "yesOption": "Yes",
+    "noOption": "No",
     "listOfIds": "List of acceptable IDs",
     "selectIdLabel": "Quel type de document d’identité avez-vous",
     "selectIdDropdownDefaultValue": "Sélectionnez une option",
@@ -91,6 +156,9 @@
     "dobErrorInvalid": "Enter a valid date of birth.",
     "dobErrorYear": "Year must be after 1900.",
     "dobErrorFuture": "Date of birth cannot be in the future.",
+    "addressHeading": "What is your address",
+    "addressDescription": "Must match what is on your proof of address.",
+    "addressDescriptionWithAddress": "Must match what is on your ID.",
     "addressLabel": "Adresse",
     "addressHint": "Entrez votre adresse",
     "provinceLabel": "Province/territoire",
@@ -101,6 +169,68 @@
     "moreInfoTitle": "Renseignements supplémentaires",
     "learnMoreLink": "Apprenez-en davantage sur la confirmation d’identité dans un bureau Postes Canada"
   },
+  "CanadaPostSelectId": {
+    "loadErrorTitle": "We couldn't load the details for this ID",
+    "loadErrorMessage": "Please try again or choose a different method.",
+    "documents": {
+      "PROVINCIAL_HEALTH_CARD": {
+        "hint": "Only valid for Quebec"
+      },
+      "COMBO_CARD": {
+        "hint": "Only valid for Alberta and British Columbia"
+      }
+    }
+  },
+  "CanadaPostIdDetails": {
+    "passportHeading": "Saisissez vos renseignements de passeport",
+    "driverLicenceHeading": "Saisissez vos renseignements de permis de conduire",
+    "photoIdHeading": "Saisissez vos renseignements de carte d'identité ou de service avec photo",
+    "healthCardHeading": "Saisissez vos renseignements de carte de santé",
+    "permanentResidentHeading": "Saisissez vos renseignements de carte de résident permanent",
+    "indianStatusHeading": "Saisissez vos renseignements de certificat sécurisé de statut d'Indien",
+    "comboCardHeading": "Saisissez vos renseignements de permis de conduire/carte de santé combinés",
+    "defaultHeading": "Saisissez vos renseignements de document d'identité",
+    "idExpiryLabel": "Quand le document d'identité expire-t-il?",
+    "idExpiryHint": "Le document doit être valide depuis au moins un mois à partir d'aujourd'hui",
+    "passportCountryLabel": "Quel pays a délivré le passeport?",
+    "countryLabel": "Pays",
+    "provinceLabel": "Province/Territoire",
+    "selectDefaultValue": "Sélectionnez une option",
+    "postalCodeHint": "Par exemple, A1A 1A1",
+    "continueButton": "Continuer",
+    "backButton": "Retour"
+  },
+  "CanadaPostProofOfAddress": {
+    "loading": "Chargement...",
+    "heading": "You must bring a proof of address",
+    "intro": "Since the ID you selected does not have an address on it, you will need to bring one of the documents listed below:",
+    "selectLabel": "Select your proof of address (required)",
+    "selectHint": "The document must reflect your current address",
+    "selectDefaultValue": "Select option",
+    "selectError": "Select an option to continue.",
+    "options": {
+      "deliveryNotice": "Delivery Notice Card / Final Notice Card",
+      "municipalTaxNotice": "Municipal tax notice",
+      "leaseMortgageOrPurchaseAgreement": "Lease, mortgage or purchase agreement",
+      "insurancePolicy": "Insurance policy",
+      "vehicleOwnershipOrInsurance": "Vehicle ownership or insurance document",
+      "bankOrCreditCardStatement": "Bank or credit card statement",
+      "recentUtilityBill": "Recent utility bill",
+      "childTaxBenefitStatement": "Canada Child Tax Benefit statement",
+      "incomeTaxAssessment": "Income tax assessment",
+      "governmentChequeOrStub": "Government cheque or cheque stub",
+      "employmentInsuranceStatement": "Employment Insurance Benefits statement (T4E)",
+      "cppQppStatement": "CPP/QPP statement of contributions",
+      "workplaceSafetyOrInsuranceBenefits": "Provincial workplace safety or insurance benefits statement",
+      "provincialDisabilityOrWorksBenefits": "Provincial works or disability support direct deposit statement",
+      "attestationOfResidence": "Attestation of residence",
+      "privatePostOfficeBoxRentalAgreement": "Private post office box rental agreement",
+      "oldAgeSecurityOrCppBenefits": "Old Age Security (T4A) or CPP benefits (T4AP) statement",
+      "noneOfThese": "I don’t have any of these"
+    },
+    "continueButton": "Continue",
+    "backButton": "Back"
+  },
   "ProofingBarcodeCanadaPost": {
     "heading": "Rendez-vous dans un bureau Postes Canada et munissez-vous de votre code-barres de confirmation",
     "barcodeAriaLabel": "Barcode for code {{code}}",
@@ -110,7 +240,7 @@
     "codeValidityDate": "24 juillet 2027",
     "visitInstruction": "Rendez-vous dans un bureau Postes Canada avant le",
     "visitInstructionCont": "et munissez-vous de votre code-barres de confirmation et de votre {{idSelected}}.",
-    "listOfIds": "Liste des documents d’identité admissibles",
+    "listOfProofOfAddressDocuments": "Acceptable proof of address documents",
     "acceptableIdOption1": "Canadian passport",
     "acceptableIdOption2": "Provincial or territorial driver's licence",
     "acceptableIdOption3": "Permanent resident card",
@@ -124,6 +254,7 @@
     "updateInformationButton": "Mettre à jour les renseignements",
     "printPageButton": "Imprimer la page",
     "findNearestTitle": "Trouvez le bureau Postes Canada le plus proche",
+    "findNearestPostOfficeLink": "https://www.canadapost-postescanada.ca/scp/fr/outils/trouver-un-bureau-de-poste.page",
     "findNearestBody": "Confirmez votre identité dans un",
     "findNearestLink": "bureau Postes Canada proche de chez vous"
   },
@@ -178,27 +309,40 @@
   },
   "InPersonProofingInProgress": {
     "pageTitle": "Prove your identity",
+    "headingWithoutRelyingParty": "Verify your identity",
     "heading": "{{rpName}} needs you to prove your identity",
-    "noticeHeading": "You're partway through proofing in person with Canada Post",
-    "noticeText": "Look for an email sent by CanadaLogin on {{date}} with instructions to complete proofing your identity at a Canada Post location. You can click resend email to receive another copy.",
-    "noticeTextNoEmail": "Look for an email sent by CanadaLogin with instructions to complete proofing your identity at a Canada Post location. You can click resend email to receive a copy.",
-    "changedMindText": "Changed your mind about in-person proofing at Canada Post? You can reset and choose a different method instead.",
+    "canadaPostProvider": "Postes Canada",
+    "serviceCanadaProvider": "Service Canada",
+    "noticeHeading": "Vous avez commencé la vérification en personne avec {{providerName}}",
+    "noticeText": "Recherchez un courriel envoyé par ConnexionCanada le {{date}} qui contient les instructions pour terminer la vérification de votre identité dans un établissement {{providerName}}.",
+    "noticeTextNoEmail": "Recherchez un courriel envoyé par ConnexionCanada qui contient les instructions pour terminer la vérification de votre identité dans un établissement {{providerName}}.",
+    "changedMindText": "Vous avez changé d’avis concernant la vérification en personne à {{providerName}}? Vous pouvez réinitialiser et choisir une autre méthode.",
+    "caseCheckErrorTitle": "Impossible de vérifier l’état de la confirmation",
+    "caseCheckError": "Nous n’avons pas pu vérifier l’état de votre confirmation d’identité en personne. Veuillez réessayer plus tard.",
     "resetButton": "Reset and choose another method",
     "resendButton": "Resend email",
-    "completedProofingLabel": "Already completed proofing in-person?"
+    "resendingButton": "Sending...",
+    "resendButtonAriaLabel": "Resend email",
+    "resendingAriaLabel": "Sending email, please wait",
+    "resendEmailErrorTitle": "Could not resend email",
+    "resendEmailError": "We were unable to send your email. Please try again or choose a different method.",
+    "resendEmailSuccessTitle": "Email sent",
+    "resendEmailSuccess": "Your email was sent on {{date}}.",
+    "completedProofingLabel": "Already completed proofing in-person?",
+    "completedProofingText": "If you had already completed in-person proofing at {{providerName}}, you should have received a confirmation email. If this is missing that means something went wrong and you may need to choose another method."
   },
   "StartIdentityProofing": {
     "pageTitle": "{{rpName}} vous demande de prouver votre identité",
     "proveYourIdentity": "Prouvez votre identité en ligne",
-    "heading": "Le processus de confirmation d’identité prouve qui vous êtes, vous protège contre la fraude et vous permet de récupérer votre identifiant {{appName}} en cas de besoin.",
+    "heading": "Le processus de confirmation d’identité prouve qui vous êtes, vous protège contre la fraude et vous permet de récupérer votre identifiant ConnexionCanada en cas de besoin. ",
     "learnMoreDescription": "En savoir plus sur la confirmation d’identité",
     "howToProveHeading": "Comment souhaitez-vous prouver votre identité?",
-    "onlineInstantOption": "Confirmation d’identité en ligne et accès immédiat",
-    "onlineInstantHint": "Prenez un égoportrait et une photo de votre document d’identité avec votre téléphone ou connectez-vous avec votre compte provincial (C.-B., AB, QC).",
+    "onlineInstantOption": "Prouvez votre identité en ligne et bénéficiez d’un accès immédiat",
+    "onlineInstantHint": "Prenez un égoportrait et une photo de votre document d’identité ou connectez-vous avec votre compte provincial (C.-B., AB, QC).",
     "inPersonSignBackInOption": "Confirmation d’identité en personne suivie d’une reconnexion",
-    "inPersonSignBackInHint": "Prévoyez une visite dans un bureau Postes Canada ou dans un centre Service Canada et munissez-vous d’un document d’identité gouvernemental valide.",
-    "cantProveNowOption": "Confirmation d’identité plus tard ou d’une manière différente",
-    "cantProveNowHint": "Déconnectez-vous et connectez-vous à nouveau lorsque vous serez prêt ou prête, ou découvrez les autres manières d’accéder à {{rpName}}.",
+    "inPersonSignBackInHint": "Prévoyez une visite dans un bureau Postes Canada ou dans un centre Service Canada et munissez-vous d’un document d’identité délivré par un gouvernement et en cours de validité.",
+    "cantProveNowOption": "Prouver mon identité plus tard ou d’une manière différente",
+    "cantProveNowHint": "Déconnectez-vous et connectez-vous à nouveau lorsque vous serez prêt ou prête, ou découvrez les autres manières d’accéder à.",
     "radioOnlineLabel": "Do it online",
     "documentScanningOption": "Égoportrait et photo de votre document d’identité",
     "hintDocumentScanningOption": "Il vous sera demandé d’utiliser la caméra de votre téléphone prendre une photo de vous et de votre document d’identité avec photo délivré par un gouvernement.",
@@ -239,11 +383,12 @@
     "passport": "Passeport canadien et international",
     "canadianPRCard": "Carte de résidence permanente canadienne",
     "indianStatus": "Certificat de statut d'Indien sécurisé",
+    "COMBO_CARD": "Provincial/Territorial combination driver's licence/health cards",
     "noIds": "Je n'ai aucune de ces pièces d'identité"
   },
   "ConfirmIdentityDetails": {
-    "pageTitle": "Confirmez les éléments qui seront associés à votre identifiant ConnexionCanada",
-    "description": "Passez en revue les éléments qui seront associés à votre identifiant ConnexionCanada. Vous pouvez modifier la plupart des renseignements ici ou les mettre à jour plus tard.",
+    "pageTitle": "Ajouté à votre identifiant ConnexionCanada",
+    "description": "Passez en revue les éléments ajoutés à votre identifiant ConnexionCanada.",
     "identityProofingDetails": "Détails de la confirmation de l’identité",
     "name": "Nom",
     "dateOfBirth": "Date de naissance",
@@ -256,8 +401,8 @@
     "phoneNumber": "Phone number",
     "communication": "Communication",
     "confirmAndContinue": "Continuer",
-    "successNoticeTitle": "Vos renseignements d’identité ont bien été vérifiés et la confirmation a été effectuée.",
-    "successNoticeDescription": "Le processus est presque terminé. Confirmez vos renseignements et ajoutez-les à votre identifiant ConnexionCanada, puis transmettez les renseignements demandés {{appName}} pour obtenir votre accès.",
+    "successNoticeTitle": "Opération réussie",
+    "successNoticeDescription": "Vous avez confirmé votre identité avec [méthode de confirmation].",
     "successNoticeTitleWithoutRp": "Your CanadaLogin has succesfully saved your changes",
     "successNoticeDescriptionWithoutRp": "Continue with accessing the service",
     "verifiedBadgeText": "Identité confirmée le 27 janvier 2026"

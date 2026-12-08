@@ -21,13 +21,16 @@ import { DEV_ONLY_FEATURE, PAGES } from "./utils/constants";
 import EditEmailAddressPage from "./features/EmailAddress/EditEmailAddressPage";
 import AddFIDO2PasskeyPage from "./features/ManageFIDO2/components/AddFIDO2Passkey/AddFIDO2PasskeyPage";
 import DeleteFIDO2PasskeyPage from "./features/ManageFIDO2/components/DeleteFIDO2Passkey/DeleteFIDO2PasskeyPage";
-import ServiceCanadaCentrePage from "./features/IDV/InPerson/ServiceCanadaCentrePage";
-import ServiceCanadaCentreIDVCodePage from "./features/IDV/InPerson/ServiceCanadaCentreIDVCodePage";
-import VisitCanadaPost from "./features/IDV/InPerson/VisitCanadaPostPage";
-import ProofingBarcodeCanadaPostPage from "./features/IDV/InPerson/ProofingBarcodeCanadaPostPage";
-import InPersonProofingInProgress from "./features/IDV/InPerson/InPersonProofingInProgress";
+import ServiceCanadaCentrePage from "./features/IDV/InPerson/service-canada/SelectIdPage";
+import ServiceCanadaCentreIdDetailsPage from "./features/IDV/InPerson/service-canada/IdDetailsPage";
+import ServiceCanadaCentreIDVCodePage from "./features/IDV/InPerson/service-canada/CodePage";
+import VisitCanadaPost from "./features/IDV/InPerson/canada-post/SelectIdPage";
+import CanadaPostIdDetailsPage from "./features/IDV/InPerson/canada-post/IdDetailsPage";
+import CanadaPostProofOfAddressPage from "./features/IDV/InPerson/canada-post/ProofOfAddressPage";
+import ProofingBarcodeCanadaPostPage from "./features/IDV/InPerson/canada-post/CodePage";
+import InPersonProofingInProgress from "./features/IDV/InPerson/shared/InPersonProofingInProgress";
 import StartIdentityProofingPage from "./features/IDV/StartIdentityProofingPage";
-import ProveIdentityInPersonPage from "./features/IDV/InPerson/ProveIdentityInPersonPage";
+import ProveIdentityInPersonPage from "./features/IDV/InPerson/shared/InPersonProveIdentityPage";
 import ProveIdentityOnlinePage from "./features/IDV/Online/ProveIdentityOnlinePage";
 import ProvincialVerificationPage from "./features/IDV/Online/ProvincialVerificationPage";
 import OnlineVerificationInfo from "./features/IDV/Online/OnlineVerificationInfo";
@@ -36,6 +39,7 @@ import CompleteIdentityProofingPage from "./features/IDV/CompleteIDVWhenReady";
 import ConfirmIdentityDetails from "./features/IDV/ConfirmIdentityDetails";
 import IdentityVerificationSuccess from "./features/IDV/Online/IdentityVerificationSuccess";
 import ConnectedServicesPage from "./features/ConnectedServices/components/ConnectedServicesPage";
+import IdvFeatureRoute from "./features/IDV/IdvFeatureRoute";
 
 export const appRoutes: RouteObject[] = [
   {
@@ -148,92 +152,112 @@ export const appRoutes: RouteObject[] = [
                       element: <ConnectedServicesPage />,
                       handle: { id: PAGES.connectedServices },
                     },
-                    {
-                      path: "identity-verification/:journeyType?",
-                      handle: {
-                        id: PAGES.idvStartIdentityProofingPage,
-                        breadcrumbId: "pageTitle",
-                      },
-                      children: [
-                        {
-                          index: true,
-                          element: <StartIdentityProofingPage />,
-                        },
-                        {
-                          path: "not-ready",
-                          element: <CompleteIdentityProofingPage />,
-                          handle: { id: PAGES.idvCompleteIdentityProofingPage },
-                        },
-                        {
-                          path: "in-person",
-                          element: <ProveIdentityInPersonPage />,
-                          handle: { id: PAGES.idvProveIdentityInPersonPage },
-                        },
-                        {
-                          path: "in-person/canada-post",
-                          element: <VisitCanadaPost />,
-                          handle: { id: PAGES.idvVisitCanadaPostPage },
-                        },
-                        {
-                          path: "in-person/canada-post/idv-code",
-                          element: <ProofingBarcodeCanadaPostPage />,
-                          handle: {
-                            id: PAGES.idvProofingBarcodeCanadaPostPage,
-                          },
-                        },
-                        {
-                          path: "in-person/pending",
-                          element: <InPersonProofingInProgress />,
-                          handle: {
-                            id: PAGES.idvInPersonProofingInProgressPage,
-                          },
-                        },
-                        {
-                          path: "in-person/service-canada-centre",
-                          element: <ServiceCanadaCentrePage />,
-                          handle: { id: PAGES.idvServiceCanadaCentrePage },
-                        },
-                        {
-                          path: "in-person/service-canada-centre/idv-code",
-                          element: <ServiceCanadaCentreIDVCodePage />,
-                          handle: { id: PAGES.idvServiceCanadaCentreCodePage },
-                        },
-                        {
-                          path: "online",
-                          element: <ProveIdentityOnlinePage />,
-                          handle: { id: PAGES.idvProveIdentityOnlinePage },
-                        },
-                        {
-                          path: "online/identity-verification-info",
-                          element: <OnlineVerificationInfo />,
-                          handle: { id: PAGES.idvOnlineVerificationInfoPage },
-                        },
-                        {
-                          path: "online/provincial",
-                          element: <ProvincialVerificationPage />,
-                          handle: { id: PAGES.idvProvincialVerificationPage },
-                        },
-                        {
-                          path: "online/provincial/link/:partnerId/success",
-                          element: <PartnerLinkSuccessPage />,
-                          handle: { id: PAGES.idvPartnerLinkSuccessPage },
-                        },
-                        {
-                          path: "online/bluink/confirmation",
-                          element: <IdentityVerificationSuccess />,
-                          handle: {
-                            id: PAGES.idvIdentityVerificationSuccessPage,
-                          },
-                        },
-                        {
-                          path: "details-confirmation",
-                          element: <ConfirmIdentityDetails />,
-                          handle: { id: PAGES.idvDetailsConfirmationPage },
-                        },
-                      ],
-                    },
                   ]
                 : []),
+              {
+                path: "identity-verification/:journeyType?",
+                element: <IdvFeatureRoute />,
+                handle: {
+                  id: PAGES.idvStartIdentityProofingPage,
+                  breadcrumbId: "pageTitle",
+                },
+                children: [
+                  {
+                    index: true,
+                    element: <StartIdentityProofingPage />,
+                  },
+                  {
+                    path: "not-ready",
+                    element: <CompleteIdentityProofingPage />,
+                    handle: { id: PAGES.idvCompleteIdentityProofingPage },
+                  },
+                  {
+                    path: "in-person",
+                    element: <ProveIdentityInPersonPage />,
+                    handle: { id: PAGES.idvProveIdentityInPersonPage },
+                  },
+                  {
+                    path: "in-person/canada-post",
+                    element: <VisitCanadaPost />,
+                    handle: { id: PAGES.idvVisitCanadaPostPage },
+                  },
+                  {
+                    path: "in-person/canada-post/id-details",
+                    element: <CanadaPostIdDetailsPage />,
+                    handle: { id: PAGES.idvCanadaPostIdDetailsPage },
+                  },
+                  {
+                    path: "in-person/canada-post/proof-of-address",
+                    element: <CanadaPostProofOfAddressPage />,
+                    handle: {
+                      id: PAGES.idvCanadaPostProofOfAddressPage,
+                    },
+                  },
+                  {
+                    path: "in-person/canada-post/idv-code",
+                    element: <ProofingBarcodeCanadaPostPage />,
+                    handle: {
+                      id: PAGES.idvProofingBarcodeCanadaPostPage,
+                    },
+                  },
+                  {
+                    path: "in-person/pending",
+                    element: <InPersonProofingInProgress />,
+                    handle: {
+                      id: PAGES.idvInPersonProofingInProgressPage,
+                    },
+                  },
+                  {
+                    path: "in-person/service-canada-centre",
+                    element: <ServiceCanadaCentrePage />,
+                    handle: { id: PAGES.idvServiceCanadaCentrePage },
+                  },
+                  {
+                    path: "in-person/service-canada-centre/id-details",
+                    element: <ServiceCanadaCentreIdDetailsPage />,
+                    handle: {
+                      id: PAGES.idvServiceCanadaCentreIdDetailsPage,
+                    },
+                  },
+                  {
+                    path: "in-person/service-canada-centre/idv-code",
+                    element: <ServiceCanadaCentreIDVCodePage />,
+                    handle: { id: PAGES.idvServiceCanadaCentreCodePage },
+                  },
+                  {
+                    path: "online",
+                    element: <ProveIdentityOnlinePage />,
+                    handle: { id: PAGES.idvProveIdentityOnlinePage },
+                  },
+                  {
+                    path: "online/identity-verification-info",
+                    element: <OnlineVerificationInfo />,
+                    handle: { id: PAGES.idvOnlineVerificationInfoPage },
+                  },
+                  {
+                    path: "online/provincial",
+                    element: <ProvincialVerificationPage />,
+                    handle: { id: PAGES.idvProvincialVerificationPage },
+                  },
+                  {
+                    path: "online/provincial/link/:partnerId/success",
+                    element: <PartnerLinkSuccessPage />,
+                    handle: { id: PAGES.idvPartnerLinkSuccessPage },
+                  },
+                  {
+                    path: "online/bluink/confirmation",
+                    element: <IdentityVerificationSuccess />,
+                    handle: {
+                      id: PAGES.idvIdentityVerificationSuccessPage,
+                    },
+                  },
+                  {
+                    path: "details-confirmation",
+                    element: <ConfirmIdentityDetails />,
+                    handle: { id: PAGES.idvDetailsConfirmationPage },
+                  },
+                ],
+              },
             ],
           },
           { path: "*", element: <ManageDashboard /> },

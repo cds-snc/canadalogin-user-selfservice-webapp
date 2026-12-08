@@ -66,7 +66,7 @@ vi.mock("../components/OnlineRadioButtons", () => ({
           checked={selectedMethod === ONLINE_IDV_METHOD.documentScanning}
           onChange={() => onMethodChange(ONLINE_IDV_METHOD.documentScanning)}
         />
-        Selfie and photo of your ID
+        Self-photo and ID check
       </label>
       <label>
         <input
@@ -141,7 +141,7 @@ describe("ProveIdentityOnlinePage", () => {
   it("renders the page heading", () => {
     render(<ProveIdentityOnlinePage />);
 
-    expect(screen.getByText("Prove your identity online")).toBeInTheDocument();
+    expect(screen.getByText("Verify your identity online")).toBeInTheDocument();
   });
 
   it("renders OnlineRadioButtons component", () => {
@@ -179,7 +179,7 @@ describe("ProveIdentityOnlinePage", () => {
     render(<ProveIdentityOnlinePage />);
 
     const documentScanningRadio = screen.getByLabelText(
-      /Selfie and photo of your ID/,
+      /Self-photo and ID check/,
     );
     fireEvent.click(documentScanningRadio);
 
@@ -195,7 +195,7 @@ describe("ProveIdentityOnlinePage", () => {
     render(<ProveIdentityOnlinePage />);
 
     const documentScanningRadio = screen.getByLabelText(
-      /Selfie and photo of your ID/,
+      /Self-photo and ID check/,
     );
     fireEvent.click(documentScanningRadio);
 
@@ -232,13 +232,5 @@ describe("ProveIdentityOnlinePage", () => {
     fireEvent.click(backButton);
 
     expect(mockNavigate).toHaveBeenCalledWith("/en/manage-account/idv/");
-  });
-
-  it("does not render when DEV_ONLY_FEATURE is false", () => {
-    mockDevOnlyFeature = false;
-
-    const { container } = render(<ProveIdentityOnlinePage />);
-
-    expect(container.firstChild).toBeNull();
   });
 });

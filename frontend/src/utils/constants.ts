@@ -74,6 +74,7 @@ export const CONTEXT_ACTIONS = {
   set_loading: "SET_LOADING",
   update_profile: "UPDATE_PROFILE",
   updated_profile_success: "UPDATE_PROFILE_SUCCESS",
+  set_feature_flags: "SET_FEATURE_FLAGS",
   set_language: "SET_LANGUAGE",
   set_relying_party_data: "SET_RELYING_PARTY_DATA",
   set_authenticated_pages: "SET_AUTHENTICATED_PAGES",
@@ -132,6 +133,7 @@ export const PAGES = {
   manageDashboard: "ManageDashboard",
   ProfileHome: "ProfileHome",
   connectedServices: "ConnectedServices",
+  helpAndSupport: "HelpAndSupport",
   profileUpdateNameSuccess: "ProfileUpdateNameSuccess",
   profileUpdateNameConfirmUpdate: "ProfileUpdateNameConfirmUpdate",
   profileUpdateName: "ProfileUpdateName",
@@ -172,7 +174,10 @@ export const PAGES = {
   deleteFIDO2PasskeyConfirm: "DeleteFIDO2PasskeyConfirm",
   deleteFIDO2PasskeySuccess: "DeleteFIDO2PasskeySuccess",
   idvServiceCanadaCentrePage: "IdvServiceCanadaCentrePage",
+  idvServiceCanadaCentreIdDetailsPage: "IdvServiceCanadaCentreIdDetailsPage",
   idvVisitCanadaPostPage: "IdvVisitCanadaPostPage",
+  idvCanadaPostIdDetailsPage: "IdvCanadaPostIdDetailsPage",
+  idvCanadaPostProofOfAddressPage: "IdvCanadaPostProofOfAddressPage",
   idvServiceCanadaCentreCodePage: "IdvServiceCanadaCentreCodePage",
   idvProofingBarcodeCanadaPostPage: "IdvProofingBarcodeCanadaPostPage",
   idvStartIdentityProofingPage: "IdvStartIdentityProofingPage",
@@ -252,13 +257,16 @@ export const IDV_TARGET_URL_KEY = "Target";
 export const DEFAULT_RP_NAME = "Manage CanadaLogin";
 
 export const VITE_ENVIRONMENTS = {
+  local: "local",
   dev: "dev",
   test: "test",
   staging: "staging",
   prod: "prod",
 } as const;
 
-export const DEV_ONLY_FEATURE = config.environment === VITE_ENVIRONMENTS.dev;
+export const DEV_ONLY_FEATURE =
+  config.environment === VITE_ENVIRONMENTS.dev ||
+  config.environment === VITE_ENVIRONMENTS.test; // Temporarily enable DEV-only features in the TEST environment. Going forward, IDV feature will be controlled using group feature flags.
 
 export const NON_PROD_ENVIRONMENT =
   config.environment === VITE_ENVIRONMENTS.dev ||
@@ -627,5 +635,12 @@ export const gcHelpCentreLinks = {
   learnAboutPasskeys: {
     en: `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainEN}/users/get-started/two-step-verification-methods/#passkeys`,
     fr: `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainFR}/utilisateurs/se-lancer-connexioncanada/verification-deux-etapes/#cles-acces`,
+  },
+} as const;
+
+export const manageDashboardLinks = {
+  helpAndSupport: {
+    en: `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainEN}/users/`,
+    fr: `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainFR}/utilisateurs/`,
   },
 } as const;

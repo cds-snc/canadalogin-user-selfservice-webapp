@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, model_validator
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 from datetime import date, datetime
 
 
@@ -27,7 +27,7 @@ class InPersonApplicantRequest(BaseModel):
     date_of_birth: date
     address: InPersonApplicantAddressRequest | None = None
     id_type: str
-    id_expiry_date: date
+    id_expiry_date: date | None = None
 
 
 class CreateInPersonIdentityVerificationRequest(BaseModel):
@@ -37,13 +37,12 @@ class CreateInPersonIdentityVerificationRequest(BaseModel):
     verification_provider: InPersonVerificationProvider = (
         InPersonVerificationProvider.service_canada
     )
-    applicant: InPersonApplicantRequest
+    applicant: InPersonApplicantRequest | None = None
 
     @model_validator(mode="after")
     def validate_canada_post_address(self):
-        if (
-            self.verification_provider == InPersonVerificationProvider.canada_post
-            and self.applicant.address is None
+        if self.verification_provider == InPersonVerificationProvider.canada_post and (
+            self.applicant is None or self.applicant.address is None
         ):
             raise ValueError(
                 "applicant.address is required when verification_provider is canada_post"
@@ -79,3 +78,40 @@ class ReissueOnlineSessionResponse(BaseModel):
     case_id: str
     status: CaseStatus
     online_verification_url: str
+
+
+class IdentityDocumentType(str, Enum):
+    DRIVERS_LICENCE = "DRIVERS_LICENCE"
+    PASSPORT = "PASSPORT"
+    PROVINCIAL_PHOTO_ID = "PROVINCIAL_PHOTO_ID"
+    PROVINCIAL_HEALTH_CARD = "PROVINCIAL_HEALTH_CARD"
+    PERMANENT_RESIDENT_CARD = "PERMANENT_RESIDENT_CARD"
+    INDIAN_STATUS_CARD = "INDIAN_STATUS_CARD"
+    COMBO_CARD = "COMBO_CARD"
+
+
+class IdentityDocumentOption(BaseModel):
+    id: int
+    name_en: str
+    name_fr: str
+    option_type: Literal["country", "province", "value"]
+    canada_post_id: Optional[str] = None
+    country_code: Optional[str] = None
+    province_code: Optional[str] = None
+    requires_proof: bool
+
+
+class ProofOfResidenceCredential(BaseModel):
+    id: int
+    code: str
+    name_en: str
+    name_fr: Optional[str] = None
+
+
+class IdentityDocument(BaseModel):
+    key: IdentityDocumentType
+    name_en: str
+    name_fr: str
+    hint_en: Optional[str] = None
+    hint_fr: Optional[str] = None
+    options: list[IdentityDocumentOption]

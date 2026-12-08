@@ -47,6 +47,7 @@ vi.mock("../../../utils/constants", async () => {
     },
     PAGES: {
       idvDetailsConfirmationPage: "IdvDetailsConfirmationPage",
+      idvStartIdentityProofingPage: "IdvStartIdentityProofingPage",
     },
     VITE_ENVIRONMENTS: { dev: "development", test: "test" },
   };
@@ -55,6 +56,9 @@ vi.mock("../../../utils/constants", async () => {
 vi.mock("../../../utils/routeHelpers", () => ({
   path: (_page, { language, journeyType } = {}) => {
     const jType = journeyType ? `/${journeyType}` : "";
+    if (_page === "IdvStartIdentityProofingPage") {
+      return `/${language ?? "en"}/identity-verification${jType}`;
+    }
     return `/${language ?? "en"}/identity-verification${jType}/details-confirmation`;
   },
 }));
@@ -226,6 +230,34 @@ describe("OnlineVerificationInfo", () => {
     });
   });
 
+  it("redirects to the verification error page when online verification fails", async () => {
+    mockPostOnlineIdentityVerification.mockRejectedValue(
+      new Error("idv-data-store unavailable"),
+    );
+
+    render(<OnlineVerificationInfo />);
+
+    fireEvent.click(screen.getByTestId("continue-button"));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/identity-verification/verification-error",
+      );
+    });
+  });
+
+  it("redirects to the verification error page when the verification URL is missing", async () => {
+    render(<OnlineVerificationInfo />);
+
+    fireEvent.click(screen.getByTestId("continue-button"));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/identity-verification/verification-error",
+      );
+    });
+  });
+
   it("renders the more information notice", () => {
     render(<OnlineVerificationInfo />);
 
@@ -248,13 +280,5 @@ describe("OnlineVerificationInfo", () => {
       "Learn more about how self-photo and ID check works",
     );
     expect(link.closest("a")).toHaveAttribute("target", "_blank");
-  });
-
-  it("renders nothing when DEV_ONLY_FEATURE is false", () => {
-    mockDevOnlyFeature = false;
-
-    const { container } = render(<OnlineVerificationInfo />);
-
-    expect(container).toBeEmptyDOMElement();
   });
 });
