@@ -307,7 +307,8 @@ export default function InPersonVerificationProviderPage({
               onGcdsChange={(event: CustomEvent<string>) => {
                 setSelectedValue(
                   (event.target as HTMLInputElement).value as
-                    IdentityDocumentType | "",
+                    | IdentityDocumentType
+                    | "",
                 );
               }}
             />
