@@ -52,12 +52,8 @@ test.describe("In-person identity verification", () => {
       await expect(codePage.heading).toBeVisible();
       await expect(codePage.codeValue).toHaveText(/\S+/);
       await expect(codePage.informationHeading).toBeVisible();
-      await expect(
-        codePage.applicantValue(applicant.firstName),
-      ).toBeVisible();
-      await expect(
-        codePage.applicantValue(applicant.lastName),
-      ).toBeVisible();
+      await expect(codePage.applicantValue(applicant.firstName)).toBeVisible();
+      await expect(codePage.applicantValue(applicant.lastName)).toBeVisible();
       await expect(
         codePage.applicantValue(applicant.dateOfBirthText),
       ).toBeVisible();

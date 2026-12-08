@@ -2,8 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { copy } from "../support/i18n";
 
 type ProviderOption =
-  | "serviceCanadaLocationsOption"
-  | "canadaPostLocationsOption";
+  "serviceCanadaLocationsOption" | "canadaPostLocationsOption";
 
 const providerPaths: Record<ProviderOption, string> = {
   serviceCanadaLocationsOption: "service-canada-centre",

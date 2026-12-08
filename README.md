@@ -36,12 +36,16 @@ git clone https://github.com/cds-snc/gc-signin-user-selfservice-webapp.git
 ### Developer Tooling
 
 #### VS Code Settings
+
 The `.vscode/settings.json` in this repo pre-configures VS Code for the project:
+
 - Sets the Python interpreter to the local `.venv`
 - Enables pytest in the Test Explorer (see the backend README for setup)
 
 #### Git Pre-commit Hook (optional)
+
 A pre-commit hook is available at `.githooks/pre-commit` that mirrors the same checks run in GitHub Actions CI/CD:
+
 - **Backend** — `black --check` (format) and `flake8` (lint) on staged Python files
 - **Frontend** — `prettier` and `eslint` via `lint-staged` on staged frontend files
 

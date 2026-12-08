@@ -34,16 +34,16 @@ Assertions use the frontend's own translation files (`frontend/src/i18n/locales`
 
 Set these in your shell, in CI secrets, or in an untracked `e2e/.env` file (git-ignored, loaded automatically).
 
-| Variable                                 | Required                             | Description                                                                 |
-| ---------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
-| `E2E_BASE_URL`                           | No (default `http://localhost:3000`) | Frontend URL, e.g. `https://local.dev.login-connexion.alpha.canada.ca:3000` |
-| `E2E_API_URL`                            | No (default `http://localhost:8000`) | Backend URL; must match the frontend's `VITE_BACKEND_API_URL`               |
-| `E2E_IGNORE_HTTPS_ERRORS`                | No                                   | `true` for self-signed local certificates                                   |
-| `E2E_TIMEZONE`                           | No (default `America/Toronto`)       | Browser timezone, also used to compute expected dates                       |
-| `E2E_PROVEN_USER_EMAIL` / `_PASSWORD`    | Yes                                  | User A's credentials                                                        |
-| `E2E_UNPROVEN_USER_EMAIL` / `_PASSWORD`  | Yes                                  | User B's credentials                                                        |
-| `E2E_IN_PERSON_USER_EMAIL` / `_PASSWORD` | Yes                                  | Dedicated user for Service Canada Centre journeys                           |
-| `E2E_IN_PERSON_CANADA_POST_USER_EMAIL` / `_PASSWORD` | Yes                    | Dedicated user for Canada Post journeys                                     |
+| Variable                                             | Required                             | Description                                                                 |
+| ---------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------- |
+| `E2E_BASE_URL`                                       | No (default `http://localhost:3000`) | Frontend URL, e.g. `https://local.dev.login-connexion.alpha.canada.ca:3000` |
+| `E2E_API_URL`                                        | No (default `http://localhost:8000`) | Backend URL; must match the frontend's `VITE_BACKEND_API_URL`               |
+| `E2E_IGNORE_HTTPS_ERRORS`                            | No                                   | `true` for self-signed local certificates                                   |
+| `E2E_TIMEZONE`                                       | No (default `America/Toronto`)       | Browser timezone, also used to compute expected dates                       |
+| `E2E_PROVEN_USER_EMAIL` / `_PASSWORD`                | Yes                                  | User A's credentials                                                        |
+| `E2E_UNPROVEN_USER_EMAIL` / `_PASSWORD`              | Yes                                  | User B's credentials                                                        |
+| `E2E_IN_PERSON_USER_EMAIL` / `_PASSWORD`             | Yes                                  | Dedicated user for Service Canada Centre journeys                           |
+| `E2E_IN_PERSON_CANADA_POST_USER_EMAIL` / `_PASSWORD` | Yes                                  | Dedicated user for Canada Post journeys                                     |
 
 ## Running
 

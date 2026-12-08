@@ -64,10 +64,7 @@ test.describe("Online identity verification journey", () => {
         expect(response.request().postDataJSON()).toEqual({});
         await expect(page).toHaveURL(successUrl);
 
-        const successPage = new IdentityVerificationSuccessPage(
-          page,
-          language,
-        );
+        const successPage = new IdentityVerificationSuccessPage(page, language);
         await successPage.expectLoaded();
         await successPage.continueToDetailsConfirmation();
 

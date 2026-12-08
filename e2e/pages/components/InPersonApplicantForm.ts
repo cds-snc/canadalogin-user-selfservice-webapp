@@ -33,9 +33,7 @@ export class InPersonApplicantForm {
   }
 
   private async fillText(id: string, value: string) {
-    const input = this.page
-      .locator(`gcds-input#${id}`)
-      .getByRole("textbox");
+    const input = this.page.locator(`gcds-input#${id}`).getByRole("textbox");
     await fillGcdsInput(input, value);
     await input.press("Tab");
     await expect(input).toHaveValue(value);

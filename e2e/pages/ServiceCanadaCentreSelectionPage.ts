@@ -15,8 +15,6 @@ export class ServiceCanadaCentreSelectionPage {
       .locator("gcds-radios#non-expired-id-radios")
       .getByText(t.yesOption)
       .click();
-    await this.page
-      .getByRole("button", { name: t.continueButton })
-      .click();
+    await this.page.getByRole("button", { name: t.continueButton }).click();
   }
 }
