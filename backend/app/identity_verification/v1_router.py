@@ -17,9 +17,11 @@ from app.identity_verification.services.create_identity_verification import (
 from app.identity_verification.services.in_person_identity_verification import (
     create_in_person_identity_verification_case,
     get_last_email_sent,
+    resend_in_person_verification_email,
 )
 from app.identity_verification.services.identity_documents import (
     get_identity_documents,
+    get_proof_of_residence_credentials,
 )
 from app.identity_verification.services.redirect_target_url import (
     get_identity_verification_redirect_url,
@@ -130,6 +132,24 @@ async def get_in_person_last_email_sent(
     )
 
 
+@router.post(
+    "/in-person/resend-email",
+    response_model=ResponseModel,
+    status_code=status.HTTP_200_OK,
+    tags=["Identity Verification"],
+    summary="Re-send the in-person identity verification email",
+    description="Re-sends the email using the existing in-person verification code, without creating a new case.",
+)
+async def resend_in_person_verification(
+    request: Request,
+    user_access_token: str = Depends(get_users_current_session),
+):
+    return await resend_in_person_verification_email(
+        request.app.state.request_client,
+        user_access_token,
+    )
+
+
 @router.get(
     "/identity-documents",
     response_model=ResponseModel,
@@ -151,6 +171,24 @@ async def list_identity_documents(
         request.app.state.request_client,
         user_access_token,
         types,
+    )
+
+
+@router.get(
+    "/identity-documents/proof-of-residence",
+    response_model=ResponseModel,
+    status_code=status.HTTP_200_OK,
+    tags=["Identity Verification"],
+    summary="Get the available proof-of-residence credentials",
+    description="Returns the proof-of-residence credentials from idv-data-store.",
+)
+async def list_proof_of_residence_credentials(
+    request: Request,
+    user_access_token: str = Depends(get_users_current_session),
+):
+    return await get_proof_of_residence_credentials(
+        request.app.state.request_client,
+        user_access_token,
     )
 
 

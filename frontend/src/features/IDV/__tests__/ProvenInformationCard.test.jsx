@@ -199,6 +199,24 @@ describe("ProvenInformationCard", () => {
     );
   });
 
+  it("renders the French verified date with a superscript first-day ordinal", async () => {
+    await i18n.changeLanguage("fr");
+
+    render(
+      <ProvenInformationCard
+        claims={{
+          ...claims,
+          verification: { time: new Date(2000, 0, 1, 12).toISOString() },
+        }}
+        sourceDisplay={sourceDisplay}
+      />,
+    );
+
+    const badge = screen.getByTestId("verified-badge");
+    expect(badge).toHaveTextContent("Date de vérification: 1er janvier 2000");
+    expect(within(badge).getByText("er").tagName).toBe("SUP");
+  });
+
   it("does not render Source of information section when sourceDisplay is not provided", () => {
     const claimsWithoutSource = {
       verification: { time: "2026-01-27T12:00:00Z" },

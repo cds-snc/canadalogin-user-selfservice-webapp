@@ -7,9 +7,15 @@ import { useNavigate, useParams } from "react-router";
 import { PAGES } from "../../../utils/constants";
 import { path } from "../../../utils/routeHelpers";
 import { IDV_JOURNEY_TYPE } from "../constants";
-import { identityVerificationApi } from "../api/identityVerificationApi";
+import type { IdentityVerificationClaimsResponse } from "../api/identityVerificationApi";
 
-export default function CompleteIdentityProofingNotice() {
+type CompleteIdentityProofingNoticeProps = {
+  claims: IdentityVerificationClaimsResponse | undefined;
+};
+
+export default function CompleteIdentityProofingNotice({
+  claims,
+}: CompleteIdentityProofingNoticeProps) {
   const { language } = useParams<{ language: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation("idv");
@@ -24,15 +30,12 @@ export default function CompleteIdentityProofingNotice() {
     },
   );
 
-  const handleNavigation = async () => {
-    const claims = await identityVerificationApi.getClaims();
-
-    const destination =
-      claims?.status === "pending" || claims?.status === "in_progress"
-        ? InProgressIdentityProofingPage
-        : startIdentityProofingPage;
-
-    navigate(destination);
+  const handleNavigation = () => {
+    if (claims?.status === "pending" || claims?.status === "in_progress") {
+      navigate(InProgressIdentityProofingPage, { state: { claims } });
+    } else {
+      navigate(startIdentityProofingPage);
+    }
   };
 
   return (

@@ -1,7 +1,9 @@
 import pytest
+import time
 from authlib.jose.errors import JoseError
 from unittest.mock import patch, AsyncMock, MagicMock
 from fastapi import HTTPException, status
+from httpx import HTTPStatusError, Request, Response, TimeoutException
 
 from app.auth.services import auth_logout
 from app.auth.services.auth_session_index import (
@@ -156,7 +158,7 @@ async def test_associate_oidc_session_stores_generated_id_under_sid_fingerprint(
 
 
 @pytest.mark.asyncio
-async def test_backchannel_logout_missing_sid_is_bad_request():
+async def test_backchannel_logout_missing_sid_is_unauthorized():
     with patch(
         "app.auth.services.auth_logout.validate_logout_token",
         new_callable=AsyncMock,
@@ -165,7 +167,7 @@ async def test_backchannel_logout_missing_sid_is_bad_request():
         with pytest.raises(HTTPException) as exc_info:
             await auth_logout.backchannel_logout(AsyncMock())
 
-    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 @pytest.mark.asyncio
@@ -193,16 +195,88 @@ async def test_validate_logout_token_success():
 
 
 @pytest.mark.asyncio
-async def test_validate_logout_token_missing_token_raises():
+@pytest.mark.parametrize(
+    "form_data", [{}, {"logout_token": ""}, {"logout_token": "  "}]
+)
+async def test_validate_logout_token_missing_token_raises(form_data):
     mock_request = AsyncMock()
-    mock_request.form = AsyncMock(return_value={})
+    mock_request.form = AsyncMock(return_value=form_data)
+    mock_client = MagicMock()
+    mock_client.fetch_jwk_set = AsyncMock()
 
     with patch(
-        "app.auth.services.auth_logout.oauth", new=MagicMock(verify=MagicMock())
+        "app.auth.services.auth_logout.oauth", new=MagicMock(verify=mock_client)
     ):
         with pytest.raises(HTTPException) as exc_info:
             await auth_logout.validate_logout_token(mock_request)
-    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+
+    assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
+    mock_client.fetch_jwk_set.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_validate_logout_token_jwk_fetch_http_error_is_service_unavailable(
+    monkeypatch,
+):
+    request = Request("GET", "https://verify.example/jwks")
+    response = Response(502, request=request)
+    mock_client = MagicMock()
+    mock_client.fetch_jwk_set = AsyncMock(
+        side_effect=HTTPStatusError(
+            "upstream failure", request=request, response=response
+        )
+    )
+    mock_request = AsyncMock()
+    mock_request.form = AsyncMock(return_value={"logout_token": "token123"})
+    monkeypatch.setattr(auth_logout, "_jwk_fetch_failure_until", 0.0, raising=False)
+
+    with patch(
+        "app.auth.services.auth_logout.oauth", new=MagicMock(verify=mock_client)
+    ):
+        for _ in range(2):
+            with pytest.raises(HTTPException) as exc_info:
+                await auth_logout.validate_logout_token(mock_request)
+            assert exc_info.value.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
+            assert (
+                exc_info.value.detail == "Unable to validate logout token at this time"
+            )
+
+    mock_client.fetch_jwk_set.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_validate_logout_token_jwk_fetch_timeout_is_gateway_timeout(monkeypatch):
+    mock_client = MagicMock()
+    mock_client.fetch_jwk_set = AsyncMock(side_effect=TimeoutException("timed out"))
+    mock_request = AsyncMock()
+    mock_request.form = AsyncMock(return_value={"logout_token": "token123"})
+    monkeypatch.setattr(auth_logout, "_jwk_fetch_failure_until", 0.0, raising=False)
+
+    with patch(
+        "app.auth.services.auth_logout.oauth", new=MagicMock(verify=mock_client)
+    ):
+        with pytest.raises(HTTPException) as exc_info:
+            await auth_logout.validate_logout_token(mock_request)
+
+    assert exc_info.value.status_code == status.HTTP_504_GATEWAY_TIMEOUT
+    assert exc_info.value.detail == "Unable to validate logout token at this time"
+
+
+@pytest.mark.asyncio
+async def test_fetch_logout_jwk_set_refreshes_after_cache_interval(monkeypatch):
+    mock_client = MagicMock()
+    mock_client.fetch_jwk_set = AsyncMock(return_value={"keys": [{"kid": "rotated"}]})
+    monkeypatch.setattr(
+        auth_logout,
+        "_jwk_set_last_refreshed_at",
+        time.monotonic() - auth_logout.JWK_SET_REFRESH_INTERVAL_SECONDS - 1,
+    )
+    monkeypatch.setattr(auth_logout, "_jwk_fetch_failure_until", 0.0)
+
+    jwk_set = await auth_logout._fetch_logout_jwk_set(mock_client)
+
+    assert jwk_set == {"keys": [{"kid": "rotated"}]}
+    mock_client.fetch_jwk_set.assert_awaited_once_with(force=True)
 
 
 @pytest.mark.asyncio
@@ -234,7 +308,7 @@ async def test_validate_logout_token_jose_error_raises():
     ):
         with pytest.raises(HTTPException) as exc_info:
             await auth_logout.validate_logout_token(mock_request)
-    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 def test_validate_logout_events_and_reject_nonce():
@@ -314,7 +388,7 @@ async def test_validate_logout_token_missing_events_raises():
     ):
         with pytest.raises(HTTPException) as exc_info:
             await auth_logout.validate_logout_token(mock_request)
-    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 @pytest.mark.asyncio
@@ -338,4 +412,4 @@ async def test_validate_logout_token_missing_jti_raises():
     ):
         with pytest.raises(HTTPException) as exc_info:
             await auth_logout.validate_logout_token(mock_request)
-    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.status_code == status.HTTP_401_UNAUTHORIZED

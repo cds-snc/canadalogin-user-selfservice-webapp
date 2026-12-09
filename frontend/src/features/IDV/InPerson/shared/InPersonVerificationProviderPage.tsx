@@ -10,7 +10,7 @@ import {
 
 import AccessibleNotice from "../../../../components/InfoBlocks/AccessibleNotice";
 import Loader from "../../../../components/Layout/Loading";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import ErrorSummaryWithFocus from "../../../../components/ErrorSummaryWithFocus/ErrorSummaryWithFocus";
@@ -23,12 +23,13 @@ import { path } from "../../../../utils/routeHelpers";
 import { useRelyingPartyInfo } from "../../../../hooks/useRelyingPartyInfo";
 import {
   identityDocumentsApi,
+  type IdentityDocument,
   type IdentityDocumentType,
 } from "../../api/identityDocumentsApi";
 import {
-  getDocumentHintKey,
-  getDocumentLabelKey,
-  SELECTABLE_DOCUMENT_TYPES,
+  getLocalizedHint,
+  getLocalizedName,
+  SERVICE_CANADA_ID_TYPES,
 } from "../../data/identityDocuments";
 import {
   getIdTypeRequiredMessage,
@@ -39,8 +40,6 @@ import {
   type VerificationProvider,
   useProviderConfig,
 } from "../hooks/useProviderConfig";
-import type { ApprovedDocumentValue } from "../../data/approvedDocuments";
-import { SERVICE_CANADA_CENTRE_DOCUMENTS } from "../service-canada/SelectIdPage";
 
 const ERROR_SUMMARY_ID = "in-person-verification-provider-error-summary";
 const ID_RADIOS_ID = "select-id-radios";
@@ -81,46 +80,54 @@ export default function InPersonVerificationProviderPage({
 
   const { relyingPartyName: rpName } = useRelyingPartyInfo();
 
-  const [selectedValue, setSelectedValue] = useState<
-    | Exclude<IdentityDocumentType, "noIds">
-    | Exclude<ApprovedDocumentValue, "noIds">
-    | ""
-  >("");
+  const [selectedValue, setSelectedValue] = useState<IdentityDocumentType | "">(
+    "",
+  );
+  const [documents, setDocuments] = useState<IdentityDocument[]>([]);
+  const [isFetchingDocuments, setIsFetchingDocuments] = useState(true);
   const [nonExpiredIdAnswer, setNonExpiredIdAnswer] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [summaryFocusTrigger, setSummaryFocusTrigger] = useState(0);
 
   const isCanadaPost = provider === "canada_post";
 
-  // Canada Post uses IdentityDocumentType from API
-  // Service Canada uses ApprovedDocumentValue from enum
-  const getIdTypeRadioOptions = () => {
-    if (isCanadaPost) {
-      return SELECTABLE_DOCUMENT_TYPES.map((documentType) => {
-        const hintKey = getDocumentHintKey(documentType);
-        return {
-          id: `radio-${documentType}`,
-          value: documentType,
-          label: t(getDocumentLabelKey(documentType)),
-          ...(hintKey ? { hint: t(hintKey) } : {}),
-          checked: selectedValue === documentType,
-        };
+  // Document types (and hints) come from the API, fetched once on this first page
+  useEffect(() => {
+    let cancelled = false;
+    identityDocumentsApi
+      .getIdentityDocuments()
+      .then((result) => {
+        if (!cancelled) {
+          setDocuments(result);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setHasError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsFetchingDocuments(false);
+        }
       });
-    }
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
-    // Service Canada
-    return SERVICE_CANADA_CENTRE_DOCUMENTS.map(
-      ({ idType, hintKey }: { idType: string; hintKey?: string }) => ({
-        id: `radio-${idType}`,
-        value: idType,
-        label: t(`${config.translationPrefix}.documents.${idType}.label`),
-        ...(hintKey ? { hint: t(hintKey) } : {}),
-        checked: selectedValue === idType,
-      }),
-    );
-  };
+  const getIdTypeRadioOptions = () =>
+    documents.map((document) => {
+      const hint = getLocalizedHint(document, currentLanguage);
+      return {
+        id: `radio-${document.key}`,
+        value: document.key,
+        label: getLocalizedName(document, currentLanguage),
+        ...(hint ? { hint } : {}),
+        checked: selectedValue === document.key,
+      };
+    });
 
   const nonExpiredIdRadioOptions = [
     {
@@ -162,48 +169,35 @@ export default function InPersonVerificationProviderPage({
       return;
     }
 
+    const selectedDocument = documents.find(
+      (document) => document.key === selectedValue,
+    );
+
     if (isCanadaPost) {
-      // Canada Post: Fetch document from API
-      const documentType = selectedValue as IdentityDocumentType;
-      setHasError(false);
-      setIsLoading(true);
-
-      try {
-        const documents = await identityDocumentsApi.getIdentityDocuments([
-          documentType,
-        ]);
-        const selectedDocument = documents.find(
-          (document) => document.key === documentType,
-        );
-
-        if (!selectedDocument || selectedDocument.options.length === 0) {
-          setHasError(true);
-          return;
-        }
-
-        const nextPage = selectedDocument.options.every(
-          (option) => option.requires_proof,
-        )
-          ? PAGES.idvCanadaPostProofOfAddressPage
-          : PAGES.idvCanadaPostIdDetailsPage;
-
-        navigate(path(nextPage, { language, journeyType }), {
-          state: { document: selectedDocument },
-        });
-      } catch {
+      if (!selectedDocument || selectedDocument.options.length === 0) {
         setHasError(true);
-      } finally {
-        setIsLoading(false);
+        return;
       }
+
+      setHasError(false);
+      const nextPage = selectedDocument.options.every(
+        (option) => option.requires_proof,
+      )
+        ? PAGES.idvCanadaPostProofOfAddressPage
+        : PAGES.idvCanadaPostIdDetailsPage;
+
+      navigate(path(nextPage, { language, journeyType }), {
+        state: { document: selectedDocument },
+      });
     } else {
       // Service Canada: Navigate directly with idType
       navigate(config.detailsPage, {
-        state: { idType: selectedValue },
+        state: { idType: SERVICE_CANADA_ID_TYPES[selectedValue] },
       });
     }
   };
 
-  if (isLoading) {
+  if (isFetchingDocuments) {
     return <Loader text={t(`${config.translationPrefix}.loading`)} />;
   }
 
@@ -313,9 +307,7 @@ export default function InPersonVerificationProviderPage({
               onGcdsChange={(event: CustomEvent<string>) => {
                 setSelectedValue(
                   (event.target as HTMLInputElement).value as
-                    | Exclude<IdentityDocumentType, "noIds">
-                    | Exclude<ApprovedDocumentValue, "noIds">
-                    | "",
+                    IdentityDocumentType | "",
                 );
               }}
             />

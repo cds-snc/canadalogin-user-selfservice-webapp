@@ -265,6 +265,11 @@ class Configuration(BaseSettings):
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/in-person-verification/last-email-sent"
 
     @property
+    def idv_data_store_in_person_verification_resend_email_endpoint(self) -> str:
+        """idv-data-store's endpoint for resending an existing in-person verification email."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/in-person-verification/resend-email"
+
+    @property
     def idv_data_store_online_verification_endpoint(self) -> str:
         """idv-data-store's endpoint for creating an online identity verification case."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-verifications/online"
@@ -278,6 +283,11 @@ class Configuration(BaseSettings):
     def idv_data_store_identity_documents_endpoint(self) -> str:
         """idv-data-store's endpoint for the approved identity documents catalog."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents"
+
+    @property
+    def idv_data_store_proof_of_residence_endpoint(self) -> str:
+        """idv-data-store's endpoint for the proof-of-residence credentials catalog."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents/proof-of-residence"
 
     def idv_data_store_online_session_endpoint(self, case_id: str) -> str:
         """idv-data-store's endpoint for reissuing an online verification session URL."""
