@@ -20,12 +20,14 @@ interface EmailUpdateSuccessProps {
   newEmailAddress: string;
   onBackToProfile: () => void | Promise<void>;
   onSignOut: (e: React.MouseEvent) => Promise<void>;
+  isMainLandmark?: boolean;
 }
 
 export default function EmailUpdateSuccess({
   newEmailAddress,
   onBackToProfile,
   onSignOut,
+  isMainLandmark = true,
 }: EmailUpdateSuccessProps) {
   const { language = "en" } = useParams<{ language?: string }>();
   const routeLanguage = language === "fr" ? "fr" : "en";
@@ -34,7 +36,7 @@ export default function EmailUpdateSuccess({
   const { t } = useTranslation("email");
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         <AccessibleNotice
           noticeRole="success"
@@ -50,6 +52,7 @@ export default function EmailUpdateSuccess({
 
         <GcdsHeading
           tag="h1"
+          tabIndex={-1}
           lang={language}
           marginBottom="300"
           marginTop="400"

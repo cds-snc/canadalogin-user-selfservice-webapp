@@ -1,9 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { useParams, useLocation, useNavigate } from "react-router";
 import EditLanguagePreferencePage from "../components/EditLanguagePreferencePage";
 import { useUser } from "../../../components/Providers/useUser";
+import { authService } from "../../../services/authService";
 
 // Mock all the dependencies
 const mockNavigate = vi.fn();
@@ -20,6 +21,18 @@ vi.mock("react-router", async () => {
 
 vi.mock("../../../components/Providers/useUser", () => ({
   useUser: vi.fn(),
+}));
+
+vi.mock("../../../services/authService", () => ({
+  authService: {
+    update_my_user_profile: vi.fn(),
+  },
+}));
+
+vi.mock("../../../utils/userProfileDispatch", () => ({
+  userProfileDispatch: () => ({
+    updateProfileSuccess: vi.fn(),
+  }),
 }));
 
 vi.mock("../../../components/Wizard/StepContent", () => ({
@@ -40,9 +53,13 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </div>
   ),
-  GcdsHeading: ({ children, tag = "h1" }) => {
+  GcdsHeading: ({ children, tag = "h1", ...props }) => {
     const Tag = tag;
-    return <Tag data-testid="gcds-heading">{children}</Tag>;
+    return (
+      <Tag data-testid="gcds-heading" {...props}>
+        {children}
+      </Tag>
+    );
   },
   GcdsText: ({ children }) => <div data-testid="gcds-text">{children}</div>,
   GcdsButton: ({ children, onGcdsClick, disabled, buttonRole }) => (
@@ -108,6 +125,7 @@ describe("EditLanguagePreferencePage Container", () => {
       state: {
         userProfile: {
           preferredLanguage: "en-ca",
+          id: "test-user",
           userName: "test-user",
         },
         relyingPartyInfo: {
@@ -136,5 +154,45 @@ describe("EditLanguagePreferencePage Container", () => {
   it("handles French language parameter", () => {
     setup("fr");
     expect(screen.getByTestId("step-content")).toBeInTheDocument();
+  });
+
+  it("moves focus to the confirmation heading after continuing", () => {
+    setup();
+    const mainLandmark = screen.getByRole("main");
+
+    fireEvent.click(screen.getByText("Continue"));
+
+    const confirmationHeading = screen.getByRole("heading", {
+      name: "Are you sure you want to update your language preference?",
+    });
+    expect(document.activeElement).toBe(confirmationHeading);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
+  });
+
+  it("moves focus to the success heading after confirming the update", async () => {
+    authService.update_my_user_profile.mockResolvedValue({
+      data: { id: "test-user", preferredLanguage: "en-ca" },
+    });
+    setup();
+    const mainLandmark = screen.getByRole("main");
+
+    fireEvent.click(screen.getByText("Continue"));
+    fireEvent.click(screen.getByText("Yes, update"));
+
+    const successHeading = await screen.findByRole("heading", {
+      name: "You may need to update your language preference other places",
+    });
+    expect(document.activeElement).toBe(successHeading);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
+  });
+
+  it("requests profile heading focus when returning to the profile", () => {
+    setup();
+
+    fireEvent.click(screen.getByText("Cancel"));
+
+    expect(mockNavigate).toHaveBeenCalledWith(expect.any(String), {
+      state: { focusPageHeading: true },
+    });
   });
 });

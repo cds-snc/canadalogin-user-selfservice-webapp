@@ -31,6 +31,7 @@ export default function ConfirmUpdate({
   onCancel,
   errorMessage,
   localLoading,
+  isMainLandmark = true,
 }: ProfileNameConfirmProps) {
   useEffect(() => {
     document.getElementById("profile-name-confirmation-heading")?.focus();
@@ -57,7 +58,7 @@ export default function ConfirmUpdate({
   ) : (
     <>
       <ErrorMessage errorMessage={errorMessage} />
-      <GcdsContainer role="main">
+      <GcdsContainer role={isMainLandmark ? "main" : undefined}>
         <GcdsGrid columns="1" gap="300">
           <GcdsHeading
             tag="h1"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import Loader from "../../../../components/Layout/Loading";
 import { useUser } from "../../../../components/Providers/useUser";
@@ -77,6 +77,7 @@ const PHONE_MFA_CHANGE_RATE_LIMIT_ERROR = "phone_mfa_change_rate_limit";
 export default function AddMFAPage() {
   const { language } = useParams();
   const { state } = useUser();
+  const mainRef = useRef<HTMLElement>(null);
 
   const [userPasswordValue, setUserPasswordValue] = useState("");
   const { t } = useTranslation(["security", "otp"]);
@@ -190,6 +191,12 @@ export default function AddMFAPage() {
     enabled: true,
     setErrorCode,
   });
+
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep, enrollmentLoading, validatePasswordLoading, passkeyLoading]);
 
   const [customErrorMessage, setCustomErrorMessage] = useState("");
   const [isMfaOtpMaxAttemptsReached, setIsMfaOtpMaxAttemptsReached] =
@@ -419,6 +426,7 @@ export default function AddMFAPage() {
               noticeType: "mfaAdded",
               phoneNumber: phoneFormData.formattedPhoneNumber,
               otpType: otpType,
+              focusManage2FAHeading: true,
             },
           });
         } else {
@@ -714,11 +722,16 @@ export default function AddMFAPage() {
       <PasswordVerification
         userPasswordValue={userPasswordValue}
         setUserPasswordValue={setUserPasswordValue}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         validatePassword={handleValidatePassword}
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
         parentPage={PAGES.addMFAPage}
+        isMainLandmark={false}
       />
     ),
     otpSelection: (
@@ -743,7 +756,12 @@ export default function AddMFAPage() {
           setWizardStep("verifyFIDO2Passkey");
         }}
         parentPage={PAGES.addMFAPage}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
+        isMainLandmark={false}
       />
     ),
     otpValidation: (
@@ -795,11 +813,16 @@ export default function AddMFAPage() {
         errorMessage={errorMessage}
         otpExpiry={otpSentResponse?.expiry}
         otpCreatedAt={otpSentResponse?.created}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         showTryAnotherWay={
           (userPhoneFactors && userPhoneFactors.length > 1) ||
           fido2Data.length > 0
         }
+        isMainLandmark={false}
       />
     ),
     verifyFIDO2Passkey: (
@@ -809,6 +832,7 @@ export default function AddMFAPage() {
         errorMessage={errorMessage}
         setErrorCode={setErrorCode}
         selectedPasskey={selected2FAPasskey}
+        isMainLandmark={false}
         onCallback={() => {
           setWizardStep("addMFANumber");
         }}
@@ -821,11 +845,16 @@ export default function AddMFAPage() {
     addMFANumber: (
       <AddMFAPhoneNumber
         onNext={handleMFAEnrollment}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         onChangePhoneForm={handlePhoneForm}
         phoneFormData={phoneFormData}
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
+        isMainLandmark={false}
       />
     ),
     addMFAValidation: (
@@ -851,7 +880,11 @@ export default function AddMFAPage() {
           });
           await verifyMFAOtp();
         }}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         requestNewOtpCode={async () => {
           trackEvent({
             event: GA_FORM_EVENTS.FORM_STEP_START,
@@ -888,6 +921,7 @@ export default function AddMFAPage() {
             }
           }
         }}
+        isMainLandmark={false}
       />
     ),
     addSecondMFA: (
@@ -903,6 +937,7 @@ export default function AddMFAPage() {
               noticeType: "mfaAdded",
               phoneNumber: phoneFormData.formattedPhoneNumber,
               otpType: otpType,
+              focusManage2FAHeading: true,
             },
           });
         }}
@@ -925,12 +960,14 @@ export default function AddMFAPage() {
   return enrollmentLoading || validatePasswordLoading || passkeyLoading ? (
     <Loader text={t("OtpSelection.loading")} />
   ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={errorCode}
-      errorMessage={errorMessage}
-      errorLinks={errorLinks}
-      language={language}
-    />
+    <main ref={mainRef}>
+      <StepContent
+        StepComponent={steps[wizardStep]}
+        errorCode={errorCode}
+        errorMessage={errorMessage}
+        errorLinks={errorLinks}
+        language={language}
+      />
+    </main>
   );
 }

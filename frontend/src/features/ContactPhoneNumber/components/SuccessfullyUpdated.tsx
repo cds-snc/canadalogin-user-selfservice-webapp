@@ -23,6 +23,7 @@ export default function SuccessfullyUpdated({
   onNext,
   onCancel,
   phoneFormData,
+  isMainLandmark = true,
 }: ContactPhoneSuccessProps) {
   const { language = "en" } = useParams<{ language: string }>();
   const routeLanguage = language === "fr" ? "fr" : "en";
@@ -62,7 +63,7 @@ export default function SuccessfullyUpdated({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         <AccessibleNotice
           noticeRole="success"
@@ -75,7 +76,7 @@ export default function SuccessfullyUpdated({
           </GcdsText>
         </AccessibleNotice>
 
-        <GcdsHeading marginBottom="150" tag="h1">
+        <GcdsHeading marginBottom="150" tag="h1" tabIndex={-1}>
           {t("SuccessfullyUpdatedContactPhoneNumber.updateOtherPlaces")}
         </GcdsHeading>
 

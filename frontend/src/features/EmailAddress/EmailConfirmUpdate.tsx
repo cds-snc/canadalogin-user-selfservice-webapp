@@ -19,12 +19,14 @@ interface EmailConfirmUpdateProps {
   formData: EmailFormData;
   onSubmit: () => Promise<void>;
   onCancel: () => void | Promise<void>;
+  isMainLandmark?: boolean;
 }
 
 export default function EmailConfirmUpdate({
   formData,
   onSubmit,
   onCancel,
+  isMainLandmark = true,
 }: EmailConfirmUpdateProps) {
   const { language = "en" } = useParams<{ language?: string }>();
   const { t } = useTranslation(["email", "common"]);
@@ -34,9 +36,9 @@ export default function EmailConfirmUpdate({
   }
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("EmailConfirmUpdate.title")}
         </GcdsHeading>
 

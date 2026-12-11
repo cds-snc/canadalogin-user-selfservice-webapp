@@ -121,6 +121,7 @@ vi.mock("@gcds-core/components-react", () => ({
 vi.mock("../../../../TransientOtp/components/OtpSelection", () => ({
   default: ({ onNext, onSelectFIDO2 }) => (
     <div data-testid="otp-selection">
+      <gcds-heading tabIndex={-1}>Select a verification method</gcds-heading>
       <button onClick={onNext} data-testid="otp-selection-next">
         Next
       </button>
@@ -284,6 +285,7 @@ vi.mock(
 vi.mock("../../../../TransientOtp/components/PasswordVerification", () => ({
   default: ({ validatePassword, onCancel }) => (
     <div data-testid="password-verification">
+      <gcds-heading tabIndex={-1}>Verify your password</gcds-heading>
       <button
         onClick={() => validatePassword && validatePassword("mock-password")}
         data-testid="password-verification-next"
@@ -432,6 +434,27 @@ describe("AddMFAPage Unit Tests", () => {
     deleteMFAPhoneNumberApi.deleteMFA = vi.fn().mockResolvedValue({
       success: true,
     });
+  });
+
+  it("keeps one main landmark and focuses the active step heading", async () => {
+    render(
+      <TestWrapper>
+        <AddMFAPage />
+      </TestWrapper>,
+    );
+    const mainLandmark = screen.getByRole("main");
+    expect(document.activeElement).toBe(
+      screen.getByText("Verify your password"),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("password-verification-next"));
+    });
+
+    const otpHeading = await screen.findByText("Select a verification method");
+    expect(document.activeElement).toBe(otpHeading);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
   });
 
   it("allows passkey-only users to stay on add phone page", async () => {

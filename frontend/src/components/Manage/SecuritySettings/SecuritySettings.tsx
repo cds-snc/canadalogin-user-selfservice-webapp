@@ -1,4 +1,5 @@
-import { useParams } from "react-router";
+import { useEffect } from "react";
+import { useLocation, useParams } from "react-router";
 import { format } from "date-fns";
 import { enCA, frCA } from "date-fns/locale";
 import {
@@ -16,6 +17,13 @@ import EnabledBadge from "../../Badges/EnabledBadge";
 
 export default function SecuritySettings() {
   const { language } = useParams();
+  const location = useLocation();
+  const shouldFocusHeading = Boolean(
+    (
+      location.state as
+        { focusSecuritySettingsHeading?: boolean } | null | undefined
+    )?.focusSecuritySettingsHeading,
+  );
 
   const { t } = useTranslation("security");
   const { state } = useUser();
@@ -35,9 +43,21 @@ export default function SecuritySettings() {
     language,
   });
 
+  useEffect(() => {
+    if (shouldFocusHeading) {
+      document.getElementById("security-settings-page-heading")?.focus();
+    }
+  }, [shouldFocusHeading]);
+
   return (
     <GcdsContainer role="main">
-      <GcdsHeading tag="h1">{t("SecuritySettings.title")}</GcdsHeading>
+      <GcdsHeading
+        tag="h1"
+        id="security-settings-page-heading"
+        tabIndex={shouldFocusHeading ? -1 : undefined}
+      >
+        {t("SecuritySettings.title")}
+      </GcdsHeading>
       <GcdsHeading tag="h2">{t("SecuritySettings.howYouSignIn")}</GcdsHeading>
       <GcdsText>{t("SecuritySettings.keepInfoUpdated")}</GcdsText>
       <GcdsContainer className="sectionCard">

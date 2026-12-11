@@ -38,6 +38,7 @@ interface EmailOtpValidationProps {
   resetAttempts?: () => void;
   otpExpiry?: string | null;
   otpCreatedAt?: string | null;
+  isMainLandmark?: boolean;
 }
 
 export default function EmailOtpValidation({
@@ -56,6 +57,7 @@ export default function EmailOtpValidation({
   resetAttempts,
   otpExpiry = null,
   otpCreatedAt = null,
+  isMainLandmark = true,
 }: EmailOtpValidationProps) {
   const { language } = useParams();
   const { t } = useTranslation(["email", "verification", "common"]);
@@ -138,7 +140,7 @@ export default function EmailOtpValidation({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         {showResendSuccessNotice ? (
           <AccessibleNotice
@@ -157,7 +159,7 @@ export default function EmailOtpValidation({
           </AccessibleNotice>
         ) : null}
 
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("EmailOtpValidation.title")}
         </GcdsHeading>
 

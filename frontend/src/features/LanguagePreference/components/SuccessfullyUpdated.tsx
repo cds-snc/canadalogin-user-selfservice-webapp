@@ -77,10 +77,9 @@ export default function SuccessfullyUpdated({
     ] || languageFormData.updatedPreferredLanguage;
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer>
       <GcdsGrid columns="1" gap="300">
         <AccessibleNotice
-          focusOnMount
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("SuccessfullyUpdatedLanguage.successTitle")}
@@ -91,7 +90,11 @@ export default function SuccessfullyUpdated({
           </GcdsText>
         </AccessibleNotice>
 
-        <GcdsHeading tag="h1">
+        <GcdsHeading
+          tag="h1"
+          id="language-preference-step-heading"
+          tabIndex={-1}
+        >
           {t("SuccessfullyUpdatedLanguage.updateOtherPlaces")}
         </GcdsHeading>
 

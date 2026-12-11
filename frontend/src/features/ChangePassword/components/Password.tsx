@@ -38,6 +38,7 @@ interface PasswordProps {
   setErrorCode: (errorCode: string) => void;
   errorMessage?: string;
   setLocalLoading: (isLoading: boolean) => void;
+  isMainLandmark?: boolean;
 }
 
 function getApiErrorMessage(error: unknown): string | undefined {
@@ -56,6 +57,7 @@ export default function Password({
   setErrorCode,
   errorMessage,
   setLocalLoading,
+  isMainLandmark = true,
 }: PasswordProps) {
   const { language } = useParams<{ language: string }>();
   const { t } = useTranslation(["password", "common"]);
@@ -150,7 +152,7 @@ export default function Password({
   ];
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <AccessibleNotice
         focusOnMount
         noticeRole="success"
@@ -160,7 +162,7 @@ export default function Password({
         <GcdsText>{t("Password.otpVerifiedNoticeBody")}</GcdsText>
       </AccessibleNotice>
 
-      <GcdsHeading tag="h1" lang={language}>
+      <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
         {t("Password.enterNewPassword")}
       </GcdsHeading>
 
@@ -231,7 +233,9 @@ export default function Password({
               style={{ width: "fit-content" }}
               onGcdsClick={(ev) => {
                 ev.preventDefault();
-                navigate(backToSecuritySettingsPage);
+                navigate(backToSecuritySettingsPage, {
+                  state: { focusSecuritySettingsHeading: true },
+                });
               }}
             >
               {t("Button.cancel", { ns: "common" })}

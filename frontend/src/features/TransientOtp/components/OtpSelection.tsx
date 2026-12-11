@@ -55,6 +55,7 @@ interface OtpSelectionProps {
   onSelectFIDO2?: (passkey: Fido2Credential) => void;
   parentPage: string;
   onCancel: () => void;
+  isMainLandmark?: boolean;
 }
 
 function getLastFourDigits(value?: string | null) {
@@ -87,6 +88,7 @@ export default function OtpSelection({
   onSelectFIDO2,
   parentPage,
   onCancel,
+  isMainLandmark = true,
 }: OtpSelectionProps) {
   const { language } = useParams<{ language?: "en" | "fr" }>();
 
@@ -137,9 +139,9 @@ export default function OtpSelection({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsContainer className="gcds-gap">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("TransientOtpSelection.title")}
         </GcdsHeading>
         <GcdsText>
