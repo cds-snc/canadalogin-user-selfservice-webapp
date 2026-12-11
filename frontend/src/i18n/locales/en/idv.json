@@ -305,7 +305,7 @@
     "learnMoreLink": "Learn more about provincial verfication"
   },
   "ProvincialVerificationConnected": {
-    "pageTitle": "Prove your identity",
+    "pageTitle": "Verify your identity",
     "heading": "Your CanadaLogin account is now connected to your BC Service Card",
     "body": "Continue to confirm your verified identity details.",
     "continueButton": "Continue"
@@ -324,7 +324,7 @@
     "backButton": "Back"
   },
   "OnlineVerificationInfo": {
-    "pageTitle": "Prove your identity",
+    "pageTitle": "Verify your identity",
     "heading": "Get ready for self-photo and ID check",
     "followSteps": "Follow the steps to complete the process",
     "step1": "Use your phone camera and allow the camera permission when asked.",
@@ -400,8 +400,8 @@
     "headingWithRpName": "{{rpName}} needs you to verify your identity",
     "headingWithoutRpName": "Verify your identity when you’re ready",
     "noticeTitle": "Get access to more services",
-    "noticeDescription": "Verify your identity to secure your CanadaLogin, make recovery easier, and access more Government of Canada services.",
-    "noticeCta": "Verify your identity",
+    "noticeDescription": "Complete identity proofing to secure your CanadaLogin, make recovery easier, and access more Government of Canada services.",
+    "noticeCta": "Complete identity proofing",
     "accessRPServicePortalTitle": "You need to verify your identity to access {{rpServicePortal}}.",
     "accessRPServicePortalText": "Whether you need to find your ID, renew it or take a break, you can sign out and verify your identity when you sign back in.",
     "listOfAcceptableIds": "List of acceptable IDs",
@@ -453,7 +453,7 @@
     "moreInfoBody": "You're almost done. Confirm and save your details to CanadaLogin, then share the requested information with {{appName}} to get access."
   },
   "PartnerLinkSuccess": {
-    "pageTitle": "Prove your identity",
+    "pageTitle": "Verify your identity",
     "heading": "Your CanadaLogin account is now connected to your {{partnerName}}",
     "noticeTitle": "You can also use your {{partnerName}} to sign in",
     "noticeText": "We've linked your account sign in methods so you can now use your {{partnerName}} to sign in or recover your account in addition to your selected sign in method.",
