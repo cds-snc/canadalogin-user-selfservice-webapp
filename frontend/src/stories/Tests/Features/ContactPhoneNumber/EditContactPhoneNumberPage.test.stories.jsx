@@ -8,6 +8,18 @@ import {
 import { buildTestCase, TestTemplate } from "../../utils/functions.tsx";
 const FUTURE_OTP_EXPIRY = new Date(Date.now() + 60_000).toISOString();
 
+function dispatchPhoneInput(gcdsInput, input, value) {
+  input.value = value;
+  gcdsInput.value = value;
+  gcdsInput.dispatchEvent(
+    new CustomEvent("gcdsInput", {
+      bubbles: true,
+      composed: true,
+      detail: { value },
+    }),
+  );
+}
+
 export default {
   title:
     "GC Sign In/Tests/Features/ContactPhoneNumber/Edit Contact Phone Number Page",
@@ -142,7 +154,8 @@ export const EditContactPhoneNumber = (() => {
 
           if (phoneInput) {
             // Direct typing without clearing, following AddMFAPage pattern
-            await userEvent.type(phoneInput, "5551234567");
+            await userEvent.type(phoneInput, "6135551234");
+            dispatchPhoneInput(phoneInputHost, phoneInput, "6135551234");
           }
 
           // Find the SMS/Voice radio group and select SMS

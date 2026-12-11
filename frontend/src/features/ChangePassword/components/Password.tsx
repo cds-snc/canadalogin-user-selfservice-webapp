@@ -116,6 +116,14 @@ export default function Password({
   const completePasswordUpdate = async () => {
     try {
       setErrorCode("");
+      if (!password) {
+        setErrorCode("passwordRequired");
+        return;
+      }
+      if (password.length < passwordPolicy.min) {
+        setErrorCode("passwordMinLength");
+        return;
+      }
       if (isExamplePasswordUsed(password)) {
         setErrorCode("example_password_used");
         return;
@@ -183,7 +191,7 @@ export default function Password({
         <GcdsText>{t("Password.safetyTipsContent")}</GcdsText>
       </GcdsDetails>
 
-      <form onSubmit={onSubmitHandler}>
+      <form noValidate onSubmit={onSubmitHandler}>
         <GcdsContainer>
           <GcdsInput
             inputId="input-password"
@@ -221,7 +229,6 @@ export default function Password({
 
           <GcdsGrid columns="max-content max-content" gap="200">
             <SubmitButton
-              disabled={password.length < passwordPolicy.min}
               style={{ width: "fit-content" }}
               currentLang={language ?? "en"}
             ></SubmitButton>

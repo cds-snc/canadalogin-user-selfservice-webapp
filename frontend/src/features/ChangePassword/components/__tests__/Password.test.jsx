@@ -312,15 +312,19 @@ describe("Password Component", () => {
       });
     });
 
-    it("disables submit button for short passwords", async () => {
-      renderComponent();
+    it("allows submit for short passwords and reports the validation error", async () => {
+      const setErrorCode = vi.fn();
+      renderComponent({ setErrorCode });
 
       const passwordInput = screen.getByTestId("password-input");
       const submitButton = screen.getByTestId("submit-button");
 
       fireEvent.change(passwordInput, { target: { value: "short" } });
 
-      expect(submitButton).toBeDisabled();
+      expect(submitButton).not.toBeDisabled();
+      fireEvent.click(submitButton);
+
+      expect(setErrorCode).toHaveBeenLastCalledWith("passwordMinLength");
     });
   });
 
@@ -404,14 +408,17 @@ describe("Password Component", () => {
     });
 
     it("handles empty password gracefully", async () => {
-      renderComponent();
+      const setErrorCode = vi.fn();
+      renderComponent({ setErrorCode });
 
       const passwordInput = screen.getByTestId("password-input");
       const submitButton = screen.getByTestId("submit-button");
 
       fireEvent.change(passwordInput, { target: { value: "" } });
 
-      expect(submitButton).toBeDisabled();
+      expect(submitButton).not.toBeDisabled();
+      fireEvent.click(submitButton);
+      expect(setErrorCode).toHaveBeenLastCalledWith("passwordRequired");
       expect(screen.getByText("0")).toBeInTheDocument();
     });
 

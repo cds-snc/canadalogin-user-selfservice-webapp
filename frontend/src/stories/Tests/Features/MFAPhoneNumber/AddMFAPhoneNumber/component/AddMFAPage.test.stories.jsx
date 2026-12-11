@@ -1,3 +1,4 @@
+import { act } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   AVAILABLE_LANGUAGES,
@@ -7,6 +8,20 @@ import {
 } from "../../../../../../utils/constants";
 import { buildTestCase, TestTemplate } from "../../../../utils/functions.tsx";
 const FUTURE_OTP_EXPIRY = new Date(Date.now() + 60_000).toISOString();
+
+async function dispatchPhoneInput(gcdsInput, input, value) {
+  await act(async () => {
+    input.value = value;
+    gcdsInput.value = value;
+    gcdsInput.dispatchEvent(
+      new CustomEvent("gcdsInput", {
+        bubbles: true,
+        composed: true,
+        detail: { value },
+      }),
+    );
+  });
+}
 
 export default {
   title:
@@ -645,7 +660,8 @@ export const CompleteAddMFAFlowSMS = (() => {
           phoneInputHost?.shadowRoot?.querySelector("input");
         if (phoneInput) {
           // Clear existing value and type new phone number
-          await userEvent.type(phoneInput, "5559998888");
+          await userEvent.type(phoneInput, "6135551234");
+          await dispatchPhoneInput(phoneInputHost, phoneInput, "6135551234");
         }
       });
 
@@ -1290,7 +1306,8 @@ export const UseDifferentPhoneNumber = (() => {
           phoneInputHost?.shadowRoot?.querySelector("input");
         if (phoneInput) {
           // Clear existing value and type new phone number
-          await userEvent.type(phoneInput, "5559998888");
+          await userEvent.type(phoneInput, "6135551234");
+          await dispatchPhoneInput(phoneInputHost, phoneInput, "6135551234");
         }
       });
 

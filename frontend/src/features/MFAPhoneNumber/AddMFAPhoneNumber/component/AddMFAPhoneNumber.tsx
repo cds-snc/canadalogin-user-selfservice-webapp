@@ -121,6 +121,18 @@ export default function AddMFAPhoneNumber({
       ? `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainFR}/utilisateurs/confidentialite/`
       : `${EXTERNAL_NAVIGATION_LINKS.CanadaLoginWebsiteProdDomainEN}/users/privacy/`;
 
+  const validatePhoneNumber = () => {
+    if (!phoneFormData.phoneNumber) {
+      setErrorCode("phoneRequired");
+      return false;
+    }
+    if (!phoneNumberValid) {
+      setErrorCode("invalidPhoneNumber");
+      return false;
+    }
+    return true;
+  };
+
   const doSubmit = async () => {
     try {
       setErrorCode("");
@@ -135,7 +147,7 @@ export default function AddMFAPhoneNumber({
 
   const onSubmitHandler: React.FormEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
-    if (!phoneNumberValid || !phoneFormData.phoneNumber) {
+    if (!validatePhoneNumber()) {
       return;
     }
     void doSubmit();
@@ -220,10 +232,12 @@ export default function AddMFAPhoneNumber({
 
       <GcdsGrid columns="max-content max-content" gap="200">
         <SubmitButton
-          disabled={!phoneNumberValid || !phoneFormData.phoneNumber}
           style={{ width: "fit-content" }}
           onGcdsClick={(ev) => {
             ev.preventDefault();
+            if (!validatePhoneNumber()) {
+              return;
+            }
             void doSubmit();
           }}
           currentLang={language ?? "en"}
