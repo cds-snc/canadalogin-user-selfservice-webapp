@@ -396,6 +396,12 @@
     "errorNoticeTitle": "Your identity could not be verified",
     "errorNoticeDescription": "You will need to try again with another method"
   },
+  "SourceProviderNames": {
+    "bluink": "Self-photo and ID check",
+    "canadaPost": "Canada Post",
+    "serviceCanada": "Service Canada",
+    "provincialVerification": "Provincial Verification"
+  },
   "CompleteIdentityProofing": {
     "headingWithRpName": "{{rpName}} needs you to verify your identity",
     "headingWithoutRpName": "Verify your identity when you’re ready",
@@ -440,7 +446,8 @@
     "communication": "Communication",
     "confirmAndContinue": "Continue",
     "successNoticeTitle": "Success",
-    "successNoticeDescription": "You verified your identity with [proofing method].",
+    "successNoticeDescription": "You verified your identity with {{proofingMethod}}.",
+    "unknownProofingMethod": "your selected method",
     "successNoticeTitleWithoutRp": "Your CanadaLogin has succesfully saved your changes",
     "successNoticeDescriptionWithoutRp": "Continue with accessing the service",
     "verifiedBadgeText": "Proven January 27, 2026"

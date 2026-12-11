@@ -402,7 +402,8 @@
     "communication": "Communication",
     "confirmAndContinue": "Continuer",
     "successNoticeTitle": "Opération réussie",
-    "successNoticeDescription": "Vous avez confirmé votre identité avec [méthode de confirmation].",
+    "successNoticeDescription": "Vous avez confirmé votre identité avec {{proofingMethod}}.",
+    "unknownProofingMethod": "la méthode sélectionnée",
     "successNoticeTitleWithoutRp": "Your CanadaLogin has succesfully saved your changes",
     "successNoticeDescriptionWithoutRp": "Continue with accessing the service",
     "verifiedBadgeText": "Identité confirmée le 27 janvier 2026"
