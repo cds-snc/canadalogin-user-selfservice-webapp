@@ -75,7 +75,11 @@ vi.mock("../api/identityVerificationApi", async () => {
 
 vi.mock("@gcds-core/components-react", () => ({
   GcdsContainer: ({ children }) => <div>{children}</div>,
-  GcdsGrid: ({ children }) => <div>{children}</div>,
+  GcdsGrid: ({ children, columns, columnsDesktop }) => (
+    <div data-columns={columns} data-columns-desktop={columnsDesktop}>
+      {children}
+    </div>
+  ),
   GcdsText: ({ children }) => <p>{children}</p>,
   GcdsHeading: ({ children, tag }) => {
     const Tag = tag ?? "h2";
@@ -204,6 +208,21 @@ describe("OnlineVerificationInfo", () => {
     );
   });
 
+  it("uses a single mobile column and two desktop columns for the action buttons", () => {
+    render(<OnlineVerificationInfo />);
+
+    const continueButton = screen.getByTestId("continue-button");
+    const backButton = screen.getByTestId("back-button");
+    const grid = continueButton.parentElement;
+
+    expect(grid).toContainElement(backButton);
+    expect(grid).toHaveAttribute("data-columns", "1fr");
+    expect(grid).toHaveAttribute(
+      "data-columns-desktop",
+      "max-content max-content",
+    );
+  });
+
   it("calls navigate(-1) when Back button is clicked", () => {
     render(<OnlineVerificationInfo />);
 
@@ -263,6 +282,18 @@ describe("OnlineVerificationInfo", () => {
 
     expect(screen.getByTestId("gcds-notice")).toBeInTheDocument();
     expect(screen.getByText("For more information")).toBeInTheDocument();
+  });
+
+  it("renders the more information notice before the action buttons", () => {
+    render(<OnlineVerificationInfo />);
+
+    const notice = screen.getByTestId("gcds-notice");
+    const continueButton = screen.getByTestId("continue-button");
+
+    expect(
+      notice.compareDocumentPosition(continueButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("renders the learn more link in the notice", () => {
