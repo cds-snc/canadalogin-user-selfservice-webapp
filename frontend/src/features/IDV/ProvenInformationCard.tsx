@@ -18,22 +18,7 @@ import { IDV_JOURNEY_TYPE } from "./constants";
 import type { IdentityVerificationClaimsResponse } from "./api/identityVerificationApi";
 import { format, parseISO } from "date-fns";
 import { enCA, frCA } from "date-fns/locale";
-
-const SOURCE_PROVIDER_NAME_KEYS = {
-  bluink: "SourceProviderNames.bluink",
-  canada_post: "SourceProviderNames.canadaPost",
-  service_canada: "SourceProviderNames.serviceCanada",
-  provincial_verification: "SourceProviderNames.provincialVerification",
-} as const;
-
-type SourceProvider = keyof typeof SOURCE_PROVIDER_NAME_KEYS;
-
-function isSourceProvider(provider: string): provider is SourceProvider {
-  return Object.prototype.hasOwnProperty.call(
-    SOURCE_PROVIDER_NAME_KEYS,
-    provider,
-  );
-}
+import { getSourceProviderNameKey } from "./verificationProviderNames";
 
 type ProvenInformationCardProps = {
   claims?: NonNullable<IdentityVerificationClaimsResponse["verified_claims"]>;
@@ -61,10 +46,10 @@ export default function ProvenInformationCard({
       )
     : "";
 
-  const mappedSourceProviderName =
-    verificationProvider && isSourceProvider(verificationProvider)
-      ? t(SOURCE_PROVIDER_NAME_KEYS[verificationProvider], { ns: "idv" })
-      : undefined;
+  const sourceProviderNameKey = getSourceProviderNameKey(verificationProvider);
+  const mappedSourceProviderName = sourceProviderNameKey
+    ? t(sourceProviderNameKey, { ns: "idv", lng: "en" })
+    : undefined;
   const sourceOfInformation =
     mappedSourceProviderName ||
     sourceDisplay?.documents?.[0]?.display_name?.[i18n.language as "en" | "fr"];

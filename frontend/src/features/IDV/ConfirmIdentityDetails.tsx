@@ -22,6 +22,7 @@ import {
   type IdentityVerificationClaimsResponse,
 } from "../../features/IDV/api/identityVerificationApi";
 import VerifiedBadge from "../../components/Badges/VerifiedBadge";
+import { getSourceProviderNameKey } from "./verificationProviderNames";
 
 export default function ConfirmIdentityDetails() {
   const navigate = useNavigate();
@@ -49,6 +50,12 @@ export default function ConfirmIdentityDetails() {
   const successNoticeDescriptionKey = hasRelyingParty
     ? "ConfirmIdentityDetails.successNoticeDescription"
     : "ConfirmIdentityDetails.successNoticeDescriptionWithoutRp";
+  const sourceProviderNameKey = getSourceProviderNameKey(
+    identityVerificationClaims?.verification_provider,
+  );
+  const proofingMethod = sourceProviderNameKey
+    ? t(sourceProviderNameKey, { ns: "idv", lng: "en" })
+    : t("ConfirmIdentityDetails.unknownProofingMethod");
 
   const redirectToRelyingParty = async () => {
     try {
@@ -97,7 +104,10 @@ export default function ConfirmIdentityDetails() {
             noticeTitle={t(successNoticeTitleKey)}
           >
             <GcdsText>
-              {t(successNoticeDescriptionKey, { appName: relyingPartyName })}
+              {t(successNoticeDescriptionKey, {
+                appName: relyingPartyName,
+                proofingMethod,
+              })}
             </GcdsText>
           </AccessibleNotice>
         </GcdsContainer>

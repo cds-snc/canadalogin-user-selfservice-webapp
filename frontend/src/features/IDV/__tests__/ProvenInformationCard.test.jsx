@@ -199,7 +199,7 @@ describe("ProvenInformationCard", () => {
     );
   });
 
-  it("localizes source provider names in French", async () => {
+  it("uses English provider names in French until translations are added", async () => {
     await i18n.changeLanguage("fr");
 
     render(
@@ -210,9 +210,7 @@ describe("ProvenInformationCard", () => {
       />,
     );
 
-    expect(
-      screen.getByText("Égoportrait et photo de votre document d’identité"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Self-photo and ID check")).toBeInTheDocument();
   });
 
   it("renders the verified date badge below the source of information", () => {

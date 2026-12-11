@@ -29,6 +29,7 @@ vi.mock("../api/identityVerificationApi", () => ({
   identityVerificationApi: {
     getClaims: vi.fn().mockResolvedValue({
       status: "verified",
+      verification_provider: "bluink",
       verified_claims: {
         verification: {
           time: "2026-01-27T00:00:00Z",
@@ -154,22 +155,24 @@ describe("ConfirmIdentityDetails", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the existing RP success notice when RP details are available", () => {
+  it("shows the existing RP success notice with the mapped method", async () => {
     render(<ConfirmIdentityDetails />);
 
     expect(screen.getByText("Success")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "You verified your identity with Self-photo and ID check.",
-      ),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "You verified your identity with Self-photo and ID check.",
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
-  it("names the Bluink verification method in the success notice", async () => {
+  it("uses other mapped provider names in the success notice", async () => {
     identityVerificationApi.getClaims.mockResolvedValueOnce({
       status: "verified",
       verification_method: "online",
-      verification_provider: "bluink",
+      verification_provider: "canada_post",
       source_display: null,
       verified_claims: {
         verification: {
@@ -182,9 +185,7 @@ describe("ConfirmIdentityDetails", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText(
-          "You verified your identity with Self-photo and ID check.",
-        ),
+        screen.getByText("You verified your identity with Canada Post."),
       ).toBeInTheDocument();
     });
   });

@@ -446,7 +446,8 @@
     "communication": "Communication",
     "confirmAndContinue": "Continue",
     "successNoticeTitle": "Success",
-    "successNoticeDescription": "You verified your identity with Self-photo and ID check.",
+    "successNoticeDescription": "You verified your identity with {{proofingMethod}}.",
+    "unknownProofingMethod": "your selected method",
     "successNoticeTitleWithoutRp": "Your CanadaLogin has succesfully saved your changes",
     "successNoticeDescriptionWithoutRp": "Continue with accessing the service",
     "verifiedBadgeText": "Proven January 27, 2026"
