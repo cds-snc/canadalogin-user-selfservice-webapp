@@ -186,6 +186,17 @@ describe("ProfileHome", () => {
     ).toBeInTheDocument();
   });
 
+  it("focuses the page title when returning from language preferences", () => {
+    mockIdvFeatureAccess = false;
+    mockLocationState = { focusPageHeading: true };
+
+    render(<ProfileHome />);
+
+    expect(
+      screen.getByRole("heading", { name: "Personal information" }),
+    ).toHaveFocus();
+  });
+
   it("renders the Contact information section", () => {
     render(<ProfileHome />);
     expect(

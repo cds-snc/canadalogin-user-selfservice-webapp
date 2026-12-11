@@ -36,7 +36,7 @@ function PageHeader({ language }: PageHeaderProps) {
   const { t } = useTranslation("phone");
   return (
     <>
-      <GcdsHeading tag="h1" lang={language}>
+      <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
         {t("EnterNewPhoneNumber.title")}
       </GcdsHeading>
       <GcdsText>{t("EnterNewPhoneNumber.description")}</GcdsText>
@@ -132,6 +132,7 @@ export default function EnterPhoneNumber({
   phoneFormData,
   errorMessage,
   setErrorCode,
+  isMainLandmark = true,
 }: ContactPhoneStepProps) {
   const { language = "en" } = useParams<{ language: string }>();
   const { t } = useTranslation(["phone", "security", "common"]);
@@ -162,7 +163,7 @@ export default function EnterPhoneNumber({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="150">
         <section>
           <PageHeader language={language} />

@@ -39,6 +39,7 @@ export type ProfileNameEditProps = {
   givenNameErrorMessage?: string;
   familyNameErrorMessage?: string;
   setErrorCode?: ProfileNameErrorCodeSetter;
+  isMainLandmark?: boolean;
 };
 
 export type ProfileNameConfirmProps = {
@@ -49,11 +50,13 @@ export type ProfileNameConfirmProps = {
   errorMessage?: string;
   setErrorCode?: ProfileNameErrorCodeSetter;
   localLoading?: boolean;
+  isMainLandmark?: boolean;
 };
 
 export type ProfileNameSuccessProps = {
   nameFormData?: ProfileNameFormData | null;
   onBackToProfile: ProfileNameAsyncAction;
+  isMainLandmark?: boolean;
 };
 
 export type ProfileNameViewProps = {

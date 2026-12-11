@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 import { useUser } from "../../../../components/Providers/useUser";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { path } from "../../../../utils/routeHelpers";
 import {
   INVALID_OTP_ERROR_CODES,
@@ -59,6 +59,7 @@ export default function AddFIDO2PasskeyPage({
   const { language } = useParams();
   const { state } = useUser();
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
   const [wizardStep, setWizardStep] = useState(step ?? "passwordVerification");
   const [errorCode, setErrorCode] = useState("");
   const [customErrorMessage, setCustomErrorMessage] = useState("");
@@ -282,6 +283,7 @@ export default function AddFIDO2PasskeyPage({
           state: {
             noticeType: NOTICE_TYPES.passkeyAdded,
             passkeyName: deviceName.trim(),
+            focusManage2FAHeading: true,
           },
         });
       } else {
@@ -373,11 +375,16 @@ export default function AddFIDO2PasskeyPage({
       <PasswordVerification
         userPasswordValue={userPasswordValue}
         setUserPasswordValue={setUserPasswordValue}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         validatePassword={handleValidatePassword}
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
         parentPage={PAGES.addFIDO2PasskeyPage}
+        isMainLandmark={false}
       />
     ),
     otpSelection: (
@@ -406,7 +413,12 @@ export default function AddFIDO2PasskeyPage({
           setWizardStep("verifyFIDO2Passkey");
         }}
         parentPage={PAGES.addFIDO2PasskeyPage}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
+        isMainLandmark={false}
       />
     ),
     otpValidation: (
@@ -442,8 +454,13 @@ export default function AddFIDO2PasskeyPage({
         errorMessage={errorMessage}
         otpExpiry={otpSentResponse?.expiry}
         otpCreatedAt={otpSentResponse?.created}
-        onCancel={() => navigate(backToManage2FAVerificationsPage)}
+        onCancel={() =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         showTryAnotherWay={userPhoneFactors && userPhoneFactors.length > 1}
+        isMainLandmark={false}
       />
     ),
     verifyFIDO2Passkey: (
@@ -453,6 +470,7 @@ export default function AddFIDO2PasskeyPage({
         errorMessage={errorMessage}
         setErrorCode={setErrorCode}
         selectedPasskey={selected2FAPasskey}
+        isMainLandmark={false}
         onCallback={() => {
           trackEvent({
             event: GA_FORM_EVENTS.FORM_SUBMIT_COMPLETE,
@@ -480,9 +498,14 @@ export default function AddFIDO2PasskeyPage({
     addFIDO2Passkey: (
       <AddFIDO2Passkey
         errorMessage={errorMessage}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () =>
+          navigate(backToManage2FAVerificationsPage, {
+            state: { focusManage2FAHeading: true },
+          })
+        }
         onRegister={handleGetAttestationOptions}
         registrationLoading={registrationLoading}
+        isMainLandmark={false}
       />
     ),
     addFIDO2PasskeyNickname: (
@@ -492,6 +515,7 @@ export default function AddFIDO2PasskeyPage({
         onSubmit={handleSubmitAttestation}
         registrationLoading={registrationLoading}
         initialNickname={authenticatorDescription}
+        isMainLandmark={false}
       />
     ),
   };
@@ -502,14 +526,22 @@ export default function AddFIDO2PasskeyPage({
     passkeyLoading ||
     registrationLoading;
 
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep, isLoading]);
+
   return isLoading ? (
     <Loader text={t("OtpSelection.loading")} />
   ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={errorCode}
-      errorMessage={errorMessage}
-      language={language}
-    />
+    <main ref={mainRef}>
+      <StepContent
+        StepComponent={steps[wizardStep]}
+        errorCode={errorCode}
+        errorMessage={errorMessage}
+        language={language}
+      />
+    </main>
   );
 }
