@@ -159,8 +159,34 @@ describe("ConfirmIdentityDetails", () => {
 
     expect(screen.getByText("Success")).toBeInTheDocument();
     expect(
-      screen.getByText(/^You verified your identity with .+\.$/),
+      screen.getByText(
+        "You verified your identity with Self-photo and ID check.",
+      ),
     ).toBeInTheDocument();
+  });
+
+  it("names the Bluink verification method in the success notice", async () => {
+    identityVerificationApi.getClaims.mockResolvedValueOnce({
+      status: "verified",
+      verification_method: "online",
+      verification_provider: "bluink",
+      source_display: null,
+      verified_claims: {
+        verification: {
+          time: "2026-01-27T00:00:00Z",
+        },
+      },
+    });
+
+    render(<ConfirmIdentityDetails />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "You verified your identity with Self-photo and ID check.",
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it("shows the new no-RP success notice when RP details are missing", () => {

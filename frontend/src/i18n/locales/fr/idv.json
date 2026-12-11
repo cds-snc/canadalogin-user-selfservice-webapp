@@ -358,6 +358,12 @@
     "errorNoticeTitle": "Nous n’avons pas pu vérifier votre identité",
     "errorNoticeDescription": "Vous devrez essayer à nouveau à l’aide d’une autre méthode"
   },
+  "SourceProviderNames": {
+    "bluink": "Égoportrait et photo de votre document d’identité",
+    "canadaPost": "Postes Canada",
+    "serviceCanada": "Service Canada",
+    "provincialVerification": "Vérification provinciale"
+  },
   "CompleteIdentityProofing": {
     "headingWithRpName": "{{rpName}} needs you to prove your identity",
     "headingWithoutRpName": "Prouvez votre identité quand vous serez prêt ou prête",
@@ -402,7 +408,7 @@
     "communication": "Communication",
     "confirmAndContinue": "Continuer",
     "successNoticeTitle": "Opération réussie",
-    "successNoticeDescription": "Vous avez confirmé votre identité avec [méthode de confirmation].",
+    "successNoticeDescription": "Vous avez confirmé votre identité avec un égoportrait et une photo de votre document d’identité.",
     "successNoticeTitleWithoutRp": "Your CanadaLogin has succesfully saved your changes",
     "successNoticeDescriptionWithoutRp": "Continue with accessing the service",
     "verifiedBadgeText": "Identité confirmée le 27 janvier 2026"

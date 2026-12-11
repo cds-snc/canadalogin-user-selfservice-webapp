@@ -19,17 +19,35 @@ import type { IdentityVerificationClaimsResponse } from "./api/identityVerificat
 import { format, parseISO } from "date-fns";
 import { enCA, frCA } from "date-fns/locale";
 
+const SOURCE_PROVIDER_NAME_KEYS = {
+  bluink: "SourceProviderNames.bluink",
+  canada_post: "SourceProviderNames.canadaPost",
+  service_canada: "SourceProviderNames.serviceCanada",
+  provincial_verification: "SourceProviderNames.provincialVerification",
+} as const;
+
+type SourceProvider = keyof typeof SOURCE_PROVIDER_NAME_KEYS;
+
+function isSourceProvider(provider: string): provider is SourceProvider {
+  return Object.prototype.hasOwnProperty.call(
+    SOURCE_PROVIDER_NAME_KEYS,
+    provider,
+  );
+}
+
 type ProvenInformationCardProps = {
   claims?: NonNullable<IdentityVerificationClaimsResponse["verified_claims"]>;
   sourceDisplay?: IdentityVerificationClaimsResponse["source_display"];
+  verificationProvider?: IdentityVerificationClaimsResponse["verification_provider"];
 };
 
 export default function ProvenInformationCard({
   claims,
   sourceDisplay,
+  verificationProvider,
 }: ProvenInformationCardProps) {
   const idvFeatureEnabled = useIdvFeatureAccess();
-  const { t, i18n } = useTranslation("profile");
+  const { t, i18n } = useTranslation(["profile", "idv"]);
   const { language } = useParams();
   const name = [claims?.claims?.given_name, claims?.claims?.family_name]
     .filter(Boolean)
@@ -43,7 +61,12 @@ export default function ProvenInformationCard({
       )
     : "";
 
+  const mappedSourceProviderName =
+    verificationProvider && isSourceProvider(verificationProvider)
+      ? t(SOURCE_PROVIDER_NAME_KEYS[verificationProvider], { ns: "idv" })
+      : undefined;
   const sourceOfInformation =
+    mappedSourceProviderName ||
     sourceDisplay?.documents?.[0]?.display_name?.[i18n.language as "en" | "fr"];
   const verificationTime = claims?.verification?.time;
   const verifiedDate = verificationTime
