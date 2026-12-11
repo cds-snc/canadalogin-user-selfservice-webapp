@@ -25,12 +25,14 @@ interface AddSecondMFAProps {
   phoneFormData: PhoneFormData;
   onSkipForNow: () => Promise<void>;
   onAddSecondMFA: () => Promise<void>;
+  isMainLandmark?: boolean;
 }
 
 export default function AddSecondMFA({
   phoneFormData,
   onSkipForNow,
   onAddSecondMFA,
+  isMainLandmark = true,
 }: AddSecondMFAProps) {
   const { language } = useParams();
   const { t } = useTranslation(["mfa", "otp"]);
@@ -45,9 +47,10 @@ export default function AddSecondMFA({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <section>
         <AccessibleNotice
+          focusOnMount
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("NoticeFactory.notice_title_success", { ns: "otp" })}
@@ -61,7 +64,7 @@ export default function AddSecondMFA({
       </section>
 
       <section>
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t(`${pageName}.title`)}
         </GcdsHeading>
 

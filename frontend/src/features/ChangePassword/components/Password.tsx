@@ -38,6 +38,7 @@ interface PasswordProps {
   setErrorCode: (errorCode: string) => void;
   errorMessage?: string;
   setLocalLoading: (isLoading: boolean) => void;
+  isMainLandmark?: boolean;
 }
 
 function getApiErrorMessage(error: unknown): string | undefined {
@@ -56,6 +57,7 @@ export default function Password({
   setErrorCode,
   errorMessage,
   setLocalLoading,
+  isMainLandmark = true,
 }: PasswordProps) {
   const { language } = useParams<{ language: string }>();
   const { t } = useTranslation(["password", "common"]);
@@ -150,8 +152,9 @@ export default function Password({
   ];
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <AccessibleNotice
+        focusOnMount
         noticeRole="success"
         noticeTitleTag="h2"
         noticeTitle={t("Password.otpVerifiedNoticeTitle")}
@@ -159,7 +162,7 @@ export default function Password({
         <GcdsText>{t("Password.otpVerifiedNoticeBody")}</GcdsText>
       </AccessibleNotice>
 
-      <GcdsHeading tag="h1" lang={language}>
+      <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
         {t("Password.enterNewPassword")}
       </GcdsHeading>
 
@@ -186,6 +189,7 @@ export default function Password({
         <GcdsContainer>
           <GcdsInput
             inputId="input-password"
+            aria-describedby="password-length-counter"
             label={t("Password.label")}
             name="password"
             hint={t("Password.placeholder")}
@@ -207,7 +211,11 @@ export default function Password({
             onGcdsChange={() => setCheckedValue(!checkedValue)}
           ></GcdsCheckboxes>
 
-          <GcdsText>
+          <GcdsText
+            id="password-length-counter"
+            role="status"
+            aria-live="polite"
+          >
             <span>{t("Password.minimumLength")}</span>{" "}
             <strong>{passwordStrength}</strong> / {passwordPolicy.min}{" "}
             <span>{t("Password.characters")}</span>
@@ -225,7 +233,9 @@ export default function Password({
               style={{ width: "fit-content" }}
               onGcdsClick={(ev) => {
                 ev.preventDefault();
-                navigate(backToSecuritySettingsPage);
+                navigate(backToSecuritySettingsPage, {
+                  state: { focusSecuritySettingsHeading: true },
+                });
               }}
             >
               {t("Button.cancel", { ns: "common" })}

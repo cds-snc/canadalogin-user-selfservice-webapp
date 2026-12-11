@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
 
@@ -77,6 +77,7 @@ export default function EditContactPhoneNumberPage() {
   const { language = "en" } = useParams<{ language: string }>();
   const { state, dispatch } = useUser();
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
 
   const [wizardStep, setWizardStep] =
     useState<ContactPhoneWizardStep>("enterPhone");
@@ -97,6 +98,12 @@ export default function EditContactPhoneNumberPage() {
   });
 
   useWizardPageTracking(wizardStep, CONTACT_PHONE_PAGE_BY_STEP);
+
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep]);
 
   const { t } = useTranslation(["security", "common"]);
 
@@ -438,7 +445,7 @@ export default function EditContactPhoneNumberPage() {
   };
 
   const handleBackToProfile = () => {
-    navigate(backToProfile);
+    navigate(backToProfile, { state: { focusPageHeading: true } });
   };
 
   const handleSignOut = async (event?: Event) => {
@@ -502,6 +509,7 @@ export default function EditContactPhoneNumberPage() {
   const steps: Record<ContactPhoneWizardStep, ReactNode> = {
     enterPhone: (
       <EnterPhoneNumber
+        isMainLandmark={false}
         userProfile={userProfile}
         phoneFormData={phoneFormData}
         onChangePhoneForm={handlePhoneFormChange}
@@ -523,6 +531,7 @@ export default function EditContactPhoneNumberPage() {
     ),
     verifyOtp: (
       <OtpVerification
+        isMainLandmark={false}
         userProfile={userProfile}
         phoneFormData={phoneFormData}
         onChangePhoneForm={handlePhoneFormChange}
@@ -552,6 +561,7 @@ export default function EditContactPhoneNumberPage() {
     ),
     confirmUpdate: (
       <ConfirmUpdate
+        isMainLandmark={false}
         userProfile={userProfile}
         phoneFormData={phoneFormData}
         onChangePhoneForm={handlePhoneFormChange}
@@ -574,22 +584,27 @@ export default function EditContactPhoneNumberPage() {
     ),
     success: (
       <SuccessfullyUpdated
+        isMainLandmark={false}
         phoneFormData={phoneFormData}
-        onNext={handleSignOut}
-        onCancel={handleBackToProfile}
+        onNext={handleBackToProfile}
+        onCancel={handleSignOut}
       />
     ),
   };
 
-  return localLoading ? (
-    <Loader text={t("OtpSelection.loading")} />
-  ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={wizardStep === "success" ? "" : errorCode}
-      errorMessage={wizardStep === "success" ? "" : errorMessage}
-      errorLinks={errorLinks}
-      language={language}
-    />
+  return (
+    <main ref={mainRef}>
+      {localLoading ? (
+        <Loader text={t("OtpSelection.loading")} />
+      ) : (
+        <StepContent
+          StepComponent={steps[wizardStep]}
+          errorCode={wizardStep === "success" ? "" : errorCode}
+          errorMessage={wizardStep === "success" ? "" : errorMessage}
+          errorLinks={errorLinks}
+          language={language}
+        />
+      )}
+    </main>
   );
 }

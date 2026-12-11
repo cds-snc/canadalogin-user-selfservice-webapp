@@ -45,8 +45,7 @@ export default function SuccessfullyUpdated({
 
     try {
       const response = (await authService.logout()) as
-        | AuthServiceResponse<LogoutResponseData>
-        | undefined;
+        AuthServiceResponse<LogoutResponseData> | undefined;
       const redirectUrl = response?.data?.redirect_url || null;
 
       if (redirectUrl) {
@@ -78,7 +77,7 @@ export default function SuccessfullyUpdated({
     ] || languageFormData.updatedPreferredLanguage;
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer>
       <GcdsGrid columns="1" gap="300">
         <AccessibleNotice
           noticeRole="success"
@@ -91,7 +90,11 @@ export default function SuccessfullyUpdated({
           </GcdsText>
         </AccessibleNotice>
 
-        <GcdsHeading tag="h1">
+        <GcdsHeading
+          tag="h1"
+          id="language-preference-step-heading"
+          tabIndex={-1}
+        >
           {t("SuccessfullyUpdatedLanguage.updateOtherPlaces")}
         </GcdsHeading>
 

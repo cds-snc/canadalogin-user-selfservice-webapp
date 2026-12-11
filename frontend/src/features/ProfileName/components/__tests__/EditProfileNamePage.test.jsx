@@ -91,6 +91,9 @@ vi.mock("../ProfileUpdateName", () => ({
     setErrorCode,
   }) => (
     <div data-testid="profile-update-name">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Edit name
+      </gcds-heading>
       <div data-testid="name-form-data">
         {nameFormData?.formatted || "No name data"}
       </div>
@@ -122,6 +125,9 @@ vi.mock("../ConfirmUpdate", () => ({
     localLoading,
   }) => (
     <div data-testid="confirm-update">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Confirm name
+      </gcds-heading>
       <div data-testid="confirm-name-data">
         {nameFormData?.formatted || "No name data"}
       </div>
@@ -264,9 +270,23 @@ describe("EditProfileNamePage Unit Tests", () => {
       });
 
       expect(screen.getByTestId("step-content")).toBeInTheDocument();
+      expect(screen.getAllByRole("main")).toHaveLength(1);
+      expect(
+        screen.getByText("Edit name").closest("gcds-heading"),
+      ).toHaveFocus();
       expect(screen.getByTestId("name-form-data")).toHaveTextContent(
         "John Doe",
       );
+
+      fireEvent.click(screen.getByTestId("profile-update-name-next"));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("confirm-update")).toBeInTheDocument();
+      });
+      expect(
+        screen.getByText("Confirm name").closest("gcds-heading"),
+      ).toHaveFocus();
+      expect(screen.getAllByRole("main")).toHaveLength(1);
     });
 
     it("should render loader when localLoading is true", async () => {
@@ -549,7 +569,9 @@ describe("EditProfileNamePage Unit Tests", () => {
       const cancelButton = screen.getByTestId("profile-update-name-cancel");
       fireEvent.click(cancelButton);
 
-      expect(mockNavigate).toHaveBeenCalledWith("/en/profile");
+      expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+        state: { focusPageHeading: true },
+      });
     });
 
     it("should navigate back to profile from confirm step", async () => {
@@ -577,7 +599,9 @@ describe("EditProfileNamePage Unit Tests", () => {
       const cancelButton = screen.getByTestId("confirm-update-cancel");
       fireEvent.click(cancelButton);
 
-      expect(mockNavigate).toHaveBeenCalledWith("/en/profile");
+      expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+        state: { focusPageHeading: true },
+      });
     });
 
     it("should navigate back to profile from success step", async () => {
@@ -613,7 +637,9 @@ describe("EditProfileNamePage Unit Tests", () => {
       const backButton = screen.getByTestId("successfully-updated-back");
       fireEvent.click(backButton);
 
-      expect(mockNavigate).toHaveBeenCalledWith("/en/profile");
+      expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+        state: { focusPageHeading: true },
+      });
     });
   });
 

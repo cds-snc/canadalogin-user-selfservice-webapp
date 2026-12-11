@@ -73,6 +73,8 @@ const RadioButtons = ({
       name="radio"
       legend={t("AddMFANumber.howToSendCode")}
       options={radioOptions}
+      required
+      aria-required
       onGcdsChange={(e: CustomEvent<string>) => {
         onChangePhoneForm("otpType", (e.target as HTMLInputElement).value);
       }}
@@ -100,6 +102,7 @@ interface AddMFAPhoneNumberProps {
   phoneFormData: PhoneFormData;
   setErrorCode: (code: string) => void;
   errorMessage: string;
+  isMainLandmark?: boolean;
 }
 
 export default function AddMFAPhoneNumber({
@@ -109,6 +112,7 @@ export default function AddMFAPhoneNumber({
   phoneFormData,
   setErrorCode,
   errorMessage,
+  isMainLandmark = true,
 }: AddMFAPhoneNumberProps) {
   const { language } = useParams();
   const [phoneNumberValid, setPhoneNumberValid] = useState(true);
@@ -151,10 +155,10 @@ export default function AddMFAPhoneNumber({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="500">
         <GcdsContainer>
-          <GcdsHeading tag="h1" lang={language}>
+          <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
             {t("AddMFANumber.title")}
           </GcdsHeading>
           <GcdsText>{t("AddMFANumber.description")}</GcdsText>
@@ -202,6 +206,7 @@ export default function AddMFAPhoneNumber({
                 phone: t("AddMFANumber.phoneLabel"),
               }}
               onChange={onPhoneDataChange}
+              required
             />
           </form>
         </section>

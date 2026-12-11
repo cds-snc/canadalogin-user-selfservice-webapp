@@ -1,7 +1,10 @@
+import asyncio
 import logging
-from fastapi import Request
+import time
+from fastapi import HTTPException, Request, status
 from typing import Optional
 from urllib.parse import urlencode
+from httpx import HTTPStatusError, RequestError, TimeoutException
 from authlib.jose import jwt
 from authlib.jose.errors import JoseError
 from authlib.jose.rfc7519.jwt import create_load_key
@@ -14,27 +17,102 @@ from app.auth.schemas import LogoutResponseModel
 from app.utils.redis import get_redis_client
 from app.constants.redis_keys import RedisKeys
 from app.constants.session_keys import SessionKeys
+from app.auth.services.auth_session_index import (
+    get_associated_session_ids,
+    get_logout_marker_key,
+    remove_oidc_session_association,
+)
 
 logger = logging.getLogger(__name__)
+
+JWK_SET_REFRESH_INTERVAL_SECONDS = 300
+JWK_FETCH_FAILURE_COOLDOWN_SECONDS = 2
+JWK_FETCH_UNAVAILABLE_DETAIL = "Unable to validate logout token at this time"
+
+_jwk_fetch_lock = asyncio.Lock()
+_jwk_set_last_refreshed_at: Optional[float] = None
+_jwk_fetch_failure_until = 0.0
+_jwk_fetch_failure_status_code: Optional[int] = None
+
+
+async def _fetch_logout_jwk_set(client):
+    # This cache and failure throttle are process-local by design; each container
+    # refreshes independently, and correctness does not depend on shared state.
+    global _jwk_set_last_refreshed_at  # nosemgrep: no-mutable-module-global
+    global _jwk_fetch_failure_until  # nosemgrep: no-mutable-module-global
+    global _jwk_fetch_failure_status_code  # nosemgrep: no-mutable-module-global
+
+    async with _jwk_fetch_lock:
+        now = time.monotonic()
+        if now < _jwk_fetch_failure_until:
+            raise HTTPException(
+                status_code=_jwk_fetch_failure_status_code
+                or status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            )
+
+        force_refresh = (
+            _jwk_set_last_refreshed_at is not None
+            and now - _jwk_set_last_refreshed_at >= JWK_SET_REFRESH_INTERVAL_SECONDS
+        )
+        try:
+            jwk_set_data = await client.fetch_jwk_set(force=force_refresh)
+        except TimeoutException as exc:
+            _jwk_fetch_failure_until = (
+                time.monotonic() + JWK_FETCH_FAILURE_COOLDOWN_SECONDS
+            )
+            _jwk_fetch_failure_status_code = status.HTTP_504_GATEWAY_TIMEOUT
+            logger.warning("Timed out fetching logout-token signing keys")
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            ) from exc
+        except (HTTPStatusError, RequestError) as exc:
+            _jwk_fetch_failure_until = (
+                time.monotonic() + JWK_FETCH_FAILURE_COOLDOWN_SECONDS
+            )
+            _jwk_fetch_failure_status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+            logger.warning(
+                "Failed to fetch logout-token signing keys (%s)", type(exc).__name__
+            )
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=JWK_FETCH_UNAVAILABLE_DETAIL,
+            ) from exc
+
+        _jwk_set_last_refreshed_at = time.monotonic()
+        _jwk_fetch_failure_until = 0.0
+        _jwk_fetch_failure_status_code = None
+        return jwk_set_data
 
 
 async def validate_logout_token(request: Request):
     """Validate logout token using your registered OAuth client"""
     form_data = await request.form()
     if form_data is None:
-        raise ValueError("Missing logout_token parameter")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing logout_token parameter",
+        )
     form_dict = dict(form_data)
 
     logout_token = form_dict.get("logout_token")
-    if logout_token is None or not isinstance(logout_token, str):
-        raise ValueError("Missing logout_token parameter Or invalid type")
+    if (
+        logout_token is None
+        or not isinstance(logout_token, str)
+        or not logout_token.strip()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid logout_token parameter",
+        )
 
     # Get your registered client
     client = oauth.verify
     if client is None:
-        raise ValueError("OAuth client 'verify' is not registered")
+        raise RuntimeError("OAuth client 'verify' is not registered")
 
-    jwk_set_data = await client.fetch_jwk_set()
+    jwk_set_data = await _fetch_logout_jwk_set(client)
     load_key = create_load_key(jwk_set_data)
 
     # Configure logout token specific claims
@@ -53,7 +131,10 @@ async def validate_logout_token(request: Request):
         claims.validate(leeway=120)
         return claims
     except JoseError as e:
-        raise ValueError(f"Invalid logout token: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid logout token",
+        ) from e
 
 
 def _validate_logout_events(claims, events):
@@ -84,8 +165,16 @@ async def is_logout_processed(request: Request, sid: str) -> bool:
     # Try to get Redis client from the application state
     redis_client = get_redis_client(request)
     # Use Redis to check if token was processed
-    cache_key = f"{RedisKeys.REDIS_LOGOUT_SESSION_KEY.value}{sid}"
-    result = await redis_client.get(cache_key)
+    result = await redis_client.get(get_logout_marker_key(sid))
+    if result is not None:
+        if isinstance(result, bytes):
+            result = result.decode("utf-8")
+        return result is not None
+
+    legacy_cache_key = f"{RedisKeys.REDIS_LOGOUT_SESSION_KEY.value}{sid}"
+    result = await redis_client.get(legacy_cache_key)
+    if isinstance(result, bytes):
+        result = result.decode("utf-8")
     return result is not None
 
 
@@ -106,11 +195,9 @@ async def mark_session_logout(
     # Try to get Redis client from the application state
     redis_client = get_redis_client(request)
     # Use Redis to store the processed token with expiration
-    cache_key = f"{RedisKeys.REDIS_LOGOUT_SESSION_KEY.value}{sid}"
+    cache_key = get_logout_marker_key(sid)
     await redis_client.setex(cache_key, expiration_seconds, source)
-    logger.debug(
-        f"Marked logout session {sid} as processed in Redis with {expiration_seconds}s expiration, and source from {source}"
-    )
+    logger.debug("Marked logout session as processed in Redis")
 
 
 async def logout_user(
@@ -157,30 +244,38 @@ async def backchannel_logout(request: Request):
     claims = await validate_logout_token(request)
     sid = claims.get("sid")
     jti = claims.get("jti")  # JWT ID - unique identifier for the logout token
-    logger.debug(f"Backchannel logout for sid: {sid}, jti: {jti}")
 
     # Ensure sid is present (it should be based on validation)
     if not sid:
-        logger.error("Missing sid claim in logout token")
-        raise ValueError("Missing sid claim in logout token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing sid claim in logout token",
+        )
     # Ensure jti is present (it should be based on validation)
     if not jti:
-        logger.error("Missing jti claim in logout token")
-        raise ValueError("Missing jti claim in logout token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing jti claim in logout token",
+        )
 
     # Check if this logout token has already been processed
     if await is_logout_processed(request, sid):
-        logger.info(f"Logout token {sid} already processed, ignoring duplicate request")
+        logger.info("Backchannel logout already processed; ignoring duplicate request")
         return ResponseModel(
             success=True, data=None, message="Backchannel logout already processed"
         )
 
     # Try to get Redis client from the application state
     redis_client = get_redis_client(request)
-    logger.info(f"Processing backchannel logout for sid: {sid}")
-    # Delete the session from Redis for the given sid
-    cache_key = f"{RedisKeys.REDIS_SESSION_KEY.value}{sid}"
-    await redis_client.delete(cache_key)
+    app_session_ids = await get_associated_session_ids(request, sid)
+    session_keys = {
+        f"{RedisKeys.REDIS_SESSION_KEY.value}{session_id}"
+        for session_id in app_session_ids
+    }
+    session_keys.add(f"{RedisKeys.REDIS_SESSION_KEY.value}{sid}")
+    await redis_client.delete(*sorted(session_keys))
+    await remove_oidc_session_association(request, sid)
+    logger.info("Processing backchannel logout")
 
     # Mark this logout token as processed to prevent duplicate processing
     await mark_session_logout(request, sid, source="backchannel_logout")

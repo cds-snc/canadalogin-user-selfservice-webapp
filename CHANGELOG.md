@@ -1,5 +1,215 @@
 # Changelog
 
+## [1.40.2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.1...v1.40.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **backend:** validate phoneNumbers for POST users/profile endpoint ([#2694](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2694)) ([18a9e8c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/18a9e8c23a4d9b9563ae43d78d03310236e7b047))
+* **frontend:** screen reader fix for multi-step pages ([#2700](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2700)) ([64b6cc5](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/64b6cc57c4bc1b8e2a679e4a705665069ecb3600))
+* Passing Language in Footer ([#2702](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2702)) ([1ccc649](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1ccc649363d245b501cf1db12f74b2d7fb9c488e))
+
+## [1.40.1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.0...v1.40.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **backend:** cache logout jwt set ([#2688](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2688)) ([956a7a3](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/956a7a37d0ad18123aad3839be08084dfc235927))
+* **frontend:** GA error_id fix ([#2669](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2669)) ([803d323](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/803d323e4fbfa1fef735838eab08e949b890d880))
+* handle logic to display in person progress page only when necessary ([#2676](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2676)) ([77ebd4d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/77ebd4d7c6095589dd8a62aaa447b999781d4b1e))
+* **identity-verification:** Duplicate Claims API requests ([#2683](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2683)) ([9c7b46b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9c7b46b1716e7b1cbfadd896a05f2d1d96235209))
+* **IDV:** stack buttons on mobile by adjusting GcdsGrid columns ([#2671](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2671)) ([650fede](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/650fede8d8ebdf5297304026c9ab96e616bb5002))
+* Required field not marked as required ([#2675](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2675)) ([6bf7775](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6bf7775a928495764de4bd83fcc6867778b81178))
+
+
+### Code Refactoring
+
+* 'formatFrenchOrdinalDate' into a utility function to be used… ([#2682](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2682)) ([bdb05ef](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/bdb05efa1f04eaaf21f651b54145c0ee50ab5152))
+* Add verified date display in ProvenInformationCard  ([#2672](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2672)) ([4ceead0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4ceead0f09c76bd61127afe4882246751d1e20a3))
+* Add verified date display in ProvenInformationCard with localization support ([4ceead0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4ceead0f09c76bd61127afe4882246751d1e20a3))
+* **identity-verification:** Utilising same component for service canada and canada post ([#2663](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2663)) ([950b94a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/950b94a3ee6737b8df564b990aef526bcbd6193a))
+* Retrieve List of ID documents via API ([#2681](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2681)) ([1e365a1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1e365a193fc28874324974b299b5caaf31df3181))
+
+
+### Miscellaneous Chores
+
+* **deps:** lock file maintenance ([#2686](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2686)) ([d753b37](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d753b373036ed59095da4a7ff933e4c45be2368a))
+* **deps:** update all minor dependencies ([#2685](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2685)) ([db98047](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/db9804714c3677e0a883c7213c982f6c6e03f198))
+* **deps:** update amazon/aws-cli docker tag to v2.42.6 ([#2684](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2684)) ([e847ee7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e847ee7dd3dfb7f746ef956fdf3f99098c193142))
+
+## [1.40.0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.39.2...v1.40.0) (2026-12-02)
+
+
+### Features
+
+* functional testing feature flag ([#2491](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2491)) ([e459482](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e45948255cf77ee3472a6c342196ba63f3993ddc))
+* identity verification e2e proven information card is populated ([#2562](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2562)) ([4fcad32](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4fcad325439433a872e186c7c1fdb644a6aa8f74))
+* **identity-verification:** Add Proof of Address selector screen ([#2507](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2507)) ([367d90e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/367d90ee0115f298186e8af9d601a376c59dccb6))
+* **identity-verification:** e2e in person journey and confirmation screen ([#2592](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2592)) ([58496f7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/58496f794e7ee3294c4ca1389bd1cbcde4e14563))
+* **identity-verification:** implement online journey and confirmation screen tests ([#2642](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2642)) ([ed24356](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ed2435699c06e44fc9fb3adf953270d267240b4d))
+* **rp-redirect:** add RP simulator redirect tests and configuration ([#2659](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2659)) ([550fec5](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/550fec54ee5c01ef963fe6038502903e70affc6f))
+* Service Canada Center: Enter Passport detail ([#2521](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2521)) ([8eeebac](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/8eeebaccacdd80756a6decf359154c72c92b5fd2))
+
+
+### Bug Fixes
+
+* changed loading your details to loading ([#2598](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2598)) ([8dd6572](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/8dd657295f979cae17fe0435637d4f255efd13ab))
+* **dependencies:** update cross-spawn to version 7.1.2 to address security vulnerabilities ([#2655](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2655)) ([6cc396d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6cc396d2cef3dd21a45896f46cb5ee0a8bb2b562))
+* enter id details header display ([#2609](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2609)) ([1b5009f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1b5009fedd375fa21fe1aca2bf11b397cbde5486))
+* **frontend:** focus title on steps and after delete passkey ([#2555](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2555)) ([0f82d2b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0f82d2b37c3ff4e44975ef3a744c9cb7096a1af0))
+* **frontend:** manage secret page focus fix ([#2651](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2651)) ([8723c98](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/8723c98a98a8a6f526ba72f61b2e4a12cc844f72))
+* **frontend:** personal info page link accessibility ([#2633](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2633)) ([476ca34](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/476ca347950ab4f8e11325195a4f4d80b122fa12))
+* **frontend:** step component focusOnMount ([#2556](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2556)) ([0e66874](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0e66874a7de6b5eeba5b7a969f1827f748a72961))
+* **frontend:** topnav and one link lang accessiblity ([#2627](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2627)) ([8ee9f45](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/8ee9f459de7263033e65a790d40d8556b5327c0e))
+* **identify-verification:** Fix invalid ARIA attribute on radio button controls ([#2641](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2641)) ([e1eba56](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e1eba56cc51d179da3a4b92ea1b62c8e362ab03f))
+* **identity-verfication:** (Canada Post) Content update to match Figma design ([#2583](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2583)) ([371d4c8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/371d4c89052e3e724b9d34b7476f761a1969b0a0))
+* **identity-verification:** (Canada Post) Add required attribute to "Can you bring a non-expired ID? radio button ([#2546](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2546)) ([297b304](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/297b3049bcd4904b3d315fd4d5dbab20e71ef331))
+* **identity-verification:** Change 'Proofing' text to 'verify' ([#2564](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2564)) ([7606e6b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/7606e6bf253dbae35b5f1b875a23d7d7e22bdbe2))
+* **identity-verification:** Update Canada Post form to Figma design ([#2595](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2595)) ([78e8664](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/78e8664e93f90fd019cd4493f5f512272c99b1f0))
+* **identity-verification:** Update content on "Verify your identity online" page ([#2594](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2594)) ([a325236](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a3252363e5c7f4602ee7231661b119a732fc0f62))
+* **identity-verification:** Update content on "Verify your identity when you’re ready" page ([#2632](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2632)) ([788deea](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/788deeafb0d83f17ec56b47138e0953f16c946fd))
+* **identity-verification:** update instructions on the "Get ready to visit a Canada Post location" page ([#2560](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2560)) ([b831e98](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/b831e983a46d126f9ac65c4d1c4ddf80b9f73d21))
+* **mds-service:** handle missing optional fields in parse_blob function ([#2649](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2649)) ([fa4a4dc](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/fa4a4dc37dd554adb0b82b7db4406cef166c0db0))
+* **redis:** update Redis URL handling to support TLS settings and local configuration ([#2657](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2657)) ([4f827bd](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4f827bd00380500254fe76427495e05643b646e9))
+* **resend-email:** Partway through proofing in person ([#2558](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2558)) ([18e84dd](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/18e84dd216f5255a4a6168b84e07b4ae75ad27bc))
+
+
+### Code Refactoring
+
+* [FE] Service Canada Form - Remove Address field when an ID … ([#2589](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2589)) ([1922a19](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1922a19d9e16f0bb6019d52ad4e2ebcb52db8aa5))
+* [FE] Service Canada Form - Remove Address field when an ID without an address is selected ([#2584](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2584)) ([1922a19](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1922a19d9e16f0bb6019d52ad4e2ebcb52db8aa5))
+* canada post and service canada ([#2635](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2635)) ([da525d9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/da525d9563d26de7ca454d40a2ff5f9e5f19ebc0))
+* clean up Postman collection and documentation for IDV Data Store integration ([#2548](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2548)) ([061c3ab](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/061c3abc75cd825c95407c29f5285eedae6bfa35))
+* **identity-verifcation:** Content updates to Visit SCC page ([#2561](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2561)) ([0817da0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0817da011c8b2335fa561cca62262242b2e81858))
+* **identity-verifcation:** Fix styling and add link for Visit Service Canada Centre page ([#2596](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2596)) ([d3b9880](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d3b9880a6247d9e6a02adab91d0d7a4c5f25dc05))
+* **identity-verification:** Add "What is your address" h3 to Enter your ID details page - Canada Post ([#2605](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2605)) ([e70e777](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e70e777a3b80c6b2e0da5f2260630c8bd2819d67))
+* **identity-verification:** Change PR card abbreviation to be full word ([#2644](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2644)) ([241469a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/241469aa52973b7f04044c7f8acfd0cf3aa6b7c8))
+* **identity-verification:** Content changes for Get Ready to Visit X Page both SCC and CP ([#2640](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2640)) ([d751cb0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d751cb0717f1bc6d5ece31896529ac77fa549805))
+* Updated take your proofing barcode to Canada Post page to figma design ([#2559](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2559)) ([3947743](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3947743289fae28aa05b5d15d462da6a633fb160))
+
+
+### Miscellaneous Chores
+
+* **deps:** lock file maintenance ([#2541](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2541)) ([c048c19](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/c048c19b5258d1cd0d840610cb7bf32c74dd4397))
+* **deps:** lock file maintenance ([#2568](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2568)) ([716aa06](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/716aa06c64538138bc6b761049f486df6ab26826))
+* **deps:** update all minor dependencies ([#2566](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2566)) ([5170e09](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/5170e097c9f1cc03bbb367f22216f228f6b8163b))
+* **deps:** update all non-major github action dependencies ([#2539](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2539)) ([a7bbce6](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a7bbce64c1fe8cb97be4960a2ad4bd2764bc129c))
+* **deps:** update all non-major github action dependencies ([#2645](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2645)) ([6aed002](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6aed0027627e28a3a1a4ca33157dfd64a6cde6b4))
+* **deps:** update all patch dependencies ([#2540](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2540)) ([f1daf83](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/f1daf8301be124b1dca94a691e5b08997bac3e19))
+* **deps:** update all patch dependencies ([#2565](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2565)) ([d316bde](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d316bde8869ec181bc553ad09df4aada78500b14))
+* **deps:** update dependency prettier to v3.10.1 ([#2567](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2567)) ([ae37ca7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ae37ca796bad43c792be047b53c15ace47ac0360))
+
+
+### Continuous Integration
+
+* move test to central pipeline ([#2574](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2574)) ([a63e5a8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a63e5a83af11702b65bc181a331376d7002f236d))
+
+
+### Documentation
+
+* document steps on deploying the manage app to a aws environment ([#2459](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2459)) ([3a1e19e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3a1e19e47c98802eac4be15410892e6ca15e4c8c))
+
+## [1.39.2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.39.1...v1.39.2) (2026-11-12)
+
+
+### Code Refactoring
+
+* update the idv route to include the test environment ([#2532](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2532)) ([9c40a5a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9c40a5ad3681b75f50b9c9e672eaa10e6c5a9513))
+
+## [1.39.1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.39.0...v1.39.1) (2026-11-12)
+
+
+### Bug Fixes
+
+* **frontend:** aria-describedby attribute on the password input element ([#2515](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2515)) ([ffcf92f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ffcf92f1e5ff7af2ada7a341ad4bca77a4702fa2))
+* **frontend:** update SuccessfullyUpdated component to switch onNext and onCancel handlers ([#2518](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2518)) ([49ed9f9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/49ed9f9d9c5fd68a60d759bfee69208f92b2d03e))
+
+
+### Code Refactoring
+
+* DEV Feature in TEST environment ([#2520](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2520)) ([6ddb8a9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6ddb8a9e1b8fd00f9bb7707f46dedb8807b9400d))
+
+## [1.39.0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.38.0...v1.39.0) (2026-11-10)
+
+
+### Features
+
+* **Identity-verification:** [Content update] Add "Can you bring a non-expired ID?" to "Get ready to visit a Canada Post location" page ([#2474](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2474)) ([abc39eb](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/abc39ebc0306b0720ea386b91bc6064f364a7520))
+* **identity-verification:** [Content update] Add "Can you bring a non-expired ID?" to "Get ready to visit a Service Canada Centre" page ([9c4ad51](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9c4ad51d4d1541c7512695beb6149ea3d3064d47))
+* **identity-verification:** [Content update] Add "Can you bring a non-expired ID?" to "Get ready to visit a Service Canada Centre" page ([#2480](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2480)) ([9c4ad51](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9c4ad51d4d1541c7512695beb6149ea3d3064d47))
+* **identity-verification:** [FE] Add Help and Support card to the manage app dashboard ([#2310](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2310)) ([e40fea8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e40fea811cbe9d3f5f0775ca8d4341561fec816b))
+* **identity-verification:** Connected Services Date Update ([#2344](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2344)) ([2c9e39d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2c9e39d58f2b5b9b3a6013e78a279960578113eb))
+* **identity-verification:** Connected Services Date UpdatE) ([2c9e39d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2c9e39d58f2b5b9b3a6013e78a279960578113eb))
+* **identity-verification:** retrieve list approved documents ([#2352](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2352)) ([734f1fb](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/734f1fb1cda7c83535250e45aadc7293f81c8155))
+* **identity-verification:** Returning User Time ([#2332](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2332)) ([0f2df9c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0f2df9c90db1a877df067a18aeef9168dbc75065))
+* Increase load-test peak to 500 requests per second ([#2355](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2355)) ([4ed3a6e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4ed3a6e7518c0c6a2787938988c77c279a4c12f8))
+* redirect user to verification error page on failure or missing URL ([#2327](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2327)) ([6d9e5da](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6d9e5dacce672fa3646ccdcb014f098dab914fc5))
+
+
+### Bug Fixes
+
+* **accessibility:** Horizontal scrolling needed at 200% zoom ([#2317](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2317)) ([3b31a42](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3b31a4279ca4c075701234b6fb0a7f4ca6d8517f))
+* **accessibility:** Incorrect or missing lang attribute on French-la… ([#2316](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2316)) ([050ee05](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/050ee05955ab0a1facd89a2c44fa22c767a3fe41))
+* Added French localization to confirm details page ([#2359](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2359)) ([81b7d6b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/81b7d6ba0d90512543d38c6bd64e95ccb48619f1))
+* authenticate public ECR pulls ([#2363](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2363)) ([4042e79](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4042e79dff75ab3284985580e321413a2cfeacb4))
+* **auth:** return 400 for invalid backchannel logout tokens ([364edd7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/364edd7bbc90e08d52486738c6e086ac590e856d))
+* **auth:** return 400 for invalid logout tokens ([#2324](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2324)) ([364edd7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/364edd7bbc90e08d52486738c6e086ac590e856d))
+* **backend:** not using sid as cookie index, not log sid in log ([#2499](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2499)) ([03360cf](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/03360cfd7f6ef91cf61999bbc95d30c232c7b2d3))
+* **Identity-verification:** [FE] Fix Verified badge text ([#2470](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2470)) ([ba2efd9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ba2efd97b8938b0a86e30667d0b9140adb696991))
+* Multiple pages - sub menus ([#2364](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2364)) ([1252bd4](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1252bd4d0f490afc709db4cfa88d49211b513fab))
+* prettier format CI pipeline failure ([#2362](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2362)) ([9df9b8a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9df9b8add8bfadf98dec60524719ebe7b1821875))
+* skip existing ECR image tags ([ad2348b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ad2348b45b4b132abf9dd03fcf13f3a3fd528dbf))
+* skip existing ECR image tags during build ([#2475](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2475)) ([ad2348b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ad2348b45b4b132abf9dd03fcf13f3a3fd528dbf))
+* user profile verified claims ([#2478](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2478)) ([49bf46f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/49bf46f579276286c3e36f05a8f46e4e5820fb8d))
+
+
+### Code Refactoring
+
+* add the additional cross origin security header and remove … ([#2299](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2299)) ([e18ebe9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e18ebe91e8175041d749abca0886cd7ad762a5cc))
+* add the additional cross origin security header and remove the server header from the docker container ([e18ebe9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/e18ebe91e8175041d749abca0886cd7ad762a5cc))
+* Enhance OTP daily quota management and increase non-prod time window ([#2368](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2368)) ([94db1ab](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/94db1ab8f4b8dca227705e1d4899053dfcdf953b))
+* **identity-verification:** [FE Content] Update Contact Details section ([#2311](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2311)) ([625ac23](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/625ac23954ed71441dd96d30067f49792daedeff))
+* **identity-verification:** [FE Content] Update FR Translation - Prove your identity page ([#2439](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2439)) ([cf7f875](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/cf7f87502ce7bb9a02831cf87ee75d120b73cac3))
+* **identity-verification:** [FE Content] Warning Notice when updating information - Prove Your Identity page ([#2306](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2306)) ([3111d5b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3111d5b106800ab785d32309b69122727d26a25a))
+* **identity-verification:** [FE] Default display radio buttons based on Journey Type - Prove your identity ([#2331](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2331)) ([416080c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/416080c1aa40c849007c9b0e3349d6aa006bc1ae))
+* **identity-verification:** [FE] Fix title line premature wrapping on Provincial Success page ([#2441](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2441)) ([74496e2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/74496e25e0d017458a8ebaf6fd577362e4070681))
+* **identity-verification:** [FE] Navigate user to the partway through proofing page ([#2345](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2345)) ([765783d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/765783d4b24e5b403711c650b9e5222084387d32))
+* **identity-verification:** [FE] Update functionality to display DOB using superscript on Details Confirmation page ([#2373](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2373)) ([709354f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/709354f1a373efebfd1bc7d850390a0186fab65f))
+* **identity-verification:** Update Contact Details section ([625ac23](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/625ac23954ed71441dd96d30067f49792daedeff))
+
+
+### Miscellaneous Chores
+
+* bump production version to 1.38.0 ([#2493](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2493)) ([08f8f7e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/08f8f7e8f98882040506ab15c07eb9658a11bfb0))
+* bump staging version to 1.38.0 ([#2353](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2353)) ([7fd6f27](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/7fd6f27b689287c7a9960b529d710817fa4e2daa))
+* **deps-dev:** bump follow-redirects from 1.16.0 to 1.16.1 in /frontend ([#2356](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2356)) ([9aca8be](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9aca8be975fe581d8d8a79dd5ce699ffedfd1f64))
+* **deps-dev:** bump follow-redirects in /frontend ([9aca8be](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/9aca8be975fe581d8d8a79dd5ce699ffedfd1f64))
+* **deps-dev:** bump source-map-js from 1.2.1 to 1.2.2 in /frontend ([#2302](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2302)) ([140f215](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/140f21521811eb761892b1735649f589a2cd6423))
+* **deps-dev:** bump vite from 6.4.3 to 6.4.5 in /frontend ([#2357](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2357)) ([4d856e4](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/4d856e42cfdea4ef1966b9c8f62b5699ece5abf5))
+* **deps:** lock file maintenance ([#2273](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2273)) ([8c4e9b2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/8c4e9b243a1730c1478a350979b57ffa212680f9))
+* **deps:** lock file maintenance ([#2372](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2372)) ([76c6589](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/76c65899bc1d1290c9047f38846dcc13bd3f0a70))
+* **deps:** lock file maintenance ([#2457](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2457)) ([246ffeb](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/246ffebbcf51a8d1d8107a174eba8074a47f9c09))
+* **deps:** lock file maintenance ([#2498](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2498)) ([9566945](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/956694541fac23c089633f155d4053aa133fce47))
+* **deps:** pin Node.js version to 22.x for compatibility with new Storybook version ([#2468](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2468)) ([dc008e6](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/dc008e69e7e5321e59584217189f81982d7d8a0c))
+* **deps:** update all minor dependencies ([#2157](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2157)) ([30205ee](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/30205ee71b33f1e15aeadb856536f3328cbe6db0))
+* **deps:** update all minor dependencies ([#2496](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2496)) ([2d76072](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2d760727623eef1c81edd6d0834fb78377fa3296))
+* **deps:** update all non-major github action dependencies ([#2204](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2204)) ([214bc5b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/214bc5b79511ddaaae4e3da6cc5e6a148edcdd32))
+* **deps:** update all patch dependencies ([#2004](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2004)) ([18eca2a](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/18eca2acb811368b74faef281bde164ced771369))
+* **deps:** update all patch dependencies ([#2369](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2369)) ([a825c0c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a825c0c9ba99b7ca72e54ac37ca0cd53379dd70d))
+* **deps:** update all patch dependencies ([#2454](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2454)) ([b3add83](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/b3add83da454c3a36ce77df3ef252a7492d98868))
+* **deps:** update all patch dependencies ([#2495](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2495)) ([87dc63e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/87dc63e2a6a45d8250fec98483557dc6627707ae))
+* **deps:** update dependency fastapi to v0.152.0 ([#2371](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2371)) ([3fac907](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3fac907e3527dcdbe1a26dae91c63a5dfd993728))
+* **deps:** update dependency fastapi to v0.162.0 ([#2456](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2456)) ([8284518](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/82845185b5f112508e8c400c64d779444b31caf7))
+* **deps:** update dependency prettier to v3.9.10 ([#1789](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/1789)) ([d248edf](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d248edf97f8cd4e4587018a76790e82a3e02038c))
+* **deps:** update dependency pyjwt to v2.15.0 [security] ([#2291](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2291)) ([d7fc4c9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d7fc4c9620f3d5264ff3d8d4a0563f40b49227c5))
+* **deps:** update github/codeql-action action to v3.39.0 ([#2370](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2370)) ([5f95b36](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/5f95b3602d6fe4e05f7f59dceae042d7f7b3fc8e))
+* **deps:** update github/codeql-action action to v3.39.1 ([#2455](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2455)) ([c52ccb5](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/c52ccb512a32c652edf733abb29366480f7d6d9e))
+
+
+### Continuous Integration
+
+* move dev to central pipeline ([#2501](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2501)) ([0e75d6e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0e75d6e1ae1a9d8f924594ecc0628f25cafd0d59))
+
 ## [1.38.0](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.37.0...v1.38.0) (2026-10-07)
 
 

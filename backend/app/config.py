@@ -48,7 +48,7 @@ class IBMVerifyConfig(BaseSettings):
 
 
 class SessionConfig(BaseSettings):
-    SESSION_REDIS_URL: str = "redis://localhost:6379/0"
+    SESSION_REDIS_URL: Optional[str] = None
     SESSION_COOKIE_NAME: str = "gc-manage-app"
     SESSION_LIFETIME: int = 60 * 30  # default to 30 minutes in seconds
     REDIS_AUTH_SECRET: str = "test-secret"
@@ -116,6 +116,13 @@ class IdvDataStoreConfig(BaseSettings):
     """
 
     IDV_DATA_STORE_BASE_URL: str = "https://idv.dev.login-connexion.alpha.canada.ca"
+    IDV_DATA_STORE_ALLOW_INSECURE_LOOPBACK_TLS: bool = Field(
+        default=False,
+        description=(
+            "Allow unverified TLS only for localhost/loopback idv-data-store "
+            "requests during local development."
+        ),
+    )
     IDV_DATA_STORE_STS_CLIENT_ID: str = ""
     IDV_DATA_STORE_STS_CLIENT_SECRET: str = ""
     IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES: str = Field(
@@ -142,12 +149,12 @@ class IdvDataStoreConfig(BaseSettings):
             "verification endpoints."
         ),
     )
-    IDV_DATA_STORE_AUTH_USERINFO_SCOPES: str = Field(
-        default="idv:auth:userinfo",
+    IDV_DATA_STORE_IDENTITY_DOCUMENTS_SCOPES: str = Field(
+        default="idv:identity-documents:read",
         description=(
             "Space-separated list of idv-data-store scopes requested from the "
-            "IBM Verify STS client (token exchange) when fetching delegated "
-            "userinfo claims."
+            "IBM Verify STS client (token exchange) when retrieving the "
+            "approved identity documents catalog."
         ),
     )
     model_config = SettingsConfigDict(
@@ -161,6 +168,12 @@ class Configuration(BaseSettings):
     session_config: SessionConfig = SessionConfig()
     idv_data_store_config: IdvDataStoreConfig = IdvDataStoreConfig()
     ENVIRONMENT: str = Field(default="local")
+    IDV_FEATURE_FLAG_GROUP_ID: str = Field(
+        default="",
+        description=(
+            "IBM Verify group ID allowed to access IDV features in this deployment."
+        ),
+    )
     V1_API_VERSION: str = "/v1"
     ROOT_DOMAIN: Optional[str] = (
         None  # Not required for local development, value should be ".gc-signin.cdssandbox.xyz"
@@ -252,6 +265,11 @@ class Configuration(BaseSettings):
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/in-person-verification/last-email-sent"
 
     @property
+    def idv_data_store_in_person_verification_resend_email_endpoint(self) -> str:
+        """idv-data-store's endpoint for resending an existing in-person verification email."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/in-person-verification/resend-email"
+
+    @property
     def idv_data_store_online_verification_endpoint(self) -> str:
         """idv-data-store's endpoint for creating an online identity verification case."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-verifications/online"
@@ -261,14 +279,19 @@ class Configuration(BaseSettings):
         """idv-data-store's endpoint for the current user's verified claims."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/users/me/identity-verification/claims"
 
+    @property
+    def idv_data_store_identity_documents_endpoint(self) -> str:
+        """idv-data-store's endpoint for the approved identity documents catalog."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents"
+
+    @property
+    def idv_data_store_proof_of_residence_endpoint(self) -> str:
+        """idv-data-store's endpoint for the proof-of-residence credentials catalog."""
+        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-documents/proof-of-residence"
+
     def idv_data_store_online_session_endpoint(self, case_id: str) -> str:
         """idv-data-store's endpoint for reissuing an online verification session URL."""
         return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/identity-verifications/{case_id}/online-session"
-
-    @property
-    def idv_data_store_userinfo_endpoint(self) -> str:
-        """idv-data-store's endpoint for fetching delegated userinfo for an exchanged access token."""
-        return f"{self.idv_data_store_config.IDV_DATA_STORE_BASE_URL}/v1/auth/userinfo"
 
 
 @lru_cache

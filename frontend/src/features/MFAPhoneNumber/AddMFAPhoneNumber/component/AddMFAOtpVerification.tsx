@@ -40,7 +40,7 @@ const PageHeader = ({
 
   return (
     <>
-      <GcdsHeading tag="h1" lang={language}>
+      <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
         {t("Verification.checkYourPhone")}
       </GcdsHeading>
       <GcdsText>
@@ -87,6 +87,7 @@ interface AddMFAOtpVerificationProps {
   onSetupAlternateMFAMethod: () => Promise<void>;
   isMaxAttemptsReached?: boolean;
   resetAttempts?: () => void;
+  isMainLandmark?: boolean;
 }
 
 export default function AddMFAOtpVerification({
@@ -103,6 +104,7 @@ export default function AddMFAOtpVerification({
   onSetupAlternateMFAMethod,
   isMaxAttemptsReached: _isMaxAttemptsReached = false,
   resetAttempts,
+  isMainLandmark = true,
 }: AddMFAOtpVerificationProps) {
   const { language } = useParams();
 
@@ -191,10 +193,11 @@ export default function AddMFAOtpVerification({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         {shouldShowSuccessNotice && (
           <AccessibleNotice
+            focusOnMount
             noticeRole="success"
             noticeTitleTag="h2"
             noticeTitle={t("Verification.successTitle")}
@@ -260,6 +263,8 @@ export default function AddMFAOtpVerification({
                   value={phoneFormData.otp}
                   validateOn="other"
                   errorMessage={displayError}
+                  required
+                  aria-required
                   onGcdsInput={handleChange}
                   lang={language}
                   size={otpInputSize}

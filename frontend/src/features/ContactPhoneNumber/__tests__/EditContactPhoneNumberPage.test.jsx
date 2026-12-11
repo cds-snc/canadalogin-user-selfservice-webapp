@@ -81,6 +81,9 @@ vi.mock("../components/EnterPhoneNumber", () => ({
     onChangePhoneForm,
   }) => (
     <div data-testid="enter-phone-number">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Enter phone
+      </gcds-heading>
       <h2>Enter Phone Number</h2>
       {errorMessage && <div data-testid="error">{errorMessage}</div>}
       <input
@@ -109,6 +112,9 @@ vi.mock("../components/OtpVerification", () => ({
     errorMessage,
   }) => (
     <div data-testid="otp-verification">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Verify phone
+      </gcds-heading>
       <h2>OTP Verification</h2>
       {errorMessage && <div data-testid="otp-error">{errorMessage}</div>}
       <input
@@ -151,12 +157,15 @@ vi.mock("../components/ConfirmUpdate", () => ({
 }));
 
 vi.mock("../components/SuccessfullyUpdated", () => ({
-  default: ({ onNext, phoneFormData }) => (
+  default: ({ onNext, onCancel, phoneFormData }) => (
     <div data-testid="successfully-updated">
       <h2>Successfully Updated</h2>
       <p>New phone: {phoneFormData?.phoneNumber}</p>
-      <button data-testid="done-btn" onClick={onNext}>
-        Done
+      <button data-testid="back-to-profile-btn" onClick={onNext}>
+        Back to profile
+      </button>
+      <button data-testid="sign-out-btn" onClick={onCancel}>
+        Sign out
       </button>
     </div>
   ),
@@ -224,7 +233,35 @@ describe("EditContactPhoneNumberPage Component", () => {
     });
 
     expect(screen.getByTestId("enter-phone-number")).toBeInTheDocument();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(
+      screen.getByText("Enter phone").closest("gcds-heading"),
+    ).toHaveFocus();
     expect(screen.getByText("Enter Phone Number")).toBeInTheDocument();
+  });
+
+  it("focuses the OTP heading after continuing", async () => {
+    mockAuthService.transientOtpSend.mockResolvedValue({
+      data: { trxnId: "test-trxn-id" },
+    });
+
+    render(
+      <TestWrapper>
+        <EditContactPhoneNumberPage />
+      </TestWrapper>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("next-btn"));
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("otp-verification")).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText("Verify phone").closest("gcds-heading"),
+    ).toHaveFocus();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 
   it("handles phone number input changes", async () => {
@@ -450,12 +487,18 @@ describe("EditContactPhoneNumberPage Component", () => {
       expect(screen.getByTestId("successfully-updated")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByTestId("done-btn"));
+    fireEvent.click(screen.getByTestId("back-to-profile-btn"));
+
+    expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+      state: { focusPageHeading: true },
+    });
+    expect(mockAuthService.logout).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId("sign-out-btn"));
 
     await waitFor(() => {
       expect(mockAuthService.logout).toHaveBeenCalledTimes(1);
     });
-    expect(mockNavigate).not.toHaveBeenCalledWith("/en/profile");
   });
 
   it("shows rate-limit error when phone verification change limit is reached", async () => {
@@ -553,7 +596,9 @@ describe("EditContactPhoneNumberPage Component", () => {
     const cancelBtn = screen.getByTestId("cancel-btn");
     fireEvent.click(cancelBtn);
 
-    expect(mockNavigate).toHaveBeenCalledWith("/en/profile");
+    expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+      state: { focusPageHeading: true },
+    });
   });
 
   it("handles resend OTP functionality", async () => {

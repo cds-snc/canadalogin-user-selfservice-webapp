@@ -91,11 +91,18 @@ vi.mock("@gcds-core/components-react", () => ({
       {children}
     </div>
   ),
-  GcdsNotice: ({ children, noticeRole, noticeTitle, noticeTitleTag }) => (
+  GcdsNotice: ({
+    children,
+    noticeRole,
+    noticeTitle,
+    noticeTitleTag,
+    ...props
+  }) => (
     <div
       data-testid="gcds-notice"
       data-notice-role={noticeRole}
       style={{ noticeTitle: noticeTitle, noticeTitleTag: noticeTitleTag }}
+      {...props}
     >
       {noticeTitle && <div data-testid="notice-title">{noticeTitle}</div>}
       {children}
@@ -203,7 +210,14 @@ describe("SuccessfullyUpdatedLanguage Component", () => {
     it("renders the main heading", () => {
       setup();
 
-      expect(screen.getByTestId("gcds-heading-h1")).toBeInTheDocument();
+      expect(screen.getByTestId("gcds-heading-h1")).toHaveAttribute(
+        "id",
+        "language-preference-step-heading",
+      );
+      expect(screen.getByTestId("gcds-heading-h1")).toHaveAttribute(
+        "tabindex",
+        "-1",
+      );
       expect(
         screen.getByText(
           "You may need to update your language preference other places",

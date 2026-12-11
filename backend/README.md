@@ -8,6 +8,7 @@ This is the FastAPI application for the CanadaLogin back-end API.
 
 - Docker installed on your machine (use Colima if on a CDS MacBook)
 - Python 3.14 (if running locally without Docker)
+- [pipx](https://pipx.pypa.io/stable/installation/) (for `make check-local-state`, which runs Semgrep in an isolated environment to avoid conflicts with backend dependencies)
 - Redis server running locally (required for session management)
 - `.env` file with required environment variables
 
@@ -26,6 +27,11 @@ brew services start redis
 redis-cli ping
 # Should return: PONG
 ```
+
+For production-mode testing against a local, non-TLS Redis instance, set
+`SESSION_REDIS_URL=redis://localhost:6379/0` in the backend environment file. If
+`SESSION_REDIS_URL` is unset, non-local environments use the configured Redis
+host with TLS and authentication.
 
 For other operating systems:
 
@@ -387,6 +393,7 @@ Test discovery and the run/debug buttons in the **Testing** panel will then work
   ```bash
   make uninstall-hooks
   ```
+
 - Building a Dockerimage from your macbook M1 to AWS
   ```bash
   docker buildx  build --platform linux/amd64 -t [NAME] .

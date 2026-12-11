@@ -45,6 +45,7 @@ interface OtpVerificationProps {
   resetAttempts?: () => void;
   otpExpiry?: string | null;
   otpCreatedAt?: string | null;
+  isMainLandmark?: boolean;
 }
 
 export default function OtpVerification({
@@ -62,6 +63,7 @@ export default function OtpVerification({
   otpExpiry = null,
   otpCreatedAt = null,
   onCancel,
+  isMainLandmark = true,
 }: OtpVerificationProps) {
   const { language } = useParams();
   const [codeRequested, setCodeRequested] = useState(false);
@@ -194,9 +196,10 @@ export default function OtpVerification({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       {shouldShowSuccessNotice ? (
         <AccessibleNotice
+          focusOnMount
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("Verification.successTitle")}
@@ -207,7 +210,7 @@ export default function OtpVerification({
       ) : null}
 
       <GcdsContainer>
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {isEmailFactor
             ? t("CheckYourEmail.checkYourEmail")
             : t("Verification.checkYourPhone")}
@@ -301,6 +304,8 @@ export default function OtpVerification({
                 validateOn="other"
                 errorMessage={displayError}
                 value={userOtpValue}
+                required
+                aria-required
                 onGcdsInput={handleChange}
                 lang={language}
                 size={otpInputSize}

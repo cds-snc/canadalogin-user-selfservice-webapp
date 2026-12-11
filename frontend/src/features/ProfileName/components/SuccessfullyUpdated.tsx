@@ -28,6 +28,7 @@ import type {
 export default function SuccessfullyUpdated({
   nameFormData,
   onBackToProfile,
+  isMainLandmark = true,
 }: ProfileNameSuccessProps) {
   const { language = "en" } = useParams<{ language: string }>();
   const routeLanguage = language === "fr" ? "fr" : "en";
@@ -46,8 +47,7 @@ export default function SuccessfullyUpdated({
 
     try {
       const response = (await authService.logout()) as
-        | AuthServiceResponse<LogoutResponseData>
-        | undefined;
+        AuthServiceResponse<LogoutResponseData> | undefined;
       const redirectUrl = response?.data?.redirect_url || null;
 
       if (redirectUrl) {
@@ -70,12 +70,13 @@ export default function SuccessfullyUpdated({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         <AccessibleNotice
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("ProfileUpdateNameSuccess.successTitle")}
+          focusOnMount
         >
           <GcdsText>
             {t("ProfileUpdateNameSuccess.nameUpdatedTo")}{" "}
@@ -83,7 +84,7 @@ export default function SuccessfullyUpdated({
           </GcdsText>
         </AccessibleNotice>
 
-        <GcdsHeading tag="h1">
+        <GcdsHeading tag="h1" tabIndex={-1}>
           {t("ProfileUpdateNameSuccess.updateOtherPlaces")}
         </GcdsHeading>
 

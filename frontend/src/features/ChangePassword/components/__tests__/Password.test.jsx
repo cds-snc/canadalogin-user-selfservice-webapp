@@ -235,6 +235,7 @@ describe("Password Component", () => {
       expect(
         screen.getByText("You have verified your CanadaLogin"),
       ).toBeInTheDocument();
+      expect(notice).toHaveAttribute("data-page-focus-target", "true");
     });
 
     it("renders the password change form", async () => {
@@ -256,6 +257,30 @@ describe("Password Component", () => {
         expect(screen.getByText("0")).toBeInTheDocument();
         // Check that the character counter shows the pattern: "/ 12 minimum"
         expect(screen.getByText("/ 12", { exact: false })).toBeInTheDocument();
+      });
+    });
+
+    it("associates the password field with a live character counter", async () => {
+      renderComponent();
+
+      const passwordInput = screen.getByTestId("password-input");
+      const counter = document.getElementById("password-length-counter");
+
+      expect(counter).toBeInTheDocument();
+      expect(counter).toHaveAttribute("id", "password-length-counter");
+      expect(counter).toHaveAttribute("role", "status");
+      expect(counter).toHaveAttribute("aria-live", "polite");
+      expect(passwordInput).toHaveAttribute(
+        "aria-describedby",
+        "password-length-counter",
+      );
+
+      fireEvent.change(passwordInput, {
+        target: { value: "test123456789" },
+      });
+
+      await waitFor(() => {
+        expect(counter).toHaveTextContent("13");
       });
     });
   });

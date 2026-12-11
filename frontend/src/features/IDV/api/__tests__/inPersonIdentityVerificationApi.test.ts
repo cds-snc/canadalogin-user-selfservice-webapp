@@ -150,6 +150,40 @@ describe("inPersonIdentityVerificationApi", () => {
     });
   });
 
+  it("resends the existing in-person verification email", async () => {
+    mockedAxios.post.mockResolvedValue({
+      data: {
+        success: true,
+        message: "In-person verification email re-sent",
+        data: {
+          verification_code: "AB1-2CD-34E",
+          verification_expires_at: "2026-08-12T20:58:26.760127+00:00",
+          verification_validity_days: 30,
+          sent_at: "2026-07-10T14:30:00+00:00",
+          email_sent: true,
+        },
+      },
+    });
+
+    const result =
+      await inPersonIdentityVerificationApi.resendInPersonVerificationEmail();
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      "http://localhost:8000/v1/identity-verification/in-person/resend-email",
+    );
+    expect(result).toEqual({
+      success: true,
+      message: "In-person verification email re-sent",
+      data: {
+        verificationCode: "AB1-2CD-34E",
+        verificationExpiresAt: "2026-08-12T20:58:26.760127+00:00",
+        verificationValidityDays: 30,
+        sentAt: "2026-07-10T14:30:00+00:00",
+      },
+    });
+    expect(handleApiError).not.toHaveBeenCalled();
+  });
+
   it("calls handleApiError and returns undefined when request fails", async () => {
     const error = new Error("Network Error");
     mockedAxios.post.mockRejectedValue(error);

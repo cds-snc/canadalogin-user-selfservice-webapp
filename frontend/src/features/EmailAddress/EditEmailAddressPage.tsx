@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Loader from "../../components/Layout/Loading";
 import StepContent from "../../components/Wizard/StepContent";
 import { useNavigate, useParams } from "react-router";
@@ -182,6 +182,7 @@ export default function EditEmailAddressPage() {
   const { id, userName } = (userProfile ?? {}) as Partial<UserProfile>;
 
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
 
   const backToProfile = path(PAGES.ProfileHome, {
     language: language,
@@ -293,11 +294,17 @@ export default function EditEmailAddressPage() {
     setErrorCode,
   });
 
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep, localLoading, validatePasswordLoading, passkeyLoading]);
+
   // Get user profile dispatch method
   const { updateProfileSuccess } = userProfileDispatch(dispatch);
 
   const handleBackToProfile = async () => {
-    navigate(backToProfile);
+    navigate(backToProfile, { state: { focusPageHeading: true } });
   };
 
   const handleBackToEnterEmail = async () => {
@@ -652,6 +659,7 @@ export default function EditEmailAddressPage() {
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
         parentPage={PAGES.editEmailPage}
+        isMainLandmark={false}
       />
     ),
     otpSelection: (
@@ -683,10 +691,12 @@ export default function EditEmailAddressPage() {
         }}
         parentPage={PAGES.editEmailPage}
         onCancel={handleBackToProfile}
+        isMainLandmark={false}
       />
     ),
     verifyFIDO2Passkey: (
       <VerifyFIDO2Passkey
+        isMainLandmark={false}
         submitAttestationResult={true}
         assertionOptionsRequest={{ userVerification: "required" }}
         errorMessage={errorMessage}
@@ -711,6 +721,7 @@ export default function EditEmailAddressPage() {
     ),
     otpValidation: (
       <OtpVerification
+        isMainLandmark={false}
         userSelectedMfaFactor={userSelectedMfaFactor!}
         userOtpValue={userOtpValue}
         setUserOtpValue={handleSetUserOtpValue}
@@ -792,6 +803,7 @@ export default function EditEmailAddressPage() {
     ),
     enterEmail: (
       <EditEmailEnterEmail
+        isMainLandmark={false}
         onCancel={handleBackToProfile}
         onSubmit={handleEnterEmailSubmit}
         handleFormChange={handleFormChange}
@@ -802,6 +814,7 @@ export default function EditEmailAddressPage() {
     ),
     emailOtpValidation: (
       <EmailOtpValidation
+        isMainLandmark={false}
         onSubmit={handleEmailOtpValidationSubmit}
         onCancel={handleBackToProfile}
         formData={formData}
@@ -834,6 +847,7 @@ export default function EditEmailAddressPage() {
     ),
     emailConfirmUpdate: (
       <EmailConfirmUpdate
+        isMainLandmark={false}
         onSubmit={() => {
           trackEvent({
             event: GA_FORM_EVENTS.FORM_SUBMIT,
@@ -847,6 +861,7 @@ export default function EditEmailAddressPage() {
     ),
     emailUpdateSuccess: (
       <EmailUpdateSuccess
+        isMainLandmark={false}
         newEmailAddress={formData.emailAddress}
         onBackToProfile={handleBackToProfile}
         onSignOut={(e) => {
@@ -865,14 +880,18 @@ export default function EditEmailAddressPage() {
     ),
   };
 
-  return localLoading || validatePasswordLoading || passkeyLoading ? (
-    <Loader text={t("OtpSelection.loading")} />
-  ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={errorCode}
-      errorMessage={otpDisplayError}
-      language={language}
-    />
+  return (
+    <main ref={mainRef}>
+      {localLoading || validatePasswordLoading || passkeyLoading ? (
+        <Loader text={t("OtpSelection.loading")} />
+      ) : (
+        <StepContent
+          StepComponent={steps[wizardStep]}
+          errorCode={errorCode}
+          errorMessage={otpDisplayError}
+          language={language}
+        />
+      )}
+    </main>
   );
 }

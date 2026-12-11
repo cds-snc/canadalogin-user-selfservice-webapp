@@ -20,12 +20,14 @@ interface DeleteMFAPhoneNumberConfirmProps {
   onNext: () => Promise<void>;
   onCancel: () => Promise<void>;
   phoneFormData: PhoneFormData;
+  isMainLandmark?: boolean;
 }
 
 export default function DeleteMFAPhoneNumberConfirm({
   onNext,
   onCancel,
   phoneFormData,
+  isMainLandmark = true,
 }: DeleteMFAPhoneNumberConfirmProps) {
   const { language } = useParams();
   const backtoProfilePage = path(PAGES.ProfileHome, { language: language });
@@ -37,11 +39,11 @@ export default function DeleteMFAPhoneNumberConfirm({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         <GcdsContainer>
           <GcdsGrid columns="1" gap="200">
-            <GcdsHeading tag="h1" lang={language}>
+            <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
               {t("DeleteMFAPhoneNumberConfirm.title")}
             </GcdsHeading>
 

@@ -72,6 +72,23 @@ class InPersonIdentityVerificationClient(BaseIdvDataStoreService):
 
         return ResponseModel(**response.json())
 
+    async def resend_email(self) -> ResponseModel:
+        response = await self._post(
+            self._settings.idv_data_store_in_person_verification_resend_email_endpoint,
+            scope=self._settings.idv_data_store_config.IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES,
+            context="idv-data-store in-person verification resend-email request",
+        )
+
+        try:
+            response.raise_for_status()
+        except Exception as exc:
+            RequestErrorHandler.handle(
+                exc,
+                context="idv-data-store in-person verification resend-email request",
+            )
+
+        return ResponseModel(**response.json())
+
 
 async def create_in_person_identity_verification_case(
     global_http_client: AsyncClient,
@@ -98,3 +115,16 @@ async def get_last_email_sent(
         settings=settings,
     )
     return await operation.get_last_email_sent()
+
+
+async def resend_in_person_verification_email(
+    global_http_client: AsyncClient,
+    user_access_token: str,
+) -> ResponseModel:
+    settings = get_configuration()
+    operation = InPersonIdentityVerificationClient(
+        global_http_client,
+        user_access_token,
+        settings=settings,
+    )
+    return await operation.resend_email()

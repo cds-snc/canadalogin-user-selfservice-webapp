@@ -26,6 +26,7 @@ interface PasswordVerificationProps {
   parentPage: string;
   setErrorCode: (errorCode: string) => void;
   errorMessage?: string;
+  isMainLandmark?: boolean;
 }
 
 export default function PasswordVerification({
@@ -36,6 +37,7 @@ export default function PasswordVerification({
   parentPage,
   setErrorCode,
   errorMessage,
+  isMainLandmark = true,
 }: PasswordVerificationProps) {
   const { language } = useParams();
   const [checkedValue, setCheckedValue] = useState(false);
@@ -82,11 +84,11 @@ export default function PasswordVerification({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
         <GcdsContainer>
           {" "}
-          <GcdsHeading tag="h1" lang={language}>
+          <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
             {t("PasswordVerification.title")}
           </GcdsHeading>
           <GcdsText>
@@ -105,6 +107,8 @@ export default function PasswordVerification({
             validateOn="other"
             errorMessage={errorMessage}
             value={userPasswordValue}
+            required
+            aria-required
             onGcdsInput={(ev: CustomEvent<string>) => {
               setUserPasswordValue((ev.target as HTMLInputElement).value);
             }}
