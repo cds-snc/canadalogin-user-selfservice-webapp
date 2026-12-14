@@ -16,17 +16,15 @@ import { IDV_JOURNEY_TYPE } from "./constants";
 import { useRelyingPartyInfo } from "../../hooks/useRelyingPartyInfo";
 import ProvenInformationCard from "./ProvenInformationCard";
 import { path } from "../../utils/routeHelpers";
-import { formatFrenchOrdinalDate } from "../../utils/formatFrenchOrdinalDate";
 import {
   identityVerificationApi,
   type IdentityVerificationClaimsResponse,
 } from "../../features/IDV/api/identityVerificationApi";
-import VerifiedBadge from "../../components/Badges/VerifiedBadge";
 import { getSourceProviderNameKey } from "./verificationProviderNames";
 
 export default function ConfirmIdentityDetails() {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation(["idv", "profile"]);
+  const { t } = useTranslation(["idv", "profile"]);
   const { language, journeyType } = useParams();
   const { relyingPartyUrl, relyingPartyName, hasRelyingParty } =
     useRelyingPartyInfo();
@@ -85,14 +83,6 @@ export default function ConfirmIdentityDetails() {
     identityVerificationClaims?.status === "verified"
       ? identityVerificationClaims.verified_claims
       : undefined;
-  const verificationTime = verifiedClaims?.verification?.time;
-  const provenDate = verificationTime
-    ? new Intl.DateTimeFormat(i18n.language, {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      }).format(new Date(verificationTime))
-    : undefined;
 
   return (
     <GcdsContainer role="main">
@@ -125,16 +115,6 @@ export default function ConfirmIdentityDetails() {
                 <GcdsHeading tag="h2" marginTop="0">
                   {t("profile:ProfileHome.provenInformation")}
                 </GcdsHeading>
-                {provenDate && (
-                  <VerifiedBadge
-                    text={
-                      <>
-                        {t("profile:ProfileHome.verified")}{" "}
-                        {formatFrenchOrdinalDate(provenDate, i18n.language)}
-                      </>
-                    }
-                  />
-                )}
               </GcdsGrid>
               <ProvenInformationCard
                 claims={verifiedClaims}

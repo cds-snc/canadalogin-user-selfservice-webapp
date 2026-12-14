@@ -15,6 +15,7 @@ let mockUserState = {
     },
   },
 };
+const mockIdvFeatureAccess = { enabled: false };
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -47,6 +48,10 @@ vi.mock("../../../components/Providers/useUser", () => ({
     state: mockUserState,
     dispatch: vi.fn(),
   }),
+}));
+
+vi.mock("../../../hooks/useIdvFeatureAccess", () => ({
+  useIdvFeatureAccess: () => mockIdvFeatureAccess.enabled,
 }));
 
 vi.mock("../../../utils/constants", () => ({
@@ -121,6 +126,7 @@ describe("ConfirmIdentityDetails", () => {
     vi.clearAllMocks();
     await i18n.changeLanguage("en");
     mockDevOnlyFeature = true;
+    mockIdvFeatureAccess.enabled = false;
     mockJourneyType = undefined;
     Object.defineProperty(window, "location", {
       configurable: true,
@@ -221,8 +227,9 @@ describe("ConfirmIdentityDetails", () => {
     });
   });
 
-  it("renders a superscript ordinal in the French verified date label", async () => {
+  it("renders one verified-date badge in the information card", async () => {
     await i18n.changeLanguage("fr");
+    mockIdvFeatureAccess.enabled = true;
     identityVerificationApi.getClaims.mockResolvedValueOnce({
       status: "verified",
       verified_claims: {
@@ -235,8 +242,10 @@ describe("ConfirmIdentityDetails", () => {
     const { container } = render(<ConfirmIdentityDetails />);
 
     await waitFor(() => {
-      const badge = container.querySelector(".verifiedText");
-      expect(badge).toHaveTextContent("1er janvier 2000");
+      const badges = container.querySelectorAll(".verifiedBadge");
+      expect(badges).toHaveLength(1);
+      const badge = badges[0].querySelector(".verifiedText");
+      expect(badge).toHaveTextContent("Date de vérification: 1er janvier 2000");
       expect(badge.querySelector("sup")).toHaveTextContent("er");
     });
   });
