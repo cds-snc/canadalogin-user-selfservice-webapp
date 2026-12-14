@@ -1,4 +1,5 @@
 node_modules/
+.signup-build/
 .env
 # Saved sessions contain live auth cookies.
 .auth/

@@ -6,11 +6,22 @@
   "scripts": {
     "test": "playwright test",
     "test:idv": "playwright test --project=idv",
+    "test:signup-probe": "playwright test --config=signup-probe.config.ts",
+    "build:signup": "node -e \"require('node:fs').rmSync('.signup-build', { recursive: true, force: true })\" && tsc -p tsconfig.signup.json",
+    "test:signup-unit": "npm run build:signup && node --test .signup-build/spike/*.test.js",
+    "signup:session": "npm run build:signup && node .signup-build/spike/session-cli.js",
+    "test:signup-spike": "npm run build:signup && node .signup-build/spike/orchestrator.js",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
     "install-browsers": "playwright install --with-deps chromium",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/lib-dynamodb": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@aws-sdk/client-secrets-manager": "^3.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

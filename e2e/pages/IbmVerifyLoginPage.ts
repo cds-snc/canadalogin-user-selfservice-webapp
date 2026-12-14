@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import type { OperationRunner } from "../spike/browser-evidence";
 
 /**
  * IBM Verify hosted sign-in page (GCS_Themes_SignIn in gc-signin-ibm-configuration).
@@ -20,7 +21,8 @@ export class IbmVerifyLoginPage {
     this.submitButton = page.locator("#login-button button");
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string, onOperation?: OperationRunner) {
+    const run: OperationRunner = onOperation ?? (async (_name, _kind, _timeout, action) => action());
     // The theme restores its last step from sessionStorage, and step 1 ("Sign in" vs
     // "Create account") isn't shown in every flow, so start from whichever step is visible.
     const currentStep = this.signInChoiceButton
@@ -28,19 +30,19 @@ export class IbmVerifyLoginPage {
       .or(this.passwordInput)
       .filter({ visible: true })
       .first();
-    await expect(currentStep).toBeVisible({ timeout: 30_000 });
+    await run("signin.wait-for-screen", "assertion", 30_000, () => expect(currentStep).toBeVisible({ timeout: 30_000 }));
 
     if (await this.signInChoiceButton.isVisible()) {
-      await this.signInChoiceButton.click();
+      await run("signin.choose", "navigation", 20_000, () => this.signInChoiceButton.click());
     }
     if (await this.emailInput.isVisible()) {
-      await fillWithoutLogging(this.emailInput, email);
-      await this.emailContinueButton.click();
+      await run("signin.email-fill", "action", 20_000, () => fillWithoutLogging(this.emailInput, email));
+      await run("signin.email-continue", "navigation", 20_000, () => this.emailContinueButton.click());
     }
 
-    await expect(this.passwordInput).toBeVisible();
-    await fillWithoutLogging(this.passwordInput, password);
-    await this.submitButton.click();
+    await run("signin.password-visible", "assertion", 5_000, () => expect(this.passwordInput).toBeVisible());
+    await run("signin.password-fill", "action", 20_000, () => fillWithoutLogging(this.passwordInput, password));
+    await run("signin.password-submit", "navigation", 20_000, () => this.submitButton.click());
   }
 }
 
@@ -50,7 +52,7 @@ export class IbmVerifyLoginPage {
  * keeps credentials out of them; the input/change events let the GCDS component
  * pick up the value exactly as it does for typed input.
  */
-async function fillWithoutLogging(input: Locator, value: string) {
+export async function fillWithoutLogging(input: Locator, value: string) {
   await input.focus();
   await input.evaluate((element, text) => {
     const field = element as HTMLInputElement;

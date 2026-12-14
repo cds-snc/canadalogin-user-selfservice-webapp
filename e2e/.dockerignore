@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.signup.json
+!pages/
+!pages/IbmVerifyLoginPage.ts
+!pages/IbmVerifySignupPage.ts
+!spike/
+!spike/*.ts
+!spike/Dockerfile
