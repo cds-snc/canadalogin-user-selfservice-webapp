@@ -332,13 +332,15 @@ describe("EditEmailAddressPage Integration Tests", () => {
     );
   };
 
-  it("configures OTP hook with MFA endpoint mode for identity OTP steps", () => {
+  it("configures OTP hook with MFA endpoint mode for identity OTP steps", async () => {
     renderComponent();
 
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(
-      screen.getByText("Verify password").closest("gcds-heading"),
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Verify password").closest("gcds-heading"),
+      ).toHaveFocus(),
+    );
     expect(useOtpOperations).toHaveBeenCalledWith(
       expect.objectContaining({
         allowEmptyFactors: true,
@@ -365,10 +367,97 @@ describe("EditEmailAddressPage Integration Tests", () => {
     await waitFor(() => {
       expect(screen.getByTestId("otp-selection")).toBeInTheDocument();
     });
-    expect(
-      screen.getByText("Choose verification").closest("gcds-heading"),
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Choose verification").closest("gcds-heading"),
+      ).toHaveFocus(),
+    );
     expect(screen.getAllByRole("main")).toHaveLength(1);
+  });
+
+  it("focuses the confirmation and success headings after the next frame", async () => {
+    let queuedFrame;
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn((callback) => {
+        queuedFrame = callback;
+        return 1;
+      }),
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+
+    const flushFocusFrame = async () => {
+      const callback = queuedFrame;
+      queuedFrame = undefined;
+      expect(callback).toBeTypeOf("function");
+      await act(async () => callback(0));
+    };
+
+    try {
+      renderComponent();
+      await flushFocusFrame();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("validate-password-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("otp-selection")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("otp-next-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("otp-verification")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("verify-otp-btn"));
+      });
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("edit-email-enter-email"),
+        ).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+
+      fireEvent.change(screen.getByTestId("email-input"), {
+        target: { value: "new@example.com" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("submit-email-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("email-otp-validation")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("submit-email-otp-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("email-confirm-update")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+      expect(
+        screen.getByText("Confirm email").closest("gcds-heading"),
+      ).toHaveFocus();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("confirm-update-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("email-update-success")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+      expect(
+        screen.getByText("Email updated").closest("gcds-heading"),
+      ).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   describe("Real Function Execution", () => {
