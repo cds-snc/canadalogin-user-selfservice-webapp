@@ -123,6 +123,9 @@ export default function ProfileHome() {
               <ProvenInformationCard
                 claims={verifiedClaims}
                 sourceDisplay={identityVerificationClaims?.source_display}
+                verificationProvider={
+                  identityVerificationClaims?.verification_provider
+                }
               />
             </GcdsContainer>
           )}
