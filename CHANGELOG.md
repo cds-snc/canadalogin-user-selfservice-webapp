@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.40.3](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.2...v1.40.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* Redirect the user to ProveIdentity when they click on CompleteId… ([#2705](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2705)) ([2fe05b8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2fe05b8d98d98f5b30080362984c5fe97774345b))
+* Redirect the user to ProveIdentity when they click on CompleteIdentityProofing ([2fe05b8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2fe05b8d98d98f5b30080362984c5fe97774345b))
+
+
+### Code Refactoring
+
+* content update ([#2709](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2709)) ([a99a6d9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a99a6d9c74598df59898380bea5d0dab52da3af2))
+* remove the verified tag on the top right of the page ([#2715](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2715)) ([301b453](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/301b4532bdc729304f7c9be9ee2210f21a11f360))
+* removed spacing in online page ([#2707](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2707)) ([53eb1f9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/53eb1f9051bf414d21f54686b59050e3234d3049))
+* update mobile proofing page ([#2708](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2708)) ([006fccf](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/006fccfa0f3eb7ab146c77c4180a1f4d560d1ce3))
+* Update Success Page ([#2706](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2706)) ([3f432a6](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3f432a60ea2ee1fef0295cd42e53a4ff053862d5))
+
 ## [1.40.2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.1...v1.40.2) (2026-12-11)
 
 
