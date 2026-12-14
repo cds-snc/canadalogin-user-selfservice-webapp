@@ -4,13 +4,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import CompleteIdentityProofingNotice from "../components/CompleteIdentityProofingNotice";
 
 let mockNavigate = vi.fn();
-const mockGetClaims = vi.hoisted(() => vi.fn());
+let mockLanguage = "en";
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
   return {
     ...actual,
-    useParams: () => ({ language: "en" }),
+    useParams: () => ({ language: mockLanguage }),
     useNavigate: () => mockNavigate,
   };
 });
@@ -32,12 +32,6 @@ vi.mock("react-i18next", async () => {
     }),
   };
 });
-
-vi.mock("../api/identityVerificationApi", () => ({
-  identityVerificationApi: {
-    getClaims: mockGetClaims,
-  },
-}));
 
 vi.mock("../../../utils/routeHelpers", () => ({
   path: (id: string, params: { language?: string; journeyType?: string }) =>
@@ -82,6 +76,7 @@ describe("CompleteIdentityProofingNotice", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockNavigate = vi.fn();
+    mockLanguage = "en";
   });
 
   it("renders the notice with correct title", () => {
@@ -119,15 +114,25 @@ describe("CompleteIdentityProofingNotice", () => {
     expect(notice).toHaveAttribute("data-notice-role", "info");
   });
 
-  it.each([
-    ["pending", "/en/IdvInPersonProofingInProgressPage"],
-    ["in_progress", "/en/IdvInPersonProofingInProgressPage"],
-    ["verified", "/en/IdvStartIdentityProofingPage/start"],
-    ["failed", "/en/IdvStartIdentityProofingPage/start"],
-    ["cancelled", "/en/IdvStartIdentityProofingPage/start"],
-  ] as const)(
-    "uses stored claims to navigate for status %s without fetching again",
-    (status, expectedRoute) => {
+  it.each(["en", "fr"])(
+    "starts proofing in the current language (%s)",
+    (language) => {
+      mockLanguage = language;
+      render(<CompleteIdentityProofingNotice claims={undefined} />);
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Complete identity proofing" }),
+      );
+
+      expect(mockNavigate).toHaveBeenCalledWith(
+        `/${language}/IdvStartIdentityProofingPage/start`,
+      );
+    },
+  );
+
+  it.each(["pending", "in_progress", "failed", "cancelled"] as const)(
+    "passes %s claims to the start page",
+    (status) => {
       const claims = { status, case_id: "case-123" };
       render(<CompleteIdentityProofingNotice claims={claims} />);
 
@@ -135,27 +140,10 @@ describe("CompleteIdentityProofingNotice", () => {
         screen.getByRole("button", { name: "Complete identity proofing" }),
       );
 
-      expect(mockGetClaims).not.toHaveBeenCalled();
-      if (status === "pending" || status === "in_progress") {
-        expect(mockNavigate).toHaveBeenCalledWith(expectedRoute, {
-          state: { claims },
-        });
-      } else {
-        expect(mockNavigate).toHaveBeenCalledWith(expectedRoute);
-      }
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/IdvStartIdentityProofingPage/start",
+        { state: { claims } },
+      );
     },
   );
-
-  it("starts proofing when no claims were returned without fetching again", () => {
-    render(<CompleteIdentityProofingNotice claims={undefined} />);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Complete identity proofing" }),
-    );
-
-    expect(mockNavigate).toHaveBeenCalledWith(
-      "/en/IdvStartIdentityProofingPage/start",
-    );
-    expect(mockGetClaims).not.toHaveBeenCalled();
-  });
 });

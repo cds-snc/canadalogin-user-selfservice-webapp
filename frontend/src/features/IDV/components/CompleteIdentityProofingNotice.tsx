@@ -23,21 +23,6 @@ export default function CompleteIdentityProofingNotice({
     language,
     journeyType: IDV_JOURNEY_TYPE.START,
   });
-  const InProgressIdentityProofingPage = path(
-    PAGES.idvInPersonProofingInProgressPage,
-    {
-      language,
-    },
-  );
-
-  const handleNavigation = () => {
-    if (claims?.status === "pending" || claims?.status === "in_progress") {
-      navigate(InProgressIdentityProofingPage, { state: { claims } });
-    } else {
-      navigate(startIdentityProofingPage);
-    }
-  };
-
   return (
     <AccessibleNotice
       noticeRole="info"
@@ -48,7 +33,11 @@ export default function CompleteIdentityProofingNotice({
       <GcdsButton
         type="button"
         buttonRole="secondary"
-        onGcdsClick={handleNavigation}
+        onGcdsClick={() =>
+          claims
+            ? navigate(startIdentityProofingPage, { state: { claims } })
+            : navigate(startIdentityProofingPage)
+        }
       >
         {t("CompleteIdentityProofing.noticeCta")}
       </GcdsButton>
