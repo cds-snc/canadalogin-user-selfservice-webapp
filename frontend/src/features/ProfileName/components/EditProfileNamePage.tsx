@@ -95,6 +95,7 @@ export default function EditProfileNamePage() {
   const routeLanguage = language === "fr" ? "fr" : "en";
   const { state, dispatch } = useUser();
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
 
   const [wizardStep, setWizardStep] =
     useState<ProfileNameWizardStep>("editName");
@@ -128,6 +129,12 @@ export default function EditProfileNamePage() {
   }, [wizardStep, trackEvent]);
 
   useWizardPageTracking(wizardStep, PROFILE_NAME_PAGE_BY_STEP);
+
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep]);
 
   const handleNameFormChange = <TField extends keyof ProfileNameFormData>(
     field: TField,
@@ -229,7 +236,7 @@ export default function EditProfileNamePage() {
   };
 
   const handleBackToProfile = () => {
-    navigate(backToProfile);
+    navigate(backToProfile, { state: { focusPageHeading: true } });
   };
 
   let errorMessage = errorCode
@@ -269,6 +276,7 @@ export default function EditProfileNamePage() {
   const steps: Record<ProfileNameWizardStep, ReactNode> = {
     editName: (
       <ProfileUpdateName
+        isMainLandmark={false}
         nameFormData={nameFormData}
         onNameFormChange={handleNameFormChange}
         onNext={handleSubmitNameForm}
@@ -281,6 +289,7 @@ export default function EditProfileNamePage() {
     ),
     confirmUpdate: (
       <ConfirmUpdate
+        isMainLandmark={false}
         nameFormData={nameFormData}
         onConfirm={() => {
           trackEvent({
@@ -308,29 +317,38 @@ export default function EditProfileNamePage() {
     ),
     success: (
       <SuccessfullyUpdated
+        isMainLandmark={false}
         nameFormData={nameFormData}
         onBackToProfile={handleBackToProfile}
       />
     ),
   };
 
-  return localLoading ? (
-    <Loader text={t("OtpSelection.loading")} />
-  ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={
-        wizardStep === "success" || shouldShowValidationSummary ? "" : errorCode
-      }
-      errorMessage={
-        shouldShowValidationSummary
-          ? t("Error.genericProblem", { ns: "common" })
-          : undefined
-      }
-      errorLinks={
-        shouldShowValidationSummary ? validationSummaryErrorLinks : undefined
-      }
-      language={routeLanguage}
-    />
+  return (
+    <main ref={mainRef}>
+      {localLoading ? (
+        <Loader text={t("OtpSelection.loading")} />
+      ) : (
+        <StepContent
+          StepComponent={steps[wizardStep]}
+          errorCode={
+            wizardStep === "success" || shouldShowValidationSummary
+              ? ""
+              : errorCode
+          }
+          errorMessage={
+            shouldShowValidationSummary
+              ? t("Error.genericProblem", { ns: "common" })
+              : undefined
+          }
+          errorLinks={
+            shouldShowValidationSummary
+              ? validationSummaryErrorLinks
+              : undefined
+          }
+          language={routeLanguage}
+        />
+      )}
+    </main>
   );
 }

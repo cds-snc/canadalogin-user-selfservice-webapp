@@ -26,6 +26,7 @@ export default function ConfirmUpdate({
   errorMessage,
   setErrorCode,
   localLoading,
+  isMainLandmark = true,
 }: ContactPhoneConfirmUpdateProps) {
   const { language = "en" } = useParams<{ language: string }>();
   const { t } = useTranslation("phone");
@@ -75,14 +76,14 @@ export default function ConfirmUpdate({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       {errorMessage ? (
         <GcdsErrorMessage messageId="message-props">
           {errorMessage}
         </GcdsErrorMessage>
       ) : null}
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("ConfirmContactPhoneNumberUpdate.title")}
         </GcdsHeading>
         <div>

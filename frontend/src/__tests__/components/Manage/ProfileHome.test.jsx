@@ -1,5 +1,11 @@
 import "@testing-library/jest-dom/vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ProfileHome from "../../../components/Manage/ProfileHome";
 import i18n from "../../../i18n/test";
@@ -47,6 +53,7 @@ vi.mock("../../../utils/constants", () => ({
   },
   PAGES: {
     editEmailPage: "editEmailPage",
+    idvStartIdentityProofingPage: "idvStartIdentityProofingPage",
   },
   VITE_ENVIRONMENTS: { local: "local", dev: "dev", test: "test" },
 }));
@@ -60,7 +67,9 @@ vi.mock("../../../config", () => ({
 }));
 
 vi.mock("../../../utils/routeHelpers", () => ({
-  path: vi.fn(() => "/en/update-email"),
+  path: vi.fn((page) =>
+    page === "editEmailPage" ? "/en/update-email" : `/en/${page}`,
+  ),
 }));
 
 vi.mock("../../../features/IDV/api/identityVerificationApi", () => ({
@@ -81,6 +90,9 @@ vi.mock("@gcds-core/components-react", () => ({
     return <Tag {...props}>{children}</Tag>;
   },
   GcdsText: ({ children }) => <p>{children}</p>,
+  GcdsButton: ({ children, onGcdsClick }) => (
+    <button onClick={onGcdsClick}>{children}</button>
+  ),
   GcdsNotice: ({ children, ...props }) => <div {...props}>{children}</div>,
   GcdsLink: ({ children, href, onGcdsClick }) => (
     <a
@@ -124,9 +136,16 @@ vi.mock("../../../features/IDV/ProvenInformationCard", () => ({
 
 vi.mock(
   "../../../features/IDV/components/CompleteIdentityProofingNotice",
-  () => ({
-    default: () => <div data-testid="idv-complete-notice" />,
-  }),
+  async (importOriginal) => {
+    const { default: Notice } = await importOriginal();
+    return {
+      default: (props) => (
+        <div data-testid="idv-complete-notice">
+          <Notice {...props} />
+        </div>
+      ),
+    };
+  },
 );
 
 vi.mock("../../../features/IDV/components/IdentityInfoSuccessNotice", () => ({
@@ -164,6 +183,17 @@ describe("ProfileHome", () => {
     expect(
       screen.getByRole("heading", { name: "Personal information" }),
     ).toBeInTheDocument();
+  });
+
+  it("focuses the page title when returning from language preferences", () => {
+    mockIdvFeatureAccess = false;
+    mockLocationState = { focusPageHeading: true };
+
+    render(<ProfileHome />);
+
+    expect(
+      screen.getByRole("heading", { name: "Personal information" }),
+    ).toHaveFocus();
   });
 
   it("renders the Contact information section", () => {
@@ -293,6 +323,31 @@ describe("ProfileHome", () => {
     });
     expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();
   });
+
+  it.each(["pending", "in_progress"])(
+    "starts identity proofing when claims have status %s",
+    async (status) => {
+      const claims = {
+        status,
+        case_id: "case-123",
+        verification_provider: "canada_post",
+      };
+      mockGetClaims.mockResolvedValue(claims);
+      render(<ProfileHome />);
+
+      fireEvent.click(
+        await screen.findByRole("button", {
+          name: i18n.t("idv:CompleteIdentityProofing.noticeCta"),
+        }),
+      );
+
+      expect(mockGetClaims).toHaveBeenCalledOnce();
+      expect(mockNavigate).toHaveBeenCalledWith(
+        "/en/idvStartIdentityProofingPage",
+        { state: { claims } },
+      );
+    },
+  );
 
   it("hides the IDV success notice when IDV access is disabled", () => {
     mockIdvFeatureAccess = false;

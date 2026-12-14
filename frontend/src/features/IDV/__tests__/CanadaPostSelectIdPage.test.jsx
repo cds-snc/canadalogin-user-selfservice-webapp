@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import VisitCanadaPost from "../InPerson/canada-post/SelectIdPage";
 import {
@@ -114,6 +114,8 @@ const PASSPORT = {
   key: "PASSPORT",
   name_en: "Canadian passport",
   name_fr: "Passeport",
+  hint_en: null,
+  hint_fr: null,
   options: [
     {
       id: 1,
@@ -128,8 +130,21 @@ const PASSPORT = {
   ],
 };
 
+const HEALTH_CARD = {
+  ...PASSPORT,
+  key: "PROVINCIAL_HEALTH_CARD",
+  name_en: "Health card",
+  name_fr: "Carte de santé",
+  hint_en: "Only valid for Quebec",
+  hint_fr: "Valide seulement au Québec",
+};
+
 describe("VisitCanadaPost (Select your ID)", () => {
   const t = i18n.getFixedT("en", "idv");
+  const renderPage = async () => {
+    render(<VisitCanadaPost />);
+    await screen.findByTestId("continue-button");
+  };
   const selectYesToNonExpiredId = () => {
     fireEvent.click(
       screen.getByRole("radio", {
@@ -142,43 +157,34 @@ describe("VisitCanadaPost (Select your ID)", () => {
     vi.clearAllMocks();
     mockFlags.devOnlyFeature = true;
     mockRelyingPartyInfo.relyingPartyName = "RP Name";
-    mockGetIdentityDocuments.mockResolvedValue([PASSPORT]);
+    mockGetIdentityDocuments.mockResolvedValue([PASSPORT, HEALTH_CARD]);
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
       configurable: true,
       value: vi.fn(),
     });
   });
 
-  it("renders the static ID radios without calling the API", () => {
-    render(<VisitCanadaPost />);
+  it("renders the radios and hints returned by the API, once", async () => {
+    await renderPage();
 
     expect(
       screen
         .getAllByRole("radio")
         .filter((radio) => radio.closest("fieldset")?.id === "select-id-radios")
         .map((radio) => radio.value),
-    ).toEqual([
-      "PASSPORT",
-      "DRIVERS_LICENCE",
-      "PROVINCIAL_PHOTO_ID",
-      "PROVINCIAL_HEALTH_CARD",
-      "PERMANENT_RESIDENT_CARD",
-      "INDIAN_STATUS_CARD",
-      "COMBO_CARD",
-    ]);
+    ).toEqual(["PASSPORT", "PROVINCIAL_HEALTH_CARD"]);
     expect(screen.getByLabelText("Canadian passport")).toBeInTheDocument();
     expect(screen.getByText("Only valid for Quebec")).toBeInTheDocument();
-    expect(
-      screen.getByText("Only valid for Alberta and British Columbia"),
-    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Only valid for/)).toHaveLength(1);
     expect(
       screen.getByRole("link", { name: t("CanadaPostSelectId.noIds") }),
     ).toBeInTheDocument();
-    expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
+    expect(mockGetIdentityDocuments).toHaveBeenCalledTimes(1);
+    expect(mockGetIdentityDocuments).toHaveBeenCalledWith();
   });
 
-  it("displays and tracks the non-expired ID yes/no question", () => {
-    render(<VisitCanadaPost />);
+  it("displays and tracks the non-expired ID yes/no question", async () => {
+    await renderPage();
 
     expect(
       screen.getByText(t("VisitCanadaPost.nonExpiredIdTitle")),
@@ -201,8 +207,8 @@ describe("VisitCanadaPost (Select your ID)", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("navigates to the complete identity proofing page when No is selected and Continue is clicked", () => {
-    render(<VisitCanadaPost />);
+  it("navigates to the complete identity proofing page when No is selected and Continue is clicked", async () => {
+    await renderPage();
 
     fireEvent.click(screen.getByLabelText("Canadian passport"));
     fireEvent.click(
@@ -220,8 +226,8 @@ describe("VisitCanadaPost (Select your ID)", () => {
     );
   });
 
-  it("renders the external learn-more link immediately after the visit steps", () => {
-    render(<VisitCanadaPost />);
+  it("renders the external learn-more link immediately after the visit steps", async () => {
+    await renderPage();
 
     const rpName = screen.getByText("RP Name", { selector: "strong" });
     const returnToServiceInstructions = rpName.parentElement;
@@ -243,18 +249,18 @@ describe("VisitCanadaPost (Select your ID)", () => {
     ).toBeTruthy();
   });
 
-  it("uses the fallback RP name when no relying party name is available", () => {
+  it("uses the fallback RP name when no relying party name is available", async () => {
     mockRelyingPartyInfo.relyingPartyName = "";
 
-    render(<VisitCanadaPost />);
+    await renderPage();
 
     expect(
       screen.getByText("RP Name", { selector: "strong" }),
     ).toBeInTheDocument();
   });
 
-  it("requires an ID selection before continuing", () => {
-    render(<VisitCanadaPost />);
+  it("requires an ID selection before continuing", async () => {
+    await renderPage();
 
     selectYesToNonExpiredId();
     fireEvent.click(screen.getByTestId("continue-button"));
@@ -263,12 +269,11 @@ describe("VisitCanadaPost (Select your ID)", () => {
       getIdTypeRequiredMessage(t),
     );
     expect(screen.getByTestId("radios-error")).toBeInTheDocument();
-    expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("requires an ID selection when No is selected for the non-expired ID question", () => {
-    render(<VisitCanadaPost />);
+  it("requires an ID selection when No is selected for the non-expired ID question", async () => {
+    await renderPage();
 
     fireEvent.click(
       screen.getByRole("radio", {
@@ -283,8 +288,8 @@ describe("VisitCanadaPost (Select your ID)", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("requires both radio group answers before continuing", () => {
-    render(<VisitCanadaPost />);
+  it("requires both radio group answers before continuing", async () => {
+    await renderPage();
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -298,89 +303,51 @@ describe("VisitCanadaPost (Select your ID)", () => {
     expect(radiosErrors[1]).toHaveTextContent(
       getSelectOptionRequiredMessage(t),
     );
-    expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("navigates to the not-ready page when the user has none of the IDs", () => {
-    render(<VisitCanadaPost />);
+  it("navigates to the not-ready page when the user has none of the IDs", async () => {
+    await renderPage();
 
     fireEvent.click(
       screen.getByRole("link", { name: t("CanadaPostSelectId.noIds") }),
     );
 
-    expect(mockGetIdentityDocuments).not.toHaveBeenCalled();
     expect(mockNavigate).toHaveBeenCalledWith(
       "/en/identity-verification/start/not-ready",
     );
   });
 
-  it("fetches the selected document type on submit, shows a loader, then navigates with it", async () => {
-    let resolveRequest;
-    mockGetIdentityDocuments.mockReturnValue(
-      new Promise((resolve) => {
-        resolveRequest = resolve;
-      }),
-    );
-    render(<VisitCanadaPost />);
-
-    fireEvent.click(screen.getByLabelText("Canadian passport"));
+  const selectAndContinue = (label) => {
+    fireEvent.click(screen.getByLabelText(label));
     selectYesToNonExpiredId();
     fireEvent.click(screen.getByTestId("continue-button"));
+  };
 
-    expect(mockGetIdentityDocuments).toHaveBeenCalledWith(["PASSPORT"]);
+  it("shows a loader while the documents load", async () => {
+    mockGetIdentityDocuments.mockReturnValue(new Promise(() => {}));
+    render(<VisitCanadaPost />);
+
     expect(
-      await screen.findByRole("heading", {
-        name: "Loading...",
-      }),
+      await screen.findByRole("heading", { name: "Loading..." }),
     ).toBeInTheDocument();
-
-    resolveRequest([PASSPORT]);
-
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith(
-        "/en/identity-verification/start/in-person/canada-post/proof-of-address",
-        { state: { document: PASSPORT } },
-      ),
-    );
   });
 
   it.each(["PASSPORT", "PERMANENT_RESIDENT_CARD", "PROVINCIAL_HEALTH_CARD"])(
     "shows proof of address for a single %s option requiring proof",
     async (key) => {
-      const document = { ...PASSPORT, key };
+      const document = { ...PASSPORT, key, name_en: `Doc ${key}` };
       mockGetIdentityDocuments.mockResolvedValue([document]);
-      render(<VisitCanadaPost />);
+      await renderPage();
 
-      fireEvent.click(screen.getByDisplayValue(key));
-      selectYesToNonExpiredId();
-      fireEvent.click(screen.getByTestId("continue-button"));
+      selectAndContinue(`Doc ${key}`);
 
-      await waitFor(() =>
-        expect(mockNavigate).toHaveBeenCalledWith(
-          "/en/identity-verification/start/in-person/canada-post/proof-of-address",
-          { state: { document } },
-        ),
-      );
-    },
-  );
-
-  it("requires proof of address for the Secure Certificate of Indian Status when the API requires it", async () => {
-    const document = { ...PASSPORT, key: "INDIAN_STATUS_CARD" };
-    mockGetIdentityDocuments.mockResolvedValue([document]);
-    render(<VisitCanadaPost />);
-
-    fireEvent.click(screen.getByDisplayValue("INDIAN_STATUS_CARD"));
-    selectYesToNonExpiredId();
-    fireEvent.click(screen.getByTestId("continue-button"));
-
-    await waitFor(() =>
       expect(mockNavigate).toHaveBeenCalledWith(
         "/en/identity-verification/start/in-person/canada-post/proof-of-address",
         { state: { document } },
-      ),
-    );
-  });
+      );
+    },
+  );
 
   it.each([
     ["all options require proof", [true, true], "proof-of-address"],
@@ -397,60 +364,41 @@ describe("VisitCanadaPost (Select your ID)", () => {
       })),
     };
     mockGetIdentityDocuments.mockResolvedValue([document]);
-    render(<VisitCanadaPost />);
+    await renderPage();
 
-    fireEvent.click(screen.getByLabelText("Canadian passport"));
-    selectYesToNonExpiredId();
-    fireEvent.click(screen.getByTestId("continue-button"));
+    selectAndContinue("Canadian passport");
 
-    await waitFor(() =>
-      expect(mockNavigate).toHaveBeenCalledWith(
-        `/en/identity-verification/start/in-person/canada-post/${nextPage}`,
-        { state: { document } },
-      ),
+    expect(mockNavigate).toHaveBeenCalledWith(
+      `/en/identity-verification/start/in-person/canada-post/${nextPage}`,
+      { state: { document } },
     );
   });
 
-  it.each([
-    [
-      "the request fails",
-      () => mockGetIdentityDocuments.mockRejectedValue(new Error("boom")),
-    ],
-    [
-      "the document is not returned",
-      () => mockGetIdentityDocuments.mockResolvedValue([]),
-    ],
-    [
-      "the document has no options",
-      () =>
-        mockGetIdentityDocuments.mockResolvedValue([
-          { ...PASSPORT, options: [] },
-        ]),
-    ],
-  ])("shows an error notice and keeps the form when %s", async (_, arrange) => {
-    arrange();
+  it("shows an error notice when the documents request fails", async () => {
+    mockGetIdentityDocuments.mockRejectedValueOnce(new Error("boom"));
     render(<VisitCanadaPost />);
-
-    fireEvent.click(screen.getByLabelText("Canadian passport"));
-    selectYesToNonExpiredId();
-    fireEvent.click(screen.getByTestId("continue-button"));
 
     expect(
       await screen.findByText(t("CanadaPostSelectId.loadErrorTitle")),
     ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Canadian passport")).toBeNull();
+    expect(mockGetIdentityDocuments).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows an error notice when the selected document has no options", async () => {
+    mockGetIdentityDocuments.mockResolvedValue([{ ...PASSPORT, options: [] }]);
+    await renderPage();
+
+    selectAndContinue("Canadian passport");
+
     expect(
-      screen
-        .getAllByRole("radio")
-        .filter(
-          (radio) => radio.closest("fieldset")?.id === "select-id-radios",
-        ),
-    ).toHaveLength(7);
-    expect(screen.getByTestId("continue-button")).toBeInTheDocument();
+      screen.getByText(t("CanadaPostSelectId.loadErrorTitle")),
+    ).toBeInTheDocument();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("navigates to prove identity in-person when choosing a different method", () => {
-    render(<VisitCanadaPost />);
+  it("navigates to prove identity in-person when choosing a different method", async () => {
+    await renderPage();
 
     fireEvent.click(screen.getByTestId("back-button"));
 

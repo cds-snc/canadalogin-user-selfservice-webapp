@@ -19,6 +19,7 @@ export type OnlineIdentityVerificationResponse = {
 export type IdentityVerificationClaimsResponse = {
   status: "pending" | "in_progress" | "verified" | "failed" | "cancelled";
   case_id: string;
+  verification_method?: string | null;
   verification_provider?: string | null;
   verified_claims?: {
     verification?: {
@@ -40,7 +41,7 @@ export type IdentityVerificationClaimsResponse = {
         fr?: string | null;
       };
     }>;
-  };
+  } | null;
 };
 
 axios.defaults.withCredentials = true;

@@ -8,6 +8,7 @@ import {
   type ConnectedService,
 } from "../api/connectedServicesApi";
 import "./ConnectedServicesTable.css";
+import { formatFrenchOrdinalDate } from "../../../utils/formatFrenchOrdinalDate";
 
 function safeServiceUrl(value?: string | null): string | undefined {
   if (!value) {
@@ -86,7 +87,7 @@ export default function ConnectedServicesTable() {
     );
 
     // Canada.ca uses "4:30 pm" / "9 am" and "16 h 30" / "9 h".
-    return parts
+    const formattedTimestamp = parts
       .map((part, index) => {
         if (isFrench && part.type === "hour") {
           return String(Number(part.value));
@@ -106,6 +107,8 @@ export default function ConnectedServicesTable() {
         return part.value.replace(/[\u00a0\u202f]/g, " ");
       })
       .join("");
+
+    return formatFrenchOrdinalDate(formattedTimestamp, language);
   };
 
   return (

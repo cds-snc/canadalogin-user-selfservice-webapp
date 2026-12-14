@@ -80,6 +80,10 @@ export default function EditLanguagePreferencePage() {
     }
   }, [location.state]);
 
+  useEffect(() => {
+    document.getElementById("language-preference-step-heading")?.focus();
+  }, [wizardStep]);
+
   const { t } = useTranslation(["security", "common"]);
 
   const { updateProfileSuccess } = userProfileDispatch(dispatch);
@@ -175,7 +179,9 @@ export default function EditLanguagePreferencePage() {
   };
 
   const handleBackToProfile = () => {
-    navigate(path(PAGES.ProfileHome, { language: routeLanguage }));
+    navigate(path(PAGES.ProfileHome, { language: routeLanguage }), {
+      state: { focusPageHeading: true },
+    });
   };
 
   let errorMessage = errorCode
@@ -221,13 +227,17 @@ export default function EditLanguagePreferencePage() {
     ),
   };
 
-  return localLoading ? (
-    <Loader text={t("OtpSelection.loading")} />
-  ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={wizardStep === "success" ? "" : errorCode}
-      language={routeLanguage}
-    />
+  return (
+    <main>
+      {localLoading ? (
+        <Loader text={t("OtpSelection.loading")} />
+      ) : (
+        <StepContent
+          StepComponent={steps[wizardStep]}
+          errorCode={wizardStep === "success" ? "" : errorCode}
+          language={routeLanguage}
+        />
+      )}
+    </main>
   );
 }

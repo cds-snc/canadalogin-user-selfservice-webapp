@@ -31,7 +31,22 @@ export type IdentityDocument = {
   key: IdentityDocumentType;
   name_en: string;
   name_fr: string;
+  hint_en?: string | null;
+  hint_fr?: string | null;
   options: IdentityDocumentOption[];
+};
+
+export type ProofOfResidenceCredential = {
+  id: number;
+  code: string;
+  name_en: string;
+  name_fr?: string | null;
+};
+
+type ProofOfResidenceApiResponse = {
+  success: boolean;
+  message: string;
+  data?: ProofOfResidenceCredential[] | null;
 };
 
 type IdentityDocumentsApiResponse = {
@@ -54,6 +69,23 @@ export const identityDocumentsApi = {
       const response = await axios.get<IdentityDocumentsApiResponse>(
         `${config.apiUrl}/v1/identity-verification/identity-documents`,
         { params },
+      );
+
+      return response.data.data ?? [];
+    } catch (error) {
+      return handleApiError(error as ApiErrorLike);
+    }
+  },
+
+  /**
+   * Retrieves the available proof-of-residence credentials from idv-data-store (via the backend).
+   */
+  getProofOfResidenceCredentials: async (): Promise<
+    ProofOfResidenceCredential[]
+  > => {
+    try {
+      const response = await axios.get<ProofOfResidenceApiResponse>(
+        `${config.apiUrl}/v1/identity-verification/identity-documents/proof-of-residence`,
       );
 
       return response.data.data ?? [];

@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ConfirmIdentityDetails from "../ConfirmIdentityDetails";
 import { identityVerificationApi } from "../api/identityVerificationApi";
+import i18n from "../../../i18n/test";
 
 const mockNavigate = vi.fn();
 let mockDevOnlyFeature = true;
@@ -14,6 +15,7 @@ let mockUserState = {
     },
   },
 };
+const mockIdvFeatureAccess = { enabled: false };
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -28,6 +30,7 @@ vi.mock("../api/identityVerificationApi", () => ({
   identityVerificationApi: {
     getClaims: vi.fn().mockResolvedValue({
       status: "verified",
+      verification_provider: "bluink",
       verified_claims: {
         verification: {
           time: "2026-01-27T00:00:00Z",
@@ -45,6 +48,10 @@ vi.mock("../../../components/Providers/useUser", () => ({
     state: mockUserState,
     dispatch: vi.fn(),
   }),
+}));
+
+vi.mock("../../../hooks/useIdvFeatureAccess", () => ({
+  useIdvFeatureAccess: () => mockIdvFeatureAccess.enabled,
 }));
 
 vi.mock("../../../utils/constants", () => ({
@@ -115,9 +122,11 @@ vi.mock("@gcds-core/components-react", () => ({
 }));
 
 describe("ConfirmIdentityDetails", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await i18n.changeLanguage("en");
     mockDevOnlyFeature = true;
+    mockIdvFeatureAccess.enabled = false;
     mockJourneyType = undefined;
     Object.defineProperty(window, "location", {
       configurable: true,
@@ -152,13 +161,39 @@ describe("ConfirmIdentityDetails", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the existing RP success notice when RP details are available", () => {
+  it("shows the existing RP success notice with the mapped method", async () => {
     render(<ConfirmIdentityDetails />);
 
     expect(screen.getByText("Success")).toBeInTheDocument();
-    expect(
-      screen.getByText(/^You verified your identity with .+\.$/),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "You verified your identity with Self-photo and ID check.",
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("uses other mapped provider names in the success notice", async () => {
+    identityVerificationApi.getClaims.mockResolvedValueOnce({
+      status: "verified",
+      verification_method: "online",
+      verification_provider: "canada_post",
+      source_display: null,
+      verified_claims: {
+        verification: {
+          time: "2026-01-27T00:00:00Z",
+        },
+      },
+    });
+
+    render(<ConfirmIdentityDetails />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("You verified your identity with Canada Post."),
+      ).toBeInTheDocument();
+    });
   });
 
   it("shows the new no-RP success notice when RP details are missing", () => {
@@ -189,6 +224,29 @@ describe("ConfirmIdentityDetails", () => {
       expect(window.location.assign).toHaveBeenCalledWith(
         "https://rp.example.com/service/return",
       );
+    });
+  });
+
+  it("renders one verified-date badge in the information card", async () => {
+    await i18n.changeLanguage("fr");
+    mockIdvFeatureAccess.enabled = true;
+    identityVerificationApi.getClaims.mockResolvedValueOnce({
+      status: "verified",
+      verified_claims: {
+        verification: {
+          time: new Date(2000, 0, 1, 12).toISOString(),
+        },
+      },
+    });
+
+    const { container } = render(<ConfirmIdentityDetails />);
+
+    await waitFor(() => {
+      const badges = container.querySelectorAll(".verifiedBadge");
+      expect(badges).toHaveLength(1);
+      const badge = badges[0].querySelector(".verifiedText");
+      expect(badge).toHaveTextContent("Date de vérification: 1er janvier 2000");
+      expect(badge.querySelector("sup")).toHaveTextContent("er");
     });
   });
 });

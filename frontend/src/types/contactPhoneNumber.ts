@@ -53,6 +53,7 @@ export type ContactPhoneStepProps = {
   onCancel: ContactPhoneAsyncAction;
   onChangePhoneForm: ContactPhoneFormChangeHandler;
   setErrorCode?: ContactPhoneErrorCodeSetter;
+  isMainLandmark?: boolean;
 };
 
 export type ContactPhoneOtpVerificationProps = ContactPhoneStepProps & {
@@ -72,6 +73,7 @@ export type ContactPhoneSuccessProps = Pick<
   "onNext" | "onCancel" | "phoneFormData"
 > & {
   phoneFormData?: ContactPhoneFormData;
+  isMainLandmark?: boolean;
 };
 
 export type ContactPhoneDisplayProps = {

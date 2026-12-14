@@ -8,7 +8,11 @@ interface FooterProps {
 export default function Footer({ currentLang }: FooterProps) {
   return (
     <GcdsContainer className="gcds-footer">
-      <GcdsFooter display="compact" subLinks={getFooter(currentLang)} />
+      <GcdsFooter
+        lang={currentLang}
+        display="compact"
+        subLinks={getFooter(currentLang)}
+      />
     </GcdsContainer>
   );
 }

@@ -120,20 +120,26 @@ vi.mock("../../../../components/Wizard/StepContent", () => ({
 
 vi.mock("../../../TransientOtp/components/PasswordVerification", () => ({
   default: ({ validatePassword }) => (
-    <button
-      data-testid="validate-password-btn"
-      onClick={() => validatePassword("test-pw")}
-    >
-      Validate
-    </button>
+    <>
+      <gcds-heading tabIndex={-1}>Verify your password</gcds-heading>
+      <button
+        data-testid="validate-password-btn"
+        onClick={() => validatePassword("test-pw")}
+      >
+        Validate
+      </button>
+    </>
   ),
 }));
 
 vi.mock("../../../TransientOtp/components/OtpSelection", () => ({
   default: ({ onNext }) => (
-    <button data-testid="otp-selection-next-btn" onClick={onNext}>
-      OTP Selection Next
-    </button>
+    <>
+      <gcds-heading tabIndex={-1}>Select a verification method</gcds-heading>
+      <button data-testid="otp-selection-next-btn" onClick={onNext}>
+        OTP Selection Next
+      </button>
+    </>
   ),
 }));
 
@@ -209,6 +215,22 @@ describe("ChangePasswordIndex – GA Error Tracking", () => {
     authService.logout.mockResolvedValue({
       data: { redirect_url: "https://logout.example.com" },
     });
+  });
+
+  it("keeps one main landmark and focuses the active step heading", async () => {
+    renderComponent();
+    const mainLandmark = screen.getByRole("main");
+    const passwordHeading = screen.getByText("Verify your password");
+    expect(document.activeElement).toBe(passwordHeading);
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("validate-password-btn"));
+    });
+
+    const otpHeading = await screen.findByText("Select a verification method");
+    expect(document.activeElement).toBe(otpHeading);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
   });
 
   it("emits form_step_end with error when password verify API fails", async () => {

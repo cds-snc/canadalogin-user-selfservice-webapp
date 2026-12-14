@@ -74,6 +74,7 @@ export default function ProfileUpdateName({
   givenNameErrorMessage,
   familyNameErrorMessage,
   setErrorCode,
+  isMainLandmark = true,
 }: ProfileNameEditProps) {
   const { language = "en" } = useParams<{ language: string }>();
   const routeLanguage = language === "fr" ? "fr" : "en";
@@ -115,8 +116,10 @@ export default function ProfileUpdateName({
   };
 
   return (
-    <GcdsContainer role="main">
-      <GcdsHeading tag="h1">{t("ProfileUpdateName.title")}</GcdsHeading>
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
+      <GcdsHeading tag="h1" tabIndex={-1}>
+        {t("ProfileUpdateName.title")}
+      </GcdsHeading>
 
       <GcdsText>
         {t("ProfileUpdateName.updateNotice")}{" "}

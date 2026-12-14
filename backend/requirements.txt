@@ -1,5 +1,6 @@
 fastapi==0.165.0
-uvicorn==0.54.0
+opentelemetry-api==1.45.3
+uvicorn==0.55.0
 requests==2.34.2
 python-multipart==0.0.34
 python-dotenv==1.2.4
@@ -7,7 +8,7 @@ webauthn==1.11.1
 cryptography==50.0.2
 pydantic-settings==2.16.3
 pydantic==2.14.4
-httpx==0.28.1
+httpx==0.29.0
 email-validator==2.4.0
 pydantic-extra-types==2.11.1
 phonenumbers==9.0.44

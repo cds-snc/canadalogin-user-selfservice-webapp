@@ -32,6 +32,7 @@ interface VerifyFIDO2PasskeyProps {
     userVerification?: "required" | "preferred" | "discouraged";
   };
   onError?: (errorCode: string) => void;
+  isMainLandmark?: boolean;
 }
 
 export default function VerifyFIDO2Passkey({
@@ -44,6 +45,7 @@ export default function VerifyFIDO2Passkey({
   onTryAnotherWayHandler,
   assertionOptionsRequest,
   onError,
+  isMainLandmark = true,
 }: VerifyFIDO2PasskeyProps) {
   const { language: routeLanguage } = useParams<{ language?: string }>();
   const language: "en" | "fr" = routeLanguage === "fr" ? "fr" : "en";
@@ -134,9 +136,9 @@ export default function VerifyFIDO2Passkey({
   return localLoading ? (
     <Loader text={t("VerifyFIDO2Passkey.loading")} />
   ) : (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("VerifyFIDO2Passkey.title")}
         </GcdsHeading>
         <GcdsText>

@@ -67,14 +67,16 @@ export default function EditLanguagePreferences({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer>
       {errorMessage ? (
         <GcdsErrorMessage messageId="message-props">
           {errorMessage}
         </GcdsErrorMessage>
       ) : null}
 
-      <GcdsHeading tag="h1">{t("EditLanguagePreferences.title")}</GcdsHeading>
+      <GcdsHeading tag="h1" id="language-preference-step-heading" tabIndex={-1}>
+        {t("EditLanguagePreferences.title")}
+      </GcdsHeading>
       <GcdsText>{t("EditLanguagePreferences.description")}</GcdsText>
 
       <GcdsGrid columns="1fr">

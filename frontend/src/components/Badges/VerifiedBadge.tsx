@@ -1,7 +1,8 @@
 import { GcdsContainer, GcdsIcon } from "@gcds-core/components-react";
+import type { ReactNode } from "react";
 
 interface VerifiedBadgeProps {
-  text: string;
+  text: ReactNode;
 }
 
 export default function VerifiedBadge({ text }: VerifiedBadgeProps) {

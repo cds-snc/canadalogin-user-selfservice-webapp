@@ -11,24 +11,28 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { PAGES } from "../../utils/constants";
 import { path } from "../../utils/routeHelpers";
+import { formatFrenchOrdinalDate } from "../../utils/formatFrenchOrdinalDate";
 import { useIdvFeatureAccess } from "../../hooks/useIdvFeatureAccess";
 import VerifiedBadge from "../../components/Badges/VerifiedBadge";
 import { IDV_JOURNEY_TYPE } from "./constants";
 import type { IdentityVerificationClaimsResponse } from "./api/identityVerificationApi";
 import { format, parseISO } from "date-fns";
 import { enCA, frCA } from "date-fns/locale";
+import { getSourceProviderNameKey } from "./verificationProviderNames";
 
 type ProvenInformationCardProps = {
   claims?: NonNullable<IdentityVerificationClaimsResponse["verified_claims"]>;
   sourceDisplay?: IdentityVerificationClaimsResponse["source_display"];
+  verificationProvider?: IdentityVerificationClaimsResponse["verification_provider"];
 };
 
 export default function ProvenInformationCard({
   claims,
   sourceDisplay,
+  verificationProvider,
 }: ProvenInformationCardProps) {
   const idvFeatureEnabled = useIdvFeatureAccess();
-  const { t, i18n } = useTranslation("profile");
+  const { t, i18n } = useTranslation(["profile", "idv"]);
   const { language } = useParams();
   const name = [claims?.claims?.given_name, claims?.claims?.family_name]
     .filter(Boolean)
@@ -42,7 +46,12 @@ export default function ProvenInformationCard({
       )
     : "";
 
+  const sourceProviderNameKey = getSourceProviderNameKey(verificationProvider);
+  const mappedSourceProviderName = sourceProviderNameKey
+    ? t(sourceProviderNameKey, { ns: "idv", lng: "en" })
+    : undefined;
   const sourceOfInformation =
+    mappedSourceProviderName ||
     sourceDisplay?.documents?.[0]?.display_name?.[i18n.language as "en" | "fr"];
   const verificationTime = claims?.verification?.time;
   const verifiedDate = verificationTime
@@ -52,19 +61,6 @@ export default function ProvenInformationCard({
         day: "numeric",
       }).format(new Date(verificationTime))
     : undefined;
-
-  const formatFrenchOrdinalDate = (value: string) => {
-    if (i18n.language !== "fr" || !value.startsWith("1er ")) {
-      return value;
-    }
-
-    return (
-      <>
-        1<sup>er</sup>
-        {value.slice(3)}
-      </>
-    );
-  };
 
   const startIdentityVerificationFlow = path(
     PAGES.idvStartIdentityProofingPage,
@@ -84,7 +80,7 @@ export default function ProvenInformationCard({
         {t("ProvenInformationCard.dateOfBirth")}
       </GcdsHeading>
       <GcdsText marginTop="200" marginBottom="0">
-        {formatFrenchOrdinalDate(dateOfBirth)}
+        {formatFrenchOrdinalDate(dateOfBirth, i18n.language)}
       </GcdsText>
     </GcdsContainer>
   ) : null;
@@ -102,7 +98,12 @@ export default function ProvenInformationCard({
         )}
         {verifiedDate && (
           <VerifiedBadge
-            text={`${t("ProfileHome.verifiedOn")} ${verifiedDate}`}
+            text={
+              <>
+                {t("ProfileHome.verifiedOn")}{" "}
+                {formatFrenchOrdinalDate(verifiedDate, i18n.language)}
+              </>
+            }
           />
         )}
       </GcdsContainer>

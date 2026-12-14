@@ -4,6 +4,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import CanadaPostProofOfAddressPage from "../InPerson/canada-post/ProofOfAddressPage";
 
 const mockNavigate = vi.fn();
+const mockGetProofOfResidence = vi.hoisted(() => vi.fn());
+const CREDENTIALS = [
+  { id: 1, code: "R000", name_en: "Delivery Notice Card/Final Notice Card" },
+  { id: 2, code: "R001", name_en: "Major credit card statement" },
+];
+
+vi.mock("../api/identityDocumentsApi", () => ({
+  identityDocumentsApi: {
+    getProofOfResidenceCredentials: mockGetProofOfResidence,
+  },
+}));
+const renderPage = async () => {
+  render(<CanadaPostProofOfAddressPage />);
+  await screen.findByRole("option", { name: CREDENTIALS[0].name_en });
+};
 const mockLocation = {
   state: {
     document: { key: "PERMANENT_RESIDENT_CARD", options: [] },
@@ -37,6 +52,7 @@ vi.mock("@gcds-core/components-react", () => ({
     defaultValue,
     children,
     errorMessage,
+    disabled,
     onGcdsChange,
   }) => (
     <div>
@@ -46,6 +62,7 @@ vi.mock("@gcds-core/components-react", () => ({
         id={selectId}
         data-testid={selectId}
         value={value}
+        disabled={disabled}
         onChange={(event) => onGcdsChange?.(event)}
       >
         <option value="">{defaultValue}</option>
@@ -54,11 +71,12 @@ vi.mock("@gcds-core/components-react", () => ({
       {errorMessage ? <span>{errorMessage}</span> : null}
     </div>
   ),
-  GcdsButton: ({ children, buttonRole, onGcdsClick }) => (
+  GcdsButton: ({ children, buttonRole, disabled, onGcdsClick }) => (
     <button
       data-testid={
         buttonRole === "secondary" ? "back-button" : "continue-button"
       }
+      disabled={disabled}
       onClick={(event) => onGcdsClick?.(event)}
     >
       {children}
@@ -75,14 +93,25 @@ vi.mock("@gcds-core/components-react", () => ({
 describe("CanadaPostProofOfAddressPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetProofOfResidence.mockResolvedValue(CREDENTIALS);
     mockLocation.state = {
       document: { key: "PERMANENT_RESIDENT_CARD", options: [] },
       formData: { firstName: "Jane", lastName: "Doe" },
     };
   });
 
-  it("renders the proof-of-address selector and its options", () => {
+  it("shows a loader until the credentials load", async () => {
+    mockGetProofOfResidence.mockReturnValue(new Promise(() => {}));
     render(<CanadaPostProofOfAddressPage />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Loading..." }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("proof-of-address-select")).toBeNull();
+  });
+
+  it("renders the proof-of-address selector and its options", async () => {
+    await renderPage();
 
     expect(
       screen.getByRole("heading", {
@@ -101,19 +130,17 @@ describe("CanadaPostProofOfAddressPage", () => {
     expect(
       screen.getByText("The document must reflect your current address"),
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("option")).toHaveLength(19);
+    expect(screen.getAllByRole("option")).toHaveLength(4);
     expect(
-      screen.getByRole("option", {
-        name: "Old Age Security (T4A) or CPP benefits (T4AP) statement",
-      }),
+      screen.getByRole("option", { name: "Major credit card statement" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("option", { name: "I don’t have any of these" }),
     ).toBeInTheDocument();
   });
 
-  it("requires a proof-of-address option before continuing", () => {
-    render(<CanadaPostProofOfAddressPage />);
+  it("requires a proof-of-address option before continuing", async () => {
+    await renderPage();
 
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -123,11 +150,27 @@ describe("CanadaPostProofOfAddressPage", () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
-  it("continues to ID details with the selected proof and acknowledgement", () => {
+  it("blocks continuation when credentials fail to load", async () => {
+    mockGetProofOfResidence.mockRejectedValueOnce(new Error("boom"));
     render(<CanadaPostProofOfAddressPage />);
 
+    expect(
+      await screen.findByText("We couldn't load the details for this ID"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("proof-of-address-select")).toBeDisabled();
+    expect(
+      screen.queryByRole("option", { name: "I don’t have any of these" }),
+    ).toBeNull();
+    expect(screen.getByTestId("continue-button")).toBeDisabled();
+    expect(screen.getByTestId("back-button")).toBeInTheDocument();
+    expect(mockGetProofOfResidence).toHaveBeenCalledTimes(1);
+  });
+
+  it("continues to ID details with the selected proof and acknowledgement", async () => {
+    await renderPage();
+
     fireEvent.change(screen.getByTestId("proof-of-address-select"), {
-      target: { value: "bankOrCreditCardStatement" },
+      target: { value: "R001" },
     });
     fireEvent.click(screen.getByTestId("continue-button"));
 
@@ -138,14 +181,14 @@ describe("CanadaPostProofOfAddressPage", () => {
           document: mockLocation.state.document,
           formData: mockLocation.state.formData,
           proofOfAddressAcknowledged: true,
-          proofOfAddress: "bankOrCreditCardStatement",
+          proofOfAddress: "R001",
         },
       },
     );
   });
 
-  it("goes back to the previous screen", () => {
-    render(<CanadaPostProofOfAddressPage />);
+  it("goes back to the previous screen", async () => {
+    await renderPage();
 
     fireEvent.click(screen.getByTestId("back-button"));
 

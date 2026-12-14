@@ -1,8 +1,18 @@
 import logging
 from fastapi import HTTPException, Request, status
 from app.users.services.get_my_profile import get_my_profile
+from app.users.schemas import UserProfileUpdateRequest
 
 logger = logging.getLogger(__name__)
+
+
+def validate_users_profile_schema(user_data: UserProfileUpdateRequest) -> None:
+    """Reject phone number updates from the regular profile endpoint."""
+    if "phoneNumbers" in user_data.model_fields_set:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="phoneNumbersNotAllowed",
+        )
 
 
 async def validate_user_id_matches_session(

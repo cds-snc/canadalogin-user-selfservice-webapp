@@ -19,6 +19,7 @@ interface AddFIDO2PasskeyProps {
   onCancel: () => void;
   onRegister: () => Promise<void>;
   registrationLoading: boolean;
+  isMainLandmark?: boolean;
 }
 
 export default function AddFIDO2Passkey({
@@ -26,15 +27,16 @@ export default function AddFIDO2Passkey({
   onCancel,
   onRegister,
   registrationLoading,
+  isMainLandmark = true,
 }: AddFIDO2PasskeyProps) {
   const { language: routeLanguage } = useParams<{ language?: string }>();
   const language: "en" | "fr" = routeLanguage === "fr" ? "fr" : "en";
   const { t } = useTranslation("fido2");
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("AddFIDO2Passkey.title")}
         </GcdsHeading>
         <GcdsContainer>

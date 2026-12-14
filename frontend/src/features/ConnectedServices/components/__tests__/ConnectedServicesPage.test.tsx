@@ -19,11 +19,14 @@ let mockLanguage = "en";
 
 function expectedLocalTimestamp(timestamp: string, language: string) {
   const date = new Date(timestamp);
-  const dateText = new Intl.DateTimeFormat(language, {
+  let dateText = new Intl.DateTimeFormat(language, {
     month: "long",
     day: "numeric",
     year: "numeric",
   }).format(date);
+  if (language === "fr" && date.getDate() === 1) {
+    dateText = dateText.replace(/^1 /, "1er ");
+  }
   const hours = date.getHours();
   const minutes = date.getMinutes();
   const minuteText = minutes ? String(minutes).padStart(2, "0") : "";
@@ -270,6 +273,33 @@ describe.each([
 
 describe("ConnectedServicesTable", () => {
   it.each([
+    { language: "fr", expected: "1er janvier 2000 à 16 h 30" },
+    { language: "en", expected: "January 1, 2000 at 4:30 pm" },
+  ])(
+    "renders first-day ordinals only in French ($language)",
+    async ({ language, expected }) => {
+      mockLanguage = language;
+      mockGetConnectedServices.mockResolvedValue([
+        {
+          clientId: "client-first-day",
+          name: "First day service",
+          lastLogin: new Date(2000, 0, 1, 16, 30).toISOString(),
+        },
+      ]);
+
+      render(<ConnectedServicesTable />);
+
+      const cell = await screen.findByRole("cell");
+      expect(cell).toHaveTextContent(expected);
+      if (language === "fr") {
+        expect(cell.querySelector("sup")).toHaveTextContent("er");
+      } else {
+        expect(cell.querySelector("sup")).not.toBeInTheDocument();
+      }
+    },
+  );
+
+  it.each([
     { language: "en", hours: 16, minutes: 30, time: "4:30 pm" },
     { language: "en", hours: 9, minutes: 0, time: "9 am" },
     { language: "en", hours: 12, minutes: 0, time: "12 pm" },
@@ -318,9 +348,9 @@ describe("ConnectedServicesTable", () => {
 
       render(<ConnectedServicesTable />);
 
-      expect(
-        await screen.findByRole("cell", { name: expectedTimestamp }),
-      ).toBeInTheDocument();
+      expect(await screen.findByRole("cell")).toHaveTextContent(
+        expectedTimestamp,
+      );
     },
   );
 
@@ -390,10 +420,8 @@ describe("ConnectedServicesTable", () => {
     expect(
       await screen.findByRole("rowheader", { name: "Service français" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("cell", {
-        name: expectedLocalTimestamp("2026-01-01T10:00:00Z", "fr"),
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("cell")).toHaveTextContent(
+      expectedLocalTimestamp("2026-01-01T10:00:00Z", "fr"),
+    );
   });
 });

@@ -23,7 +23,10 @@ from app.users.services.update_profile_with_otp import (
 from app.users.services.connected_services import get_connected_services
 
 from app.auth.services.auth_user_session import get_users_current_session
-from app.utils.validate_user_request_match import validate_user_id_matches_session
+from app.utils.validate_user_request_match import (
+    validate_user_id_matches_session,
+    validate_users_profile_schema,
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -42,6 +45,7 @@ async def user_profile(
     user_data: UserProfileUpdateRequest,
     user_access_token: str = Depends(get_users_current_session),
 ):
+    validate_users_profile_schema(user_data)
     await validate_user_id_matches_session(
         request, user_access_token, user_data.user_id
     )

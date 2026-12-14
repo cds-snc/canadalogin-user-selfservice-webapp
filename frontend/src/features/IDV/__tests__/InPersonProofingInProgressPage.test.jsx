@@ -19,12 +19,14 @@ const mockRelyingPartyInfo = vi.hoisted(() => ({
 // ────────────────────────────────────────────────
 const mockNavigate = vi.fn();
 let mockDevOnlyFeature = true;
+let mockLocationState = null;
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
   return {
     ...actual,
     useNavigate: () => mockNavigate,
+    useLocation: () => ({ state: mockLocationState }),
     useParams: () => ({ language: "en", journeyType: "update" }),
   };
 });
@@ -112,6 +114,7 @@ describe("InPersonProofingInProgress", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockDevOnlyFeature = true;
+    mockLocationState = null;
     mockRelyingPartyInfo.current = {
       linkName: "RP Name",
       localized: {
@@ -137,6 +140,25 @@ describe("InPersonProofingInProgress", () => {
         level: 1,
       }),
     ).toBeInTheDocument();
+    expect(mockGetClaims).toHaveBeenCalledOnce();
+  });
+
+  it("reuses claims passed from Profile Home without fetching again", async () => {
+    mockLocationState = {
+      claims: {
+        status: "pending",
+        case_id: "case-123",
+        verification_provider: "service_canada",
+      },
+    };
+    render(<InPersonProofingInProgress />);
+
+    expect(
+      await screen.findByText(
+        "You're partway through proofing in person with Service Canada",
+      ),
+    ).toBeInTheDocument();
+    expect(mockGetClaims).not.toHaveBeenCalled();
   });
 
   it("uses the generic heading when the relying party name is unavailable", async () => {

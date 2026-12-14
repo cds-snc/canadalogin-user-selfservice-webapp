@@ -171,14 +171,56 @@ describe("ProvenInformationCard", () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ["bluink", "Self-photo and ID check"],
+    ["canada_post", "Canada Post"],
+    ["service_canada", "Service Canada"],
+    ["provincial_verification", "Provincial Verification"],
+  ])("maps the %s provider to its display name", (provider, expectedName) => {
+    render(
+      <ProvenInformationCard
+        claims={claims}
+        sourceDisplay={null}
+        verificationProvider={provider}
+      />,
+    );
+
+    const sourceName = screen.getByText(expectedName);
+    const sourceSection = sourceName.closest("div");
+    expect(sourceName).toBeInTheDocument();
+    expect(
+      screen.queryByText("Driver's Licence (Ontario)"),
+    ).not.toBeInTheDocument();
+    expect(sourceSection).toContainElement(
+      screen.getByTestId("verified-badge"),
+    );
+    expect(sourceSection).toHaveTextContent(
+      new RegExp(`${expectedName}.*Verified on January 27, 2026`),
+    );
+  });
+
+  it("uses English provider names in French until translations are added", async () => {
+    await i18n.changeLanguage("fr");
+
+    render(
+      <ProvenInformationCard
+        claims={claims}
+        sourceDisplay={null}
+        verificationProvider="bluink"
+      />,
+    );
+
+    expect(screen.getByText("Self-photo and ID check")).toBeInTheDocument();
+  });
+
   it("renders the verified date badge below the source of information", () => {
     render(
       <ProvenInformationCard claims={claims} sourceDisplay={sourceDisplay} />,
     );
 
-    const sourceSection = screen.getByText(
-      "Driver's Licence (Ontario)",
-    ).parentElement;
+    const sourceSection = screen
+      .getByText("Driver's Licence (Ontario)")
+      .closest("div");
     expect(sourceSection).toContainElement(
       screen.getByTestId("verified-badge"),
     );
@@ -197,6 +239,24 @@ describe("ProvenInformationCard", () => {
     expect(screen.getByTestId("verified-badge")).toHaveTextContent(
       "Date de vérification: 27 janvier 2026",
     );
+  });
+
+  it("renders the French verified date with a superscript first-day ordinal", async () => {
+    await i18n.changeLanguage("fr");
+
+    render(
+      <ProvenInformationCard
+        claims={{
+          ...claims,
+          verification: { time: new Date(2000, 0, 1, 12).toISOString() },
+        }}
+        sourceDisplay={sourceDisplay}
+      />,
+    );
+
+    const badge = screen.getByTestId("verified-badge");
+    expect(badge).toHaveTextContent("Date de vérification: 1er janvier 2000");
+    expect(within(badge).getByText("er").tagName).toBe("SUP");
   });
 
   it("does not render Source of information section when sourceDisplay is not provided", () => {
