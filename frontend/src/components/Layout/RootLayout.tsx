@@ -39,7 +39,9 @@ const DisplayReleaseTag = () => {
 
   return (
     <GcdsContainer size="lg" className="gcds-content version-text">
-      <GcdsText marginBottom="0">Version: {releaseTag}</GcdsText>
+      <GcdsText marginBottom="0" style={{ overflowWrap: "anywhere" }}>
+        Version: {releaseTag}
+      </GcdsText>
     </GcdsContainer>
   );
 };
