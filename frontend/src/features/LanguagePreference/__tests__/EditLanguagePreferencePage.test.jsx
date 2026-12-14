@@ -1,6 +1,12 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useParams, useLocation, useNavigate } from "react-router";
 import EditLanguagePreferencePage from "../components/EditLanguagePreferencePage";
 import { useUser } from "../../../components/Providers/useUser";
@@ -156,7 +162,7 @@ describe("EditLanguagePreferencePage Container", () => {
     expect(screen.getByTestId("step-content")).toBeInTheDocument();
   });
 
-  it("moves focus to the confirmation heading after continuing", () => {
+  it("moves focus to the confirmation heading after continuing", async () => {
     setup();
     const mainLandmark = screen.getByRole("main");
 
@@ -165,7 +171,9 @@ describe("EditLanguagePreferencePage Container", () => {
     const confirmationHeading = screen.getByRole("heading", {
       name: "Are you sure you want to update your language preference?",
     });
-    expect(document.activeElement).toBe(confirmationHeading);
+    await waitFor(() =>
+      expect(document.activeElement).toBe(confirmationHeading),
+    );
     expect(screen.getByRole("main")).toBe(mainLandmark);
   });
 
@@ -182,8 +190,53 @@ describe("EditLanguagePreferencePage Container", () => {
     const successHeading = await screen.findByRole("heading", {
       name: "You may need to update your language preference other places",
     });
-    expect(document.activeElement).toBe(successHeading);
+    await waitFor(() => expect(document.activeElement).toBe(successHeading));
     expect(screen.getByRole("main")).toBe(mainLandmark);
+  });
+
+  it("focuses the success heading after navigating to the updated language route", async () => {
+    authService.update_my_user_profile.mockResolvedValue({
+      data: { id: "test-user", preferredLanguage: "fr-ca" },
+    });
+
+    let queuedFrame;
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn((callback) => {
+        queuedFrame = callback;
+        return 1;
+      }),
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+
+    const route = { language: "en", state: null };
+
+    try {
+      setup("en");
+      useParams.mockImplementation(() => ({ language: route.language }));
+      useLocation.mockImplementation(() => ({ state: route.state }));
+      mockNavigate.mockImplementation((_path, options) => {
+        route.language = "fr";
+        route.state = options.state;
+      });
+
+      fireEvent.click(screen.getByRole("radio", { name: "French" }));
+      fireEvent.click(screen.getByText("Continue"));
+      fireEvent.click(screen.getByText("Yes, update"));
+
+      await screen.findByText(
+        "You may need to update your language preference other places",
+      );
+      await waitFor(() => expect(queuedFrame).toBeTypeOf("function"));
+      await act(async () => queuedFrame(0));
+
+      expect(document.activeElement).toBe(
+        document.getElementById("language-preference-step-heading"),
+      );
+      expect(route).toEqual({ language: "fr", state: { step: "success" } });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("requests profile heading focus when returning to the profile", () => {
