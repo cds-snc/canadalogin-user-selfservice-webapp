@@ -53,7 +53,7 @@ export default function PasswordChangedConfirmation({
       </AccessibleNotice>
       <br />
       &nbsp;
-      <GcdsHeading tag="h1">
+      <GcdsHeading tag="h1" tabIndex={-1}>
         {t("PasswordChangedConfirmation.signInNewPassword")}
       </GcdsHeading>
       <GcdsText>

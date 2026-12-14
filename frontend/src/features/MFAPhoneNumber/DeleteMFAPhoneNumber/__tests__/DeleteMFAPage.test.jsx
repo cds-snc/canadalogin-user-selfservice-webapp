@@ -172,6 +172,7 @@ vi.mock("@gcds-core/components-react", () => ({
 vi.mock("../../../TransientOtp/components/OtpSelection", () => ({
   default: ({ onNext, onSelectFIDO2, fido2Data }) => (
     <div data-testid="otp-selection">
+      <gcds-heading tabIndex={-1}>Select a verification method</gcds-heading>
       <button onClick={onNext} data-testid="otp-selection-next">
         Next
       </button>
@@ -222,6 +223,7 @@ vi.mock(
 vi.mock("../../../TransientOtp/components/PasswordVerification", () => ({
   default: ({ validatePassword, onCancel }) => (
     <div data-testid="password-verification">
+      <gcds-heading tabIndex={-1}>Verify your password</gcds-heading>
       <button
         onClick={async () => await validatePassword("testpassword")}
         data-testid="password-verification-next"
@@ -238,6 +240,7 @@ vi.mock("../../../TransientOtp/components/PasswordVerification", () => ({
 vi.mock("./DeleteMFAPhoneNumberConfirm", () => ({
   default: ({ onNext, onBack }) => (
     <div data-testid="delete-mfa-confirm">
+      <gcds-heading tabIndex={-1}>Confirm phone number removal</gcds-heading>
       <button onClick={onNext} data-testid="delete-mfa-confirm-next">
         Next
       </button>
@@ -267,6 +270,7 @@ vi.mock(
 vi.mock("../../../TransientOtp/components/OtpVerification", () => ({
   default: ({ validateOtpCode, onBack }) => (
     <div data-testid="otp-verification">
+      <gcds-heading tabIndex={-1}>Enter your verification code</gcds-heading>
       <button data-testid="otp-verification-back" onClick={onBack}>
         Back
       </button>
@@ -422,6 +426,44 @@ describe("DeleteMFAPage", () => {
     cleanup();
   });
 
+  it("keeps one main landmark and focuses the active step heading", async () => {
+    useOtpOperations.mockReturnValue({
+      userPhoneFactors: [
+        { id: "factor-1", type: "smsotp", phoneNumber: "+15551234567" },
+        { id: "factor-2", type: "voiceotp", phoneNumber: "+15551234567" },
+      ],
+      userSelectedMfaFactor: null,
+      userOtpValue: "",
+      otpSentResponse: null,
+      otpLoading: false,
+      handleChangeUserMfaSelection: vi.fn(),
+      setOtpSentResponse: vi.fn(),
+      handleSetUserOtpValue: vi.fn(),
+      requestOtpCode: vi.fn(),
+      validateOtpCode: vi.fn(),
+      fetchUserOtpPhoneFactors: vi.fn().mockResolvedValue({ success: true }),
+    });
+    usePasswordValidation.mockImplementation((_setErrorCode, onSuccess) => ({
+      validatePassword: vi.fn(async () => onSuccess?.()),
+      validatePasswordLoading: false,
+    }));
+
+    renderComponent();
+    const mainLandmark = screen.getByRole("main");
+    expect(document.activeElement).toBe(
+      screen.getByText("Verify your password"),
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("password-verification-next"));
+    });
+
+    const otpHeading = await screen.findByText("Select a verification method");
+    expect(document.activeElement).toBe(otpHeading);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
+  });
+
   describe("Initial Loading and Error Handling", () => {
     it("configures OTP hook with MFA endpoint mode for identity OTP steps", async () => {
       await act(async () => {
@@ -559,6 +601,7 @@ describe("DeleteMFAPage", () => {
       await waitFor(() => {
         expect(mockNavigate).toHaveBeenCalledWith(
           "/en/security-settings/manage-2fa-verifications",
+          { state: { focusManage2FAHeading: true } },
         );
       });
     });
@@ -610,6 +653,7 @@ describe("DeleteMFAPage", () => {
       await waitFor(() => {
         expect(mockNavigate).toHaveBeenCalledWith(
           "/en/security-settings/manage-2fa-verifications",
+          { state: { focusManage2FAHeading: true } },
         );
       });
     });
@@ -947,6 +991,7 @@ describe("DeleteMFAPage", () => {
 
       expect(mockNavigate).toHaveBeenCalledWith(
         "/en/security-settings/manage-2fa-verifications",
+        { state: { focusManage2FAHeading: true } },
       );
     });
   });

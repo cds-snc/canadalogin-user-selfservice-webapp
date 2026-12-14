@@ -92,8 +92,25 @@ export default function OnlineVerificationInfo() {
       <GcdsText>{t("OnlineVerificationInfo.planForTime")}</GcdsText>
 
       <GcdsGrid columns="1fr" gap="450">
+        <AccessibleNotice
+          noticeRole="info"
+          noticeTitleTag="h2"
+          noticeTitle={t("OnlineVerificationInfo.moreInfoTitle")}
+        >
+          {
+            // TODO: populate with real URL once available
+          }
+          <GcdsLink
+            href={"#"}
+            external={true}
+            style={{ textDecoration: "underline" }}
+          >
+            {t("OnlineVerificationInfo.learnMoreLink")}
+          </GcdsLink>
+        </AccessibleNotice>
+
         <GcdsGrid
-          columns="1"
+          columns="1fr"
           columnsDesktop="max-content max-content"
           gap="200"
         >
@@ -116,23 +133,6 @@ export default function OnlineVerificationInfo() {
             {t("OnlineVerificationInfo.chooseDifferentMethodButton")}
           </GcdsButton>
         </GcdsGrid>
-
-        <AccessibleNotice
-          noticeRole="info"
-          noticeTitleTag="h2"
-          noticeTitle={t("OnlineVerificationInfo.moreInfoTitle")}
-        >
-          {
-            // TODO: populate with real URL once available
-          }
-          <GcdsLink
-            href={"#"}
-            external={true}
-            style={{ textDecoration: "underline" }}
-          >
-            {t("OnlineVerificationInfo.learnMoreLink")}
-          </GcdsLink>
-        </AccessibleNotice>
       </GcdsGrid>
     </GcdsContainer>
   );

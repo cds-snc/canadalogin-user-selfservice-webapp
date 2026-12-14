@@ -193,7 +193,6 @@ describe("SuccessfullyUpdatedLanguage Component", () => {
       const notices = screen.getAllByTestId("gcds-notice");
       expect(notices).toHaveLength(2);
       expect(notices[0]).toHaveAttribute("data-notice-role", "success");
-      expect(notices[0]).toHaveAttribute("data-page-focus-target", "true");
       expect(notices[1]).toHaveAttribute("data-notice-role", "warning");
     });
 
@@ -211,7 +210,14 @@ describe("SuccessfullyUpdatedLanguage Component", () => {
     it("renders the main heading", () => {
       setup();
 
-      expect(screen.getByTestId("gcds-heading-h1")).toBeInTheDocument();
+      expect(screen.getByTestId("gcds-heading-h1")).toHaveAttribute(
+        "id",
+        "language-preference-step-heading",
+      );
+      expect(screen.getByTestId("gcds-heading-h1")).toHaveAttribute(
+        "tabindex",
+        "-1",
+      );
       expect(
         screen.getByText(
           "You may need to update your language preference other places",

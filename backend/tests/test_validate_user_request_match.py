@@ -2,9 +2,54 @@ import pytest
 from fastapi import HTTPException, status
 from unittest.mock import Mock, patch, AsyncMock
 
-from app.utils.validate_user_request_match import validate_user_id_matches_session
+from app.users.schemas import UserProfileUpdateRequest
+from app.users.v1_router import user_profile
+from app.utils.validate_user_request_match import (
+    validate_user_id_matches_session,
+    validate_users_profile_schema,
+)
 
 USER_INFO_PATH = "app.utils.validate_user_request_match.get_my_profile"
+
+
+@pytest.mark.parametrize(
+    "request_data",
+    [
+        {"phoneNumbers": []},
+        {"phoneNumbers": None},
+        {"phoneNumbers": [{"type": "mobile", "value": "+14165551234"}]},
+    ],
+)
+def test_phone_numbers_are_rejected_from_regular_profile_request(request_data):
+    user_data = UserProfileUpdateRequest(**request_data)
+
+    with pytest.raises(HTTPException) as exc_info:
+        validate_users_profile_schema(user_data)
+
+    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.detail == "phoneNumbersNotAllowed"
+
+
+def test_profile_request_without_phone_numbers_passes_schema_validation():
+    validate_users_profile_schema(UserProfileUpdateRequest(preferredLanguage="en"))
+
+
+@pytest.mark.asyncio
+@patch("app.users.v1_router.validate_user_id_matches_session", new_callable=AsyncMock)
+@patch("app.users.v1_router.update_my_profile", new_callable=AsyncMock)
+async def test_profile_route_rejects_phone_numbers_before_other_validation(
+    mock_update_my_profile, mock_validate_user_id
+):
+    request = Mock()
+    user_data = UserProfileUpdateRequest(phoneNumbers=[])
+
+    with pytest.raises(HTTPException) as exc_info:
+        await user_profile(request, user_data, "access-token")
+
+    assert exc_info.value.status_code == status.HTTP_400_BAD_REQUEST
+    assert exc_info.value.detail == "phoneNumbersNotAllowed"
+    mock_validate_user_id.assert_not_awaited()
+    mock_update_my_profile.assert_not_awaited()
 
 
 class TestValidateUserRequestMatch:

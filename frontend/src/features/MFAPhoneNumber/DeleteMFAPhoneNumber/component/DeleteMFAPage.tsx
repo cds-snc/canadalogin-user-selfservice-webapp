@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import Loader from "../../../../components/Layout/Loading";
 import { useUser } from "../../../../components/Providers/useUser";
@@ -55,6 +55,7 @@ const DELETE_MFA_PAGE_BY_STEP: Record<WizardStep, string> = {
 export default function DeleteMFAPage() {
   const { language } = useParams();
   const location = useLocation();
+  const mainRef = useRef<HTMLElement | null>(null);
   const [savedLocationState, setSavedLocationState] = useState<{
     factorIds?: string[];
   } | null>(null);
@@ -88,6 +89,10 @@ export default function DeleteMFAPage() {
   const backToManage2FAVerificationsPage = path(PAGES.manage2FAVerifications, {
     language: language,
   });
+  const navigateToManage2FA = (state?: Record<string, unknown>) =>
+    navigate(backToManage2FAVerificationsPage, {
+      state: { ...state, focusManage2FAHeading: true },
+    });
 
   // Initialize form tracking
   const { trackEvent } = useFormTracking({
@@ -166,6 +171,12 @@ export default function DeleteMFAPage() {
     enabled: true,
     setErrorCode,
   });
+
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [wizardStep, localLoading, validatePasswordLoading, passkeyLoading]);
 
   const [phoneFormData, setPhoneFormData] = useState<DeletePhoneFormData>({
     phoneNumber: "",
@@ -375,11 +386,9 @@ export default function DeleteMFAPage() {
       setVerificationMethod(null);
       setErrorCode("");
       setCustomErrorMessage("");
-      navigate(backToManage2FAVerificationsPage, {
-        state: {
-          noticeType: "mfaDeleted",
-          phoneNumber: phoneFormData.formattedPhoneNumber,
-        },
+      navigateToManage2FA({
+        noticeType: "mfaDeleted",
+        phoneNumber: phoneFormData.formattedPhoneNumber,
       });
     } catch (error) {
       setOtpSentResponse((prev) =>
@@ -489,7 +498,7 @@ export default function DeleteMFAPage() {
       setSavedLocationState(locationState);
     } else {
       // redirect to edit page if no factor data exists
-      navigate(backToManage2FAVerificationsPage);
+      navigateToManage2FA();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -515,11 +524,11 @@ export default function DeleteMFAPage() {
         handlePhoneForm("formattedPhoneNumber", `${firstFactor.destination}`);
       } else {
         // Factor not found, go back to manage page
-        navigate(backToManage2FAVerificationsPage);
+        navigateToManage2FA();
       }
     } else {
       // No specific factor selected, go back to manage page (shouldn't happen in normal flow)
-      navigate(backToManage2FAVerificationsPage);
+      navigateToManage2FA();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [factorIds, userPhoneFactors]);
@@ -529,11 +538,12 @@ export default function DeleteMFAPage() {
       <PasswordVerification
         userPasswordValue={userPasswordValue}
         setUserPasswordValue={setUserPasswordValue}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () => navigateToManage2FA()}
         validatePassword={handleValidatePassword}
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
         parentPage={PAGES.deleteMFAPage}
+        isMainLandmark={false}
       />
     ),
     otpSelection: (
@@ -563,7 +573,8 @@ export default function DeleteMFAPage() {
           setWizardStep("verifyFIDO2Passkey");
         }}
         parentPage={PAGES.deleteMFAPage}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () => navigateToManage2FA()}
+        isMainLandmark={false}
       />
     ),
     otpValidation: (
@@ -599,11 +610,12 @@ export default function DeleteMFAPage() {
         errorMessage={errorMessage}
         otpExpiry={otpSentResponse?.expiry}
         otpCreatedAt={otpSentResponse?.created}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () => navigateToManage2FA()}
         showTryAnotherWay={
           (userPhoneFactors && userPhoneFactors.length > 1) ||
           fido2Data.length > 0
         }
+        isMainLandmark={false}
       />
     ),
     deleteMFAPhoneNumberConfirm: (
@@ -620,8 +632,9 @@ export default function DeleteMFAPage() {
           });
           await deleteMFA();
         }}
-        onCancel={async () => navigate(backToManage2FAVerificationsPage)}
+        onCancel={async () => navigateToManage2FA()}
         phoneFormData={phoneFormData}
+        isMainLandmark={false}
       />
     ),
     verifyFIDO2Passkey: (
@@ -631,6 +644,7 @@ export default function DeleteMFAPage() {
         assertionOptionsRequest={{ userVerification: "required" }}
         setAssertionResult={setAssertionResult}
         selectedPasskey={selected2FAPasskey}
+        isMainLandmark={false}
         onCallback={(verifiedAssertion) => {
           void verifyDeletionWithPasskey(verifiedAssertion);
         }}
@@ -647,14 +661,18 @@ export default function DeleteMFAPage() {
     ),
   };
 
-  return localLoading || validatePasswordLoading || passkeyLoading ? (
-    <Loader text={t("OtpSelection.loading")} />
-  ) : (
-    <StepContent
-      StepComponent={steps[wizardStep]}
-      errorCode={errorCode}
-      errorMessage={errorMessage}
-      language={language}
-    />
+  return (
+    <main ref={mainRef}>
+      {localLoading || validatePasswordLoading || passkeyLoading ? (
+        <Loader text={t("OtpSelection.loading")} />
+      ) : (
+        <StepContent
+          StepComponent={steps[wizardStep]}
+          errorCode={errorCode}
+          errorMessage={errorMessage}
+          language={language}
+        />
+      )}
+    </main>
   );
 }

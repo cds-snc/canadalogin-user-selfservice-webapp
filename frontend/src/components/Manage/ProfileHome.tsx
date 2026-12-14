@@ -23,6 +23,7 @@ import {
 } from "../../features/IDV/api/identityVerificationApi";
 
 type ProfileHomeLocationState = {
+  focusPageHeading?: boolean;
   showIDVSuccessNotice?: boolean;
 };
 
@@ -41,6 +42,15 @@ export default function ProfileHome() {
   const showIDVSuccessNotice = Boolean(
     (location.state as ProfileHomeLocationState | null)?.showIDVSuccessNotice,
   );
+  const focusPageHeading = Boolean(
+    (location.state as ProfileHomeLocationState | null)?.focusPageHeading,
+  );
+
+  useEffect(() => {
+    if (focusPageHeading) {
+      document.getElementById("profile-home-page-heading")?.focus();
+    }
+  }, [focusPageHeading]);
 
   useEffect(() => {
     if (!idvFeatureEnabled) {
@@ -79,7 +89,12 @@ export default function ProfileHome() {
   return (
     <GcdsContainer role="main">
       <GcdsGrid columns="1 auto" gap="300">
-        <GcdsHeading tag="h1" marginTop="0">
+        <GcdsHeading
+          tag="h1"
+          id="profile-home-page-heading"
+          tabIndex={-1}
+          marginTop="0"
+        >
           {t("ProfileHome.title")}
         </GcdsHeading>
         {idvFeatureEnabled && !isLoadingIdentityVerificationClaims && (
@@ -108,6 +123,9 @@ export default function ProfileHome() {
               <ProvenInformationCard
                 claims={verifiedClaims}
                 sourceDisplay={identityVerificationClaims?.source_display}
+                verificationProvider={
+                  identityVerificationClaims?.verification_provider
+                }
               />
             </GcdsContainer>
           )}

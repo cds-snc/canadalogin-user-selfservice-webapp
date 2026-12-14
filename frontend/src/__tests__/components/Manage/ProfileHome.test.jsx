@@ -54,7 +54,6 @@ vi.mock("../../../utils/constants", () => ({
   PAGES: {
     editEmailPage: "editEmailPage",
     idvStartIdentityProofingPage: "idvStartIdentityProofingPage",
-    idvInPersonProofingInProgressPage: "idvInPersonProofingInProgressPage",
   },
   VITE_ENVIRONMENTS: { local: "local", dev: "dev", test: "test" },
 }));
@@ -186,6 +185,17 @@ describe("ProfileHome", () => {
     ).toBeInTheDocument();
   });
 
+  it("focuses the page title when returning from language preferences", () => {
+    mockIdvFeatureAccess = false;
+    mockLocationState = { focusPageHeading: true };
+
+    render(<ProfileHome />);
+
+    expect(
+      screen.getByRole("heading", { name: "Personal information" }),
+    ).toHaveFocus();
+  });
+
   it("renders the Contact information section", () => {
     render(<ProfileHome />);
     expect(
@@ -315,7 +325,7 @@ describe("ProfileHome", () => {
   });
 
   it.each(["pending", "in_progress"])(
-    "loads claims once and reuses stored %s claims when completing identity proofing",
+    "starts identity proofing when claims have status %s",
     async (status) => {
       const claims = {
         status,
@@ -333,7 +343,7 @@ describe("ProfileHome", () => {
 
       expect(mockGetClaims).toHaveBeenCalledOnce();
       expect(mockNavigate).toHaveBeenCalledWith(
-        "/en/idvInPersonProofingInProgressPage",
+        "/en/idvStartIdentityProofingPage",
         { state: { claims } },
       );
     },

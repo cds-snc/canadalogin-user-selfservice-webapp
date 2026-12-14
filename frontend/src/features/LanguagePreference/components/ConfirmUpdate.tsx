@@ -40,14 +40,16 @@ export default function ConfirmUpdate({
     ] || languageFormData.updatedPreferredLanguage;
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer>
       {errorMessage ? (
         <GcdsErrorMessage messageId="message-props">
           {errorMessage}
         </GcdsErrorMessage>
       ) : null}
 
-      <GcdsHeading tag="h1">{t("ConfirmLanguageUpdate.title")}</GcdsHeading>
+      <GcdsHeading tag="h1" id="language-preference-step-heading" tabIndex={-1}>
+        {t("ConfirmLanguageUpdate.title")}
+      </GcdsHeading>
       <GcdsText>
         {t("ConfirmLanguageUpdate.requestedUpdate")}{" "}
         <strong>{displayLanguageName}</strong>.

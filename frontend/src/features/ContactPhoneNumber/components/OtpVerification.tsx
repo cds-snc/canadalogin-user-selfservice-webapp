@@ -44,7 +44,7 @@ function PageHeader({
   const { t } = useTranslation("verification");
   return (
     <>
-      <GcdsHeading tag="h1" lang={language}>
+      <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
         {t("Verification.checkYourPhone")}
       </GcdsHeading>
       <GcdsText marginBottom="0">
@@ -79,6 +79,7 @@ export default function OtpVerification({
   setErrorMessage,
   isMaxAttemptsReached: _isMaxAttemptsReached = false,
   resetAttempts,
+  isMainLandmark = true,
 }: ContactPhoneOtpVerificationProps) {
   const { language = "en" } = useParams<{ language: string }>();
 
@@ -183,7 +184,7 @@ export default function OtpVerification({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       {shouldShowSuccessNotice ? (
         <AccessibleNotice
           noticeRole="success"

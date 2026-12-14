@@ -8,8 +8,9 @@ import { usePasswordValidation } from "../../../hooks/usePasswordValidation";
 import { useOtpOperations } from "../../../hooks/useOtpOperations";
 import { usePasskeyOperations } from "../../../hooks/usePasskeyOperations";
 
-const { mockTrackEvent } = vi.hoisted(() => ({
+const { mockTrackEvent, mockNavigate } = vi.hoisted(() => ({
   mockTrackEvent: vi.fn(),
+  mockNavigate: vi.fn(),
 }));
 
 vi.mock("../../../hooks/useFormTracking", () => ({
@@ -32,7 +33,7 @@ vi.mock("react-router", async () => {
   return {
     ...actual,
     useParams: () => ({ language: "en" }),
-    useNavigate: () => vi.fn(),
+    useNavigate: () => mockNavigate,
   };
 });
 
@@ -50,6 +51,9 @@ vi.mock("../../../components/Wizard/StepContent", () => ({
 vi.mock("../../TransientOtp/components/PasswordVerification", () => ({
   default: ({ validatePassword, onCancel, setErrorCode }) => (
     <div data-testid="password-verification">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Verify password
+      </gcds-heading>
       <button
         onClick={() => {
           setErrorCode("");
@@ -69,6 +73,9 @@ vi.mock("../../TransientOtp/components/PasswordVerification", () => ({
 vi.mock("../../TransientOtp/components/OtpSelection", () => ({
   default: ({ onNext, onCancel, onSelectFIDO2, fido2Data }) => (
     <div data-testid="otp-selection">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Choose verification
+      </gcds-heading>
       <button onClick={onNext} data-testid="otp-next-btn">
         Next
       </button>
@@ -100,6 +107,9 @@ vi.mock(
   () => ({
     default: ({ onCallback, onTryAnotherWayHandler }) => (
       <div data-testid="verify-fido2-passkey">
+        <gcds-heading tag="h1" tabIndex={-1}>
+          Verify passkey
+        </gcds-heading>
         <button onClick={onCallback} data-testid="fido2-success-btn">
           Passkey Success
         </button>
@@ -117,6 +127,9 @@ vi.mock(
 vi.mock("../../TransientOtp/components/OtpVerification", () => ({
   default: ({ validateOtpCode, onBack, onCancel }) => (
     <div data-testid="otp-verification">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Verify code
+      </gcds-heading>
       <button onClick={validateOtpCode} data-testid="verify-otp-btn">
         Verify OTP
       </button>
@@ -133,6 +146,9 @@ vi.mock("../../TransientOtp/components/OtpVerification", () => ({
 vi.mock("../EditEmailEnterEmail", () => ({
   default: ({ onSubmit, onCancel, handleFormChange, formData }) => (
     <div data-testid="edit-email-enter-email">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Enter email
+      </gcds-heading>
       <input
         type="email"
         name="emailAddress"
@@ -153,6 +169,9 @@ vi.mock("../EditEmailEnterEmail", () => ({
 vi.mock("../EmailOtpValidation", () => ({
   default: ({ onSubmit, onCancel, onBack, requestOtpCode }) => (
     <div data-testid="email-otp-validation">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Verify email
+      </gcds-heading>
       <button onClick={requestOtpCode} data-testid="request-otp-btn">
         Request OTP
       </button>
@@ -172,6 +191,9 @@ vi.mock("../EmailOtpValidation", () => ({
 vi.mock("../EmailConfirmUpdate", () => ({
   default: ({ onSubmit, onCancel, formData }) => (
     <div data-testid="email-confirm-update">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Confirm email
+      </gcds-heading>
       <span data-testid="confirm-email">{formData.emailAddress}</span>
       <button onClick={onSubmit} data-testid="confirm-update-btn">
         Confirm Update
@@ -186,6 +208,9 @@ vi.mock("../EmailConfirmUpdate", () => ({
 vi.mock("../EmailUpdateSuccess", () => ({
   default: ({ newEmailAddress, onBackToProfile, onSignOut }) => (
     <div data-testid="email-update-success">
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Email updated
+      </gcds-heading>
       <span data-testid="success-email">{newEmailAddress}</span>
       <button onClick={onBackToProfile} data-testid="back-to-profile-btn">
         Back to Profile
@@ -310,12 +335,40 @@ describe("EditEmailAddressPage Integration Tests", () => {
   it("configures OTP hook with MFA endpoint mode for identity OTP steps", () => {
     renderComponent();
 
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(
+      screen.getByText("Verify password").closest("gcds-heading"),
+    ).toHaveFocus();
     expect(useOtpOperations).toHaveBeenCalledWith(
       expect.objectContaining({
         allowEmptyFactors: true,
         otpEndpointMode: "mfa",
       }),
     );
+  });
+
+  it("requests ProfileHome heading focus when cancelling the flow", () => {
+    renderComponent();
+
+    fireEvent.click(screen.getByTestId("cancel-password-btn"));
+
+    expect(mockNavigate).toHaveBeenCalledWith("/en/profile", {
+      state: { focusPageHeading: true },
+    });
+  });
+
+  it("focuses the active heading after continuing", async () => {
+    renderComponent();
+
+    fireEvent.click(screen.getByTestId("validate-password-btn"));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("otp-selection")).toBeInTheDocument();
+    });
+    expect(
+      screen.getByText("Choose verification").closest("gcds-heading"),
+    ).toHaveFocus();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 
   describe("Real Function Execution", () => {

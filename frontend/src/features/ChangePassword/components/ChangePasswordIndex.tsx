@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useUser } from "../../../components/Providers/useUser";
@@ -98,6 +98,7 @@ export default function ChangePasswordIndex() {
   const { userProfile } = state;
   const { id, userName } = userProfile ?? {};
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
   const backToSecuritySettingsPage = path(PAGES.securitySettings, {
     language,
   });
@@ -165,6 +166,12 @@ export default function ChangePasswordIndex() {
     setErrorCode,
     includeEmailFactors: true,
   });
+
+  useEffect(() => {
+    mainRef.current
+      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+      ?.focus();
+  }, [passwordUpdateStep, localLoading, validatePasswordLoading]);
 
   // Custom requestOtpCode for password change flow using passwordUpdate API
   const requestOtpCode = async (): Promise<boolean> => {
@@ -294,11 +301,16 @@ export default function ChangePasswordIndex() {
       <PasswordVerification
         userPasswordValue={userPasswordValue}
         setUserPasswordValue={setUserPasswordValue}
-        onCancel={() => navigate(backToSecuritySettingsPage)}
+        onCancel={() =>
+          navigate(backToSecuritySettingsPage, {
+            state: { focusSecuritySettingsHeading: true },
+          })
+        }
         validatePassword={handleValidatePassword}
         setErrorCode={setErrorCode}
         errorMessage={errorMessage}
         parentPage={PAGES.password}
+        isMainLandmark={false}
       />
     ),
     otpSelection: (
@@ -317,8 +329,13 @@ export default function ChangePasswordIndex() {
             }
           })();
         }}
-        onCancel={() => navigate(backToSecuritySettingsPage)}
+        onCancel={() =>
+          navigate(backToSecuritySettingsPage, {
+            state: { focusSecuritySettingsHeading: true },
+          })
+        }
         parentPage={PAGES.password}
+        isMainLandmark={false}
       />
     ),
     otpValidation: userSelectedMfaFactor ? (
@@ -364,8 +381,13 @@ export default function ChangePasswordIndex() {
         errorMessage={errorMessage}
         otpExpiry={otpSentResponse?.expiry}
         otpCreatedAt={otpSentResponse?.created ?? otpSentResponse?.creationTime}
-        onCancel={() => navigate(backToSecuritySettingsPage)}
+        onCancel={() =>
+          navigate(backToSecuritySettingsPage, {
+            state: { focusSecuritySettingsHeading: true },
+          })
+        }
         showTryAnotherWay={userPhoneFactors.length > 1}
+        isMainLandmark={false}
       />
     ) : null,
     passwordChange: otpSentResponse ? (
@@ -375,6 +397,7 @@ export default function ChangePasswordIndex() {
         setLocalLoading={setLocalLoading}
         otpSentResponse={otpSentResponse}
         userOtpValue={userOtpValue}
+        isMainLandmark={false}
         onNext={() => {
           trackEvent({
             event: GA_FORM_EVENTS.FORM_STEP_CHANGE,
@@ -407,11 +430,13 @@ export default function ChangePasswordIndex() {
   return localLoading || validatePasswordLoading ? (
     <Loader text={t("OtpSelection.loading")} />
   ) : (
-    <StepContent
-      StepComponent={stepComponent}
-      errorCode={errorCode}
-      errorMessage={errorMessage}
-      language={language}
-    />
+    <main ref={mainRef}>
+      <StepContent
+        StepComponent={stepComponent}
+        errorCode={errorCode}
+        errorMessage={errorMessage}
+        language={language}
+      />
+    </main>
   );
 }

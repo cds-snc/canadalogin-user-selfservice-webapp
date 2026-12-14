@@ -16,6 +16,7 @@ interface AddFIDO2PasskeyNicknameProps {
   onSubmit: (deviceName: string) => Promise<void>;
   registrationLoading: boolean;
   initialNickname?: string;
+  isMainLandmark?: boolean;
 }
 
 export default function AddFIDO2PasskeyNickname({
@@ -24,6 +25,7 @@ export default function AddFIDO2PasskeyNickname({
   onSubmit,
   registrationLoading,
   initialNickname = "",
+  isMainLandmark = true,
 }: AddFIDO2PasskeyNicknameProps) {
   const { language } = useParams();
   const { t } = useTranslation("fido2");
@@ -43,9 +45,9 @@ export default function AddFIDO2PasskeyNickname({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("AddFIDO2PasskeyNickname.title")}
         </GcdsHeading>
         <GcdsText marginBottom="0">

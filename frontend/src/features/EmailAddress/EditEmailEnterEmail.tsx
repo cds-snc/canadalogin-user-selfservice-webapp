@@ -23,6 +23,7 @@ interface EditEmailEnterEmailProps {
   formData: EmailFormData;
   errorMessage?: string;
   setErrorCode: (errorCode: string) => void;
+  isMainLandmark?: boolean;
 }
 
 export default function EditEmailEnterEmail({
@@ -32,6 +33,7 @@ export default function EditEmailEnterEmail({
   formData,
   errorMessage,
   setErrorCode,
+  isMainLandmark = true,
 }: EditEmailEnterEmailProps) {
   const { language } = useParams();
   const { t } = useTranslation(["email", "common"]);
@@ -49,9 +51,9 @@ export default function EditEmailEnterEmail({
   };
 
   return (
-    <GcdsContainer role="main">
+    <GcdsContainer role={isMainLandmark ? "main" : undefined}>
       <GcdsGrid columns="1" gap="300">
-        <GcdsHeading tag="h1" lang={language}>
+        <GcdsHeading tag="h1" lang={language} tabIndex={-1}>
           {t("EditEmailEnterEmail.title")}
         </GcdsHeading>
 

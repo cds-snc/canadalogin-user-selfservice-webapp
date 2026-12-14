@@ -180,6 +180,7 @@ vi.mock("../../../utils/webAuthnUtils", () => ({
 vi.mock("../../../../TransientOtp/components/PasswordVerification", () => ({
   default: ({ validatePassword, onCancel }) => (
     <div data-testid="step-passwordVerification">
+      <gcds-heading tabIndex={-1}>Verify your password</gcds-heading>
       <button
         data-testid="password-submit"
         onClick={() => validatePassword("pass")}
@@ -196,6 +197,7 @@ vi.mock("../../../../TransientOtp/components/PasswordVerification", () => ({
 vi.mock("../../../../TransientOtp/components/OtpSelection", () => ({
   default: ({ onNext, onSelectFIDO2, onCancel }) => (
     <div data-testid="step-otpSelection">
+      <gcds-heading tabIndex={-1}>Select a verification method</gcds-heading>
       <button data-testid="otp-selection-next" onClick={onNext}>
         Next
       </button>
@@ -220,6 +222,7 @@ vi.mock("../../../../TransientOtp/components/OtpSelection", () => ({
 vi.mock("../../../../TransientOtp/components/OtpVerification", () => ({
   default: ({ validateOtpCode, onBack, onCancel }) => (
     <div data-testid="step-otpValidation">
+      <gcds-heading tabIndex={-1}>Enter your verification code</gcds-heading>
       <button
         data-testid="otp-validate"
         onClick={() => validateOtpCode("123456")}
@@ -315,6 +318,22 @@ describe("AddFIDO2PasskeyPage", () => {
   it("renders the passwordVerification step by default", () => {
     renderPage();
     expect(getStep("step-passwordVerification")).toBeInTheDocument();
+  });
+
+  it("keeps one main landmark and focuses the active step heading", async () => {
+    renderPage({ step: "otpSelection" });
+    const mainLandmark = screen.getByRole("main");
+    const selectionHeading = screen.getByText("Select a verification method");
+    expect(document.activeElement).toBe(selectionHeading);
+
+    await act(async () => {
+      screen.getByTestId("otp-selection-next").click();
+    });
+
+    const otpHeading = await screen.findByText("Enter your verification code");
+    expect(document.activeElement).toBe(otpHeading);
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(screen.getByRole("main")).toBe(mainLandmark);
   });
 
   it("allows passkey-only users to stay on add passkey page", () => {
@@ -461,7 +480,9 @@ describe("AddFIDO2PasskeyPage", () => {
   it("calls navigate on cancel from passwordVerification", async () => {
     renderPage();
     await userEvent.click(screen.getByTestId("password-cancel"));
-    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path");
+    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path", {
+      state: { focusManage2FAHeading: true },
+    });
   });
 
   // ── OTP Selection step ────────────────────────────────────────────────
@@ -481,7 +502,9 @@ describe("AddFIDO2PasskeyPage", () => {
   it("calls navigate on cancel from otpSelection", async () => {
     renderPage({ step: "otpSelection" });
     await userEvent.click(screen.getByTestId("otp-selection-cancel"));
-    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path");
+    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path", {
+      state: { focusManage2FAHeading: true },
+    });
   });
 
   // ── OTP Validation step ───────────────────────────────────────────────
@@ -547,7 +570,9 @@ describe("AddFIDO2PasskeyPage", () => {
   it("calls navigate on cancel from otpValidation", async () => {
     renderPage({ step: "otpValidation" });
     await userEvent.click(screen.getByTestId("otp-cancel"));
-    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path");
+    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path", {
+      state: { focusManage2FAHeading: true },
+    });
   });
 
   // ── VerifyFIDO2Passkey step ───────────────────────────────────────────
@@ -649,7 +674,9 @@ describe("AddFIDO2PasskeyPage", () => {
   it("calls navigate on cancel from addFIDO2Passkey", async () => {
     renderPage({ step: "addFIDO2Passkey" });
     await userEvent.click(screen.getByTestId("add-cancel"));
-    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path");
+    expect(mockNavigate).toHaveBeenCalledWith("/en/mock-path", {
+      state: { focusManage2FAHeading: true },
+    });
   });
 
   // ── handleSubmitAttestation ───────────────────────────────────────────
