@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.40.2](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.1...v1.40.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **backend:** validate phoneNumbers for POST users/profile endpoint ([#2694](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2694)) ([18a9e8c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/18a9e8c23a4d9b9563ae43d78d03310236e7b047))
+* **frontend:** screen reader fix for multi-step pages ([#2700](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2700)) ([64b6cc5](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/64b6cc57c4bc1b8e2a679e4a705665069ecb3600))
+* Passing Language in Footer ([#2702](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2702)) ([1ccc649](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/1ccc649363d245b501cf1db12f74b2d7fb9c488e))
+
 ## [1.40.1](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.0...v1.40.1) (2026-12-07)
 
 
