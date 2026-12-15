@@ -1,4 +1,4 @@
-fastapi==0.165.0
+fastapi==0.165.2
 opentelemetry-api==1.45.3
 uvicorn==0.55.0
 requests==2.34.2
@@ -6,14 +6,14 @@ python-multipart==0.0.34
 python-dotenv==1.2.4
 webauthn==1.11.1
 cryptography==50.0.2
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
 pydantic==2.14.4
 httpx==0.29.0
 email-validator==2.4.0
 pydantic-extra-types==2.11.1
-phonenumbers==9.0.44
+phonenumbers==9.0.45
 cachetools==5.5.2
-authlib==1.9.10
+authlib==1.9.11
 itsdangerous==2.2.0
 starsessions==2.2.1
 PyJWT==2.15.1
