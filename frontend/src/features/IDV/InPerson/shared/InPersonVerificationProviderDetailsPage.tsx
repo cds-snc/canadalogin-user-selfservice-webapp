@@ -23,7 +23,10 @@ import {
   getLocalizedName,
 } from "../../data/identityDocuments";
 import useGcdsSelectWidth from "../../helpers/useGcdsSelectWidth";
-import { formatDateOfBirthForDisplay } from "./validation/InPersonIdentity.validation";
+import {
+  formatDateOfBirthForDisplay,
+  normalizeDateOfBirth,
+} from "./validation/InPersonIdentity.validation";
 import {
   type CanadaPostIdDetailsErrorCodes,
   type CanadaPostIdDetailsFormData,
@@ -237,7 +240,7 @@ export default function InPersonVerificationProviderDetailsPage({
             applicant: {
               firstName: formData.firstName,
               lastName: formData.lastName,
-              dateOfBirth: formData.dateOfBirth,
+              dateOfBirth: normalizeDateOfBirth(formData.dateOfBirth),
               address: {
                 streetAddress: formData.address,
                 locality: formData.cityTown,
@@ -294,7 +297,7 @@ export default function InPersonVerificationProviderDetailsPage({
             applicant: {
               firstName: formData.firstName,
               lastName: formData.lastName,
-              dateOfBirth: formData.dateOfBirth,
+              dateOfBirth: normalizeDateOfBirth(formData.dateOfBirth),
               address: {
                 streetAddress: formData.address,
                 locality: formData.cityTown,
@@ -351,7 +354,7 @@ export default function InPersonVerificationProviderDetailsPage({
             applicant: {
               firstName: formData.firstName,
               lastName: formData.lastName,
-              dateOfBirth: formData.dateOfBirth,
+              dateOfBirth: normalizeDateOfBirth(formData.dateOfBirth),
               ...(showAddressFields && formData.address.trim()
                 ? {
                     address: {

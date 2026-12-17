@@ -1,4 +1,6 @@
-from pydantic import BaseModel, ConfigDict, model_validator
+import re
+
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from enum import Enum
 from typing import Literal, Optional
 from datetime import date, datetime
@@ -19,15 +21,39 @@ class InPersonApplicantAddressRequest(BaseModel):
     country: str | None = None
 
 
+_PARTIAL_DATE_OF_BIRTH_REGEX = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+
+
+def _validate_partial_date_of_birth(value: str) -> str:
+    """Accept a year (YYYY), year and month (YYYY-MM), or full date (YYYY-MM-DD)."""
+    match = _PARTIAL_DATE_OF_BIRTH_REGEX.fullmatch(value.strip())
+    if not match:
+        raise ValueError("date_of_birth must be in YYYY, YYYY-MM or YYYY-MM-DD format")
+
+    year_str, month_str, day_str = match.groups()
+
+    try:
+        date(int(year_str), int(month_str or 1), int(day_str or 1))
+    except ValueError as exc:
+        raise ValueError("date_of_birth must be a valid date") from exc
+
+    return match.group(0)
+
+
 class InPersonApplicantRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     first_name: str
     last_name: str
-    date_of_birth: date
+    date_of_birth: str
     address: InPersonApplicantAddressRequest | None = None
     id_type: str
     id_expiry_date: date | None = None
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def validate_date_of_birth(cls, value: str) -> str:
+        return _validate_partial_date_of_birth(value)
 
 
 class CreateInPersonIdentityVerificationRequest(BaseModel):

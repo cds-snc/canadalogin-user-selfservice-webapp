@@ -26,6 +26,7 @@
     "lastNameLabel": "Last Name",
     "lastNameHint": "Must match what is on your official ID",
     "dateOfBirthLabel": "Date of birth",
+    "dateOfBirthHint": "Enter at least the year. Month and day are optional.",
     "addressLabel": "Address",
     "addressHint": "Enter your street address",
     "cityTownLabel": "City, town, or community",

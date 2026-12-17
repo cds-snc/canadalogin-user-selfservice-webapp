@@ -75,10 +75,14 @@ export default function InPersonDetailsFields({
         style={FORM_FIELD_STYLES.dateInputNoTrailingSpace}
         name="date-of-birth-input"
         legend={t("InPersonDetailsConfig.dateOfBirthLabel")}
+        hint={t("InPersonDetailsConfig.dateOfBirthHint")}
         format="full"
         lang={currentLanguage}
         value={formData.dateOfBirth}
         required
+        // Day and month are optional, so skip GCDS's built-in all-parts-required
+        // validation and rely on getDateOfBirthValidationError instead.
+        validateOn="other"
         errorMessage={
           hasSubmitted && errorCodes.dateOfBirth
             ? dobMessages[errorCodes.dateOfBirth as SharedDateOfBirthErrorCode]
