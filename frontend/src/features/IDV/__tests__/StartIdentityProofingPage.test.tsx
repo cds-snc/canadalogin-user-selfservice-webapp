@@ -79,7 +79,8 @@ vi.mock("react-i18next", async () => {
             "StartIdentityProofing.learnMoreDescription": "Learn more",
             "StartIdentityProofing.howToProveHeading":
               "How do you want to prove your identity?",
-            "ServiceCanadaCentre.continueButton": "Continue",
+            "Button.continue": "Continue",
+            "Button.back": "Back",
             "Button.cancel": "Cancel",
             "StartIdentityProofing.signedInSuccessNotice": "Signed in",
             "StartIdentityProofing.errorNoticeTitle": "Error title",
