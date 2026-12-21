@@ -458,7 +458,6 @@
     "pageTitle": "Verify your identity",
     "heading": "Your CanadaLogin account is now connected to your {{partnerName}}",
     "noticeTitle": "You can also use your {{partnerName}} to sign in",
-    "noticeText": "We've linked your account sign in methods so you can now use your {{partnerName}} to sign in or recover your account in addition to your selected sign in method.",
-    "continueButton": "Continue"
+    "noticeText": "We've linked your account sign in methods so you can now use your {{partnerName}} to sign in or recover your account in addition to your selected sign in method."
   }
 }
