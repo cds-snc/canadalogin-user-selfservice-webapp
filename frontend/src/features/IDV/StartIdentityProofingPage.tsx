@@ -71,6 +71,7 @@ export default function StartIdentityProofingPage() {
   const [searchParams] = useSearchParams();
 
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const { relyingPartyName: rpName, hasRelyingParty } = useRelyingPartyInfo();
   const [identityVerificationClaims] =
     useState<IdentityVerificationClaimsResponse>();
@@ -250,7 +251,7 @@ export default function StartIdentityProofingPage() {
               handleContinue();
             }}
           >
-            {t("ServiceCanadaCentre.continueButton")}
+            {tCommon("Button.continue")}
           </GcdsButton>
           <GcdsButton
             type="button"
@@ -259,7 +260,7 @@ export default function StartIdentityProofingPage() {
               navigate(profileHomePage);
             }}
           >
-            {t("ProveIdentityOnline.backButton")}
+            {tCommon("Button.back")}
           </GcdsButton>
         </GcdsGrid>
       </GcdsGrid>
