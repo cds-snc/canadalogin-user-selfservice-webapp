@@ -69,7 +69,7 @@ vi.mock("react-i18next", async () => {
         const translations: Record<string, string> = {
           "ProveIdentityInPerson.heading": "Prove your identity in person",
           "ProveIdentityInPerson.description":
-          "You will only get access to this {{rpName}} after proving your identity in person and signing back in with your CanadaLogin.",
+            "You will only get access to this {{rpName}} after proving your identity in person and signing back in with your CanadaLogin.",
           "Button.submit": "Continue",
           "Button.back": "Back",
           "StartIdentityProofing.fallbackRpName": "RP Name",
