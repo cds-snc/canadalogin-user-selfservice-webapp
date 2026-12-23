@@ -11,11 +11,12 @@ Related documentation:
 
 The browser never calls idv-data-store directly. The selfservice backend acts on behalf of the signed-in user:
 
-1. The browser calls a selfservice backend route under `/v1/identity-verification/...` with its session cookie.
-2. The backend reads the user's IBM Verify access token from the server-side session (`get_users_current_session`) and confirms it is still active through token introspection.
-3. The router-level dependency `require_idv_feature_access` confirms the user is allowed to use IDV features.
-4. The backend exchanges the user's access token with IBM Verify for a narrowly scoped, delegated access token (RFC 8693 Token Exchange).
+1. The browser calls a selfservice backend route under `/v1/identity-verification/...` with its session cookie. For state-changing methods (such as `POST`), `CSRFMiddleware` also requires a valid `X-CSRF-Token` header.
+2. `get_users_current_session` loads the user's IBM Verify access token from the Redis-backed server session and introspects it with IBM Verify. If the token is missing or inactive, the request fails with `401` (an inactive token also clears the session).
+3. The router-level dependency `require_idv_feature_access` fetches the user's IBM Verify profile and returns `403` unless the user is in the `IDV_FEATURE_FLAG_GROUP_ID` group.
+4. The backend exchanges the user's access token with IBM Verify for a narrowly scoped, delegated access token (RFC 8693 Token Exchange), using the dedicated STS client.
 5. The backend calls idv-data-store with only the exchanged token, sent as `Authorization: Bearer ...`.
+6. idv-data-store introspects the exchanged token with IBM Verify. It checks that the token is active, that the issuer is the configured IBM Verify tenant, and that the client is a trusted client (the STS client). It also checks that the token has the scope the endpoint requires.
 
 The user's original access token is never sent to idv-data-store. The STS client secret and all tokens remain server-side.
 
@@ -25,26 +26,71 @@ sequenceDiagram
   actor User
   participant FE as Frontend (manage app)
   participant BE as Selfservice Backend
+  participant REDIS as Session store (Redis)
   participant IV as IBM Verify
   participant IDS as idv-data-store
 
   User->>FE: Start an IDV action
-  FE->>BE: /v1/identity-verification/... (session cookie)
-  BE->>BE: get_users_current_session()<br/>read user access token from session
-  BE->>IV: POST /oauth2/introspect (user access token)
-  IV-->>BE: active: true
-  BE->>IV: GET /v2.0/Me (require_idv_feature_access)
-  IV-->>BE: profile incl. groups
+  FE->>BE: GET/POST /v1/identity-verification/...<br/>session cookie (+ X-CSRF-Token on POST)
+  BE->>REDIS: Load session by session cookie
+  REDIS-->>BE: Session (user access token, CSRF token)
+
+  opt State-changing request (POST)
+    BE->>BE: CSRFMiddleware: compare X-CSRF-Token with session token
+    alt CSRF check fails
+      BE-->>FE: 403 CSRF token missing or invalid
+    end
+  end
+
+  Note over BE,IV: get_users_current_session()
+  alt No user access token in session
+    BE-->>FE: 401 (frontend redirects to sign-in)
+  else Token present
+    BE->>IV: POST /oauth2/introspect<br/>token=user access token<br/>(authenticated with backend API client)
+    IV-->>BE: active: true / false
+    alt Token inactive
+      BE->>REDIS: Clear session
+      BE-->>FE: 401 (frontend redirects to sign-in)
+    end
+  end
+
+  Note over BE,IV: require_idv_feature_access
+  BE->>IV: GET /v2.0/Me<br/>Authorization: Bearer user access token
+  IV-->>BE: Profile incl. groups
   alt User not in IDV_FEATURE_FLAG_GROUP_ID
-    BE-->>FE: 403 Forbidden
-  else Feature access granted
-    BE->>IV: POST /oauth2/token<br/>grant_type=token-exchange<br/>subject_token=user access token<br/>scope=operation scope
-    IV-->>BE: delegated access_token
-    BE->>IDS: GET/POST /v1/...<br/>Authorization: Bearer delegated token
-    IDS-->>BE: response
-    BE-->>FE: ResponseModel / mapped error
+    BE-->>FE: 403 IDV feature access is not enabled
+  end
+
+  Note over BE,IV: BaseIdvDataStoreService._request() - once per idv-data-store call
+  BE->>IV: POST /oauth2/token (RFC 8693)<br/>grant_type=token-exchange<br/>client_id/secret=IDV_DATA_STORE_STS_CLIENT_*<br/>subject_token=user access token<br/>scope=operation scope
+  alt Exchange fails or no access_token
+    IV-->>BE: Error (e.g. 400 invalid scope, 401)
+    BE-->>FE: Mapped error (see Error Handling)
+  else Exchange succeeds
+    IV-->>BE: Delegated access_token
+    BE->>IDS: GET/POST /v1/...<br/>Authorization: Bearer delegated token<br/>(+ Idempotency-Key on create operations)
+    IDS->>IV: POST introspect delegated token
+    IV-->>IDS: active, iss, client_id, scope, sub
+    alt Inactive, untrusted issuer, or untrusted client
+      IDS-->>BE: 401
+      BE-->>FE: 401 (frontend redirects to sign-in)
+    else Required scope missing
+      IDS-->>BE: 403
+      BE-->>FE: 403
+    else Token accepted
+      IDS->>IDS: Resolve user from token claims and run operation
+      IDS-->>BE: 2xx response or business error (400/404/409/429)
+      BE-->>FE: ResponseModel or mapped error
+    end
   end
 ```
+
+Notes on the diagram:
+
+- FastAPI caches `get_users_current_session` within a request, so the route and `require_idv_feature_access` share one introspection call.
+- The backend authenticates its own introspection call with a client-credentials token. That token is cached for the backend's IBM Verify API client and is separate from the STS client.
+- The `409 open_case_exists` path of `OnlineIdentityVerificationClient.create_case` repeats the token exchange and the idv-data-store call to reissue the session.
+- Each idv-data-store operation may make further calls of its own. For example, the in-person create operation calls IBM Verify userinfo with the delegated token to find the recipient email (see [In-person identity verification flow](idv_in_person_verification_flow.md)).
 
 ## Current Module Structure
 
