@@ -1,15 +1,17 @@
 # In-person Identity Verification Code Generation Flow
 
-This document captures the end-to-end sequence for in-person verification code generation across:
+This document describes the end-to-end sequence for generating an in-person verification code across:
 
-- selfservice webapp frontend
-- selfservice backend
+- the selfservice webapp frontend (manage app)
+- the selfservice backend
 - idv-data-store
 
-It focuses on the Service Canada Centre in-person path that calls:
+It covers the Service Canada Centre in-person path, which makes these calls:
 
 - frontend -> `POST /v1/identity-verification/in-person` (selfservice backend)
-- backend -> `POST /v1/in-person-verification/send` (idv-data-store)
+- backend -> `POST /v1/identity-verifications/in-person` (idv-data-store)
+
+For how the backend talks to idv-data-store in general (token exchange, scopes, error mapping), see [IDV Data Store Integration Layer](idv_data_store_integration_layer.md).
 
 ## Sequence Diagram
 
@@ -18,83 +20,60 @@ sequenceDiagram
   autonumber
 
   actor User
-  participant FE as Frontend (ServiceCanadaCentrePage)
+  participant FE as Frontend (InPersonVerificationProviderDetailsPage)
   participant BE as Selfservice Backend
   participant IV as IBM Verify
   participant IDS as idv-data-store API
-  participant AUTH as IDS Auth Dependency (Bearer + scope)
-  participant SVC as IDS In-person Service
-  participant REDIS as Redis (rate limits)
-  participant DB as IDS DB (in_person_verification_codes)
+  participant REDIS as IDS Redis (rate limits)
+  participant DB as IDS DB
   participant NOTIFY as GC Notify
 
-  User->>FE: Submit valid Service Canada Centre form
+  User->>FE: Submit valid Service Canada Centre ID details form
   FE->>BE: POST /v1/identity-verification/in-person (session cookie)
-  BE->>BE: get_users_current_session() -> validate active user token
+  BE->>BE: get_users_current_session() -> introspect user token
+  BE->>BE: require_idv_feature_access -> check IDV feature-flag group
 
   alt Session missing or token inactive
-    BE-->>FE: 401/401-like auth failure
+    BE-->>FE: 401 authentication failure
     FE->>FE: handleApiError() redirects to login
-  else Session valid
-    BE->>IV: POST /oauth2/token (RFC 8693 token exchange)\nsubject_token=user_access_token\nscope=idv:in-person-verification:send
+  else Not in IDV feature-flag group
+    BE-->>FE: 403 Forbidden
+  else Session valid and feature enabled
+    BE->>IV: POST /oauth2/token (RFC 8693 token exchange)<br/>subject_token=user_access_token<br/>scope=idv:auth:verified-claims
     IV-->>BE: exchanged delegated access_token
-    BE->>IDS: POST /v1/in-person-verification/send\nAuthorization: Bearer exchanged_token
+    BE->>IDS: POST /v1/identity-verifications/in-person<br/>Authorization: Bearer exchanged_token<br/>Idempotency-Key: uuid<br/>{verification_provider, applicant}
 
-    IDS->>AUTH: get_token_claims() + require_scope(idv:in-person-verification:send)
+    IDS->>IDS: validate Bearer + require_scope(idv:auth:verified-claims)<br/>resolve user_id from token claims
 
-    alt Bearer missing/invalid/scope missing
-      AUTH-->>IDS: 401 or 403
+    alt Bearer missing/invalid or scope missing
       IDS-->>BE: 401 or 403
       BE-->>FE: error response
     else Bearer accepted
-      IDS->>SVC: send_in_person_verification_code(token_claims)
-
-      opt request context present
-        SVC->>REDIS: enforce IP window limit (20 per 60s)
+      opt Rate limiting enabled
+        IDS->>REDIS: enforce IP rate limit
+      end
+      IDS->>IV: GET userinfo (exchanged token) -> resolve recipient email
+      opt Rate limiting enabled
+        IDS->>REDIS: enforce per-user cooldown and daily limit
       end
 
-      SVC->>SVC: resolve recipient email from claims\nuserinfo.email -> email -> preferred_username
-
-      alt Email not resolvable
-        SVC-->>IDS: 401 Unable to resolve user email
-        IDS-->>BE: 401
-        BE-->>FE: 401
-      else Email resolved
-        SVC->>REDIS: enforce user cooldown + daily limit\n(60s cooldown, 10/day)
-
-        alt Rate limit exceeded
-          REDIS-->>SVC: limit hit + retry_after
-          SVC-->>IDS: 429 TooManyRequests
-          IDS-->>BE: 429
-          BE-->>FE: 429
-        else Allowed
-          SVC->>DB: get_active_code(user_hash, now)
-
-          alt Active unexpired code exists
-            DB-->>SVC: existing encrypted verification_code + expires_at
-            SVC->>SVC: reuse existing code
-          else No active code
-            SVC->>SVC: generate unique code\n10 chars, A-Z0-9, 30 day expiry\nPBKDF2 hash metadata
-            SVC->>DB: upsert_code(...)
-          end
-
-          SVC->>NOTIFY: POST send email template\npersonalisation.verification_code
-
-          alt GC Notify failure
-            NOTIFY-->>SVC: HTTP error/timeout
-            SVC-->>IDS: mapped upstream failure
-            IDS-->>BE: propagated error
-            BE-->>FE: propagated error
-          else Email accepted
-            SVC->>DB: mark_email_sent(user_hash, sent_at)
-            SVC->>REDIS: mark_successful_send()\nset cooldown + increment daily counter
-            SVC-->>IDS: 200 success + verification_code + expires_at + sent_at
-            IDS-->>BE: 200 pass-through response
-            BE-->>FE: 200 response
-            FE->>FE: navigate to /in-person/service-canada-centre/idv-code
-            FE->>User: Show printable code and expiry details
-          end
+      alt Rate limit exceeded
+        IDS-->>BE: 429
+        BE-->>FE: 429
+      else Allowed
+        IDS->>DB: revoke codes and cancel any open cases for the user
+        IDS->>DB: create pending in-person case<br/>store hashed verification code<br/>enqueue email in outbox
+        IDS->>NOTIFY: send verification code email (outbox)
+        alt GC Notify failure
+          NOTIFY-->>IDS: error/timeout
+          IDS->>IDS: keep outbox message queued for retry
+        else Email accepted
+          NOTIFY-->>IDS: accepted
         end
+        IDS-->>BE: 201 {case_id, status, verification_code_display, expires_at}
+        BE-->>FE: 201 ResponseModel {verification_code, case_id, status, verification_expires_at}
+        FE->>FE: navigate to /in-person/service-canada-centre/idv-code
+        FE->>User: Show printable code and expiry details
       end
     end
   end
@@ -102,19 +81,30 @@ sequenceDiagram
 
 ## Notes
 
-- This flow is delegated-bearer only for idv-data-store in-person endpoints. The backend exchanges the user token first, then sends only the exchanged token to idv-data-store as `Authorization: Bearer ...`.
-- Form fields entered on the Service Canada Centre page are used for frontend validation and display state on the code page. The code-generation identity for email delivery is derived from delegated token claims in idv-data-store.
-- The same send endpoint is also used by the in-person pending page "resend" action, so resend attempts go through the same cooldown/daily/IP throttles.
+- idv-data-store in-person endpoints accept only delegated Bearer tokens. The backend exchanges the user token first and sends only the exchanged token to idv-data-store as `Authorization: Bearer ...`.
+- Creating an in-person case uses `IDV_DATA_STORE_IDENTITY_VERIFICATION_SCOPES` (default `idv:auth:verified-claims`). The last-email-sent and resend-email calls use `IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES` (default `idv:in-person-verification:send`).
+- Creating a new case cancels any open case for the user and revokes its verification code.
+- The applicant details entered on the ID details page are sent to idv-data-store as `applicant`. The recipient email for the code is not taken from the form. idv-data-store derives it from the delegated token through IBM Verify userinfo.
+- The "resend" action on the in-person pending page (`InPersonProofingInProgress`) does **not** create a new case. It calls `POST /v1/identity-verification/in-person/resend-email`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/resend-email` to resend the existing active code. The pending page reads the last send time through `GET /v1/identity-verification/in-person/last-email-sent`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/last-email-sent`.
+- The steps inside idv-data-store (rate limits, outbox, GC Notify) summarize the `canadalogin-idv-data-store` repository at the time of writing. For exact limits and behaviour, see that repository.
 
 ## Related Files
 
+Selfservice webapp:
+
 - Frontend API client: `frontend/src/features/IDV/api/inPersonIdentityVerificationApi.ts`
-- Frontend Service Canada page: `frontend/src/features/IDV/InPerson/ServiceCanadaCentrePage.tsx`
+- Frontend ID details page: `frontend/src/features/IDV/InPerson/shared/InPersonVerificationProviderDetailsPage.tsx`
+- Frontend pending page (resend): `frontend/src/features/IDV/InPerson/shared/InPersonProofingInProgress.tsx`
 - Backend route: `backend/app/identity_verification/v1_router.py`
+- Backend feature-flag dependency: `backend/app/identity_verification/dependencies.py`
 - Backend in-person service: `backend/app/identity_verification/services/in_person_identity_verification.py`
 - Backend base data store service: `backend/app/identity_verification/services/base_idv_data_store_service.py`
 - Backend token exchange: `backend/app/identity_verification/services/token_exchange.py`
-- idv-data-store route: `app/in_person_verification/router.py`
-- idv-data-store service: `app/in_person_verification/services/send_in_person_verification_code.py`
-- idv-data-store auth dependency: `app/security/auth.py`
-- idv-data-store repository/model: `app/in_person_verification/repository.py`, `app/in_person_verification/models.py`
+
+idv-data-store (`cds-snc/canadalogin-idv-data-store`):
+
+- Create case route: `app/identity_verifications/router.py`
+- Create case service: `app/identity_verifications/services/create.py`
+- Email delivery context and rate limits: `app/in_person_verification/services/send_in_person_verification_code.py`
+- Last-email-sent and resend routes: `app/in_person_verification/router.py`
+- Auth dependency: `app/security/auth.py`

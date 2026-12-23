@@ -67,9 +67,11 @@ class OnlineIdentityVerificationClient(BaseIdvDataStoreService):
         create_identity_verification_response = CreateIdentityVerificationResponse(
             **response_data
         )
+        # Avoid logging online_verification_url: it embeds the online session_id.
         logger.info(
-            "CreateIdentityVerificationResponse: %s",
-            create_identity_verification_response,
+            "Online identity verification case created (case_id=%s, status=%s)",
+            create_identity_verification_response.case_id,
+            create_identity_verification_response.status,
         )
         return create_identity_verification_response
 
