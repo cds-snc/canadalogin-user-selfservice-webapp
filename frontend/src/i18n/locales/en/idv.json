@@ -21,19 +21,7 @@
     "postalCodeRequiredOrInvalid": "Postal code is required or invalid."
   },
   "InPersonDetailsConfig": {
-    "firstNameLabel": "First Name",
-    "firstNameHint": "Must match what is on your official ID",
-    "lastNameLabel": "Last Name",
-    "lastNameHint": "Must match what is on your official ID",
-    "dateOfBirthLabel": "Date of birth",
-    "addressLabel": "Address",
-    "addressHint": "Enter your street address",
-    "cityTownLabel": "City, town, or community",
-    "provinceLabel": "Province/ Territory",
-    "postalCodeLabel": "Postal Code",
-    "selectDefaultValue": "Select option",
     "selectIdDropdownDefaultValue": "Select option",
-    "postalCodeHint": "For example, A1A 1A1",
     "headings": {
       "passport": "Enter your Canadian passport details",
       "driverLicence": "Enter your driver's licence details",
@@ -228,12 +216,10 @@
     "backButton": "Back"
   },
   "CanadaPostProofOfAddress": {
-    "loading": "Loading...",
     "heading": "You must bring a proof of address",
     "intro": "Since the ID you selected does not have an address on it, you will need to bring one of the documents listed below:",
     "selectLabel": "Select your proof of address (required)",
     "selectHint": "The document must reflect your current address",
-    "selectDefaultValue": "Select option",
     "selectError": "Select an option to continue.",
     "options": {
       "deliveryNotice": "Delivery Notice Card / Final Notice Card",
@@ -254,9 +240,7 @@
       "privatePostOfficeBoxRentalAgreement": "Private post office box rental agreement",
       "oldAgeSecurityOrCppBenefits": "Old Age Security (T4A) or CPP benefits (T4AP) statement",
       "noneOfThese": "I don’t have any of these"
-    },
-    "continueButton": "Continue",
-    "backButton": "Back"
+    }
   },
   "ProofingBarcodeCanadaPost": {
     "heading": "Take your CanadaLogin barcode to a Canada Post",
@@ -300,7 +284,6 @@
     "bcServicesCard": "BC Services Card",
     "albertaAccount": "Alberta.ca Account",
     "quebecAccount": "Québec Government Authentication Service",
-    "chooseDifferentMethodButton": "Choose a different method",
     "moreInfoTitle": "For more information",
     "learnMoreLink": "Learn more about provincial verfication"
   },
@@ -319,9 +302,7 @@
     "heading": "Verify your identity in person",
     "description": "You will only get access to this {{rpName}} after verifying your identity in person and signing back in with your CanadaLogin.",
     "canadaPostDescription": "Select your ID type, enter the details, and get a barcode to bring to any Canada Post location along with a proof of address within 30 days.",
-    "serviceCanadaDescription": "Select your ID type, enter the details, and get a unique code to bring to any Service Canada Centre within 30 days.",
-    "continueButton": "Continue",
-    "backButton": "Back"
+    "serviceCanadaDescription": "Select your ID type, enter the details, and get a unique code to bring to any Service Canada Centre within 30 days."
   },
   "OnlineVerificationInfo": {
     "pageTitle": "Verify your identity",

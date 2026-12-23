@@ -26,6 +26,7 @@ export default function ProvincialVerificationPage() {
   const location = useLocation();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
 
   const buildPartnerLoginHref = (
     partnerId: (typeof PROVINCIAL_PARTNERS)[keyof typeof PROVINCIAL_PARTNERS],
@@ -92,7 +93,7 @@ export default function ProvincialVerificationPage() {
           imgAlt="Alberta Logo"
         ></GcdsCard>
         <GcdsCard
-          cardTitle={t("ProvincialVerification.quebecAccount")}
+          cardTitle={tCommon("Form.selectOption")}
           cardTitleTag="h3"
           href={quebecPartnerLoginHref}
           imgSrc={imgQuebecAccount}
@@ -106,7 +107,7 @@ export default function ProvincialVerificationPage() {
             navigate(-1);
           }}
         >
-          {t("ProvincialVerification.chooseDifferentMethodButton")}
+          {tCommon("Button.chooseDifferentMethod")}
         </GcdsButton>
 
         <AccessibleNotice

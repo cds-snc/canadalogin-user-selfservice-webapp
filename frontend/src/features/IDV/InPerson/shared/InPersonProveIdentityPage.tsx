@@ -30,6 +30,7 @@ export default function InPersonProveIdentityPage() {
   const navigate = useNavigate();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
 
   const [selectedMethod, setSelectedMethod] = useState<InPersonMethod>();
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -120,7 +121,7 @@ export default function InPersonProveIdentityPage() {
               handleContinue();
             }}
           >
-            {t("ProveIdentityInPerson.continueButton")}
+            {tCommon("Button.continue")}
           </GcdsButton>
           <GcdsButton
             type="button"
@@ -130,7 +131,7 @@ export default function InPersonProveIdentityPage() {
               navigate(startIdentityProofingPage);
             }}
           >
-            {t("ProveIdentityInPerson.backButton")}
+            {tCommon("Button.back")}
           </GcdsButton>
         </GcdsGrid>
       </GcdsGrid>
