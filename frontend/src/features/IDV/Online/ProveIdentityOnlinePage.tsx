@@ -25,6 +25,7 @@ export default function ProveIdentityOnlinePage() {
   const navigate = useNavigate();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
 
   const [selectedMethod, setSelectedMethod] = useState<IdvMethod>();
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -103,9 +104,7 @@ export default function ProveIdentityOnlinePage() {
           columnsDesktop="max-content max-content"
           gap="200"
         >
-          <GcdsButton type="submit">
-            {t("ProveIdentityOnline.continueButton")}
-          </GcdsButton>
+          <GcdsButton type="submit">{tCommon("Button.continue")}</GcdsButton>
           <GcdsButton
             type="button"
             buttonRole="secondary"
@@ -113,7 +112,7 @@ export default function ProveIdentityOnlinePage() {
               navigate(startIdentityProofingPage);
             }}
           >
-            {t("ProveIdentityOnline.backButton")}
+            {tCommon("Button.back")}
           </GcdsButton>
         </GcdsGrid>
       </form>

@@ -259,9 +259,7 @@
     "body": "Continue to confirm your verified identity details."
   },
   "ProveIdentityOnline": {
-    "heading": "Prouvez votre identité en ligne",
-    "continueButton": "Continuer",
-    "backButton": "Précédent"
+    "heading": "Prouvez votre identité en ligne"
   },
   "ProveIdentityInPerson": {
     "heading": "Prouvez votre identité en personne",
@@ -280,8 +278,6 @@
     "step3": "Confirmez votre soumission et obtenez vos résultats pour continuer.",
     "planForTime": "Ce processus devrait prendre environ <strong>{{duration}}</strong>.",
     "timeDuration": "5 minutes",
-    "continueButton": "Continuer",
-    "chooseDifferentMethodButton": "Choisir une autre méthode",
     "moreInfoTitle": "Renseignements supplémentaires",
     "learnMoreLink": "Apprenez-en davantage sur la vérification à l’aide d’un égoportrait et d’un document d’identité"
   },
@@ -392,7 +388,6 @@
   "IdentityVerificationSuccess": {
     "pageTitle": "Prove your identity",
     "heading": "Your identity information was successfully verified and you can use your account to sign in to CanadaLogin.",
-    "continueButton": "Continue",
     "moreInfoTitle": "Your identity information was successfully verified, and proofing is now complete.",
     "moreInfoBody": "You're almost done. Confirm and save your details to CanadaLogin, then share the requested information with {{appName}} to get access."
   },
@@ -400,7 +395,6 @@
     "pageTitle": "Prove your identity",
     "heading": "Your CanadaLogin account is now connected to your {{partnerName}}",
     "noticeTitle": "You can also use your {{partnerName}} to sign in",
-    "noticeText": "We've linked your account sign in methods so you can now use your {{partnerName}} to sign in or recover your account in addition to your selected sign in method.",
-    "continueButton": "Continue"
+    "noticeText": "We've linked your account sign in methods so you can now use your {{partnerName}} to sign in or recover your account in addition to your selected sign in method."
   }
 }
