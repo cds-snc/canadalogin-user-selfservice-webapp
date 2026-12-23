@@ -63,14 +63,10 @@ identity_verification/
     online_identity_verification.py     # OnlineIdentityVerificationClient
     identity_verification_claims.py     # IdentityVerificationClaimsClient
     identity_documents.py               # IdentityDocumentsClient
-    create_identity_verification.py     # Bluink-specific flow (NOT idv-data-store)
     redirect_target_url.py              # Redis-backed RP target URL storage
 ```
 
-`create_identity_verification.py` and `redirect_target_url.py` are **not** part of the idv-data-store integration:
-
-- `create_identity_verification.py`: Bluink pre-registration API (a separate third party)
-- `redirect_target_url.py`: Redis session storage for the post-IDV redirect URL
+`redirect_target_url.py` is **not** part of the idv-data-store integration. It stores the post-IDV redirect URL in the Redis session.
 
 ## Access Control
 
