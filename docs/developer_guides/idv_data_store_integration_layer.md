@@ -16,7 +16,7 @@ The browser never calls idv-data-store directly. The selfservice backend acts on
 3. The router-level dependency `require_idv_feature_access` fetches the user's IBM Verify profile and returns `403` unless the user is in the `IDV_FEATURE_FLAG_GROUP_ID` group.
 4. The backend exchanges the user's access token with IBM Verify for a narrowly scoped, delegated access token (RFC 8693 Token Exchange), using the dedicated STS client.
 5. The backend calls idv-data-store with only the exchanged token, sent as `Authorization: Bearer ...`.
-6. idv-data-store introspects the exchanged token with IBM Verify. It checks that the token is active, that the issuer is the configured IBM Verify tenant, and that the client is a trusted client (the STS client). It also checks that the token has the scope the endpoint requires.
+6. idv-data-store introspects the exchanged token with IBM Verify. It checks that the token is active, that the issuer is the configured IBM Verify tenant, and that the client is a trusted client (the STS client or idv-data-store's own client). It also checks that the token has the scope the endpoint requires.
 
 The user's original access token is never sent to idv-data-store. The STS client secret and all tokens remain server-side.
 
@@ -89,7 +89,6 @@ Notes on the diagram:
 
 - FastAPI caches `get_users_current_session` within a request, so the route and `require_idv_feature_access` share one introspection call.
 - The backend authenticates its own introspection call with a client-credentials token. That token is cached for the backend's IBM Verify API client and is separate from the STS client.
-- The `409 open_case_exists` path of `OnlineIdentityVerificationClient.create_case` repeats the token exchange and the idv-data-store call to reissue the session.
 - Each idv-data-store operation may make further calls of its own. For example, the in-person create operation calls IBM Verify userinfo with the delegated token to find the recipient email (see [In-person identity verification flow](idv_in_person_verification_flow.md)).
 
 ## Current Module Structure
@@ -121,6 +120,24 @@ Every route in `v1_router.py` depends on `require_idv_feature_access` (`dependen
 1. Resolves the user's access token through `get_users_current_session`. A missing or inactive token raises `OAuthError`.
 2. Fetches the user's IBM Verify profile.
 3. Returns `403 Forbidden` unless `IDV_FEATURE_FLAG_GROUP_ID` is set and the user is a member of that group.
+
+## Route Map
+
+All browser routes are under `/v1/identity-verification` and are defined in `v1_router.py`.
+
+| Browser route                                      | Calls                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------- |
+| `POST /in-person`                                  | `InPersonIdentityVerificationClient.send_code`                      |
+| `GET /in-person/last-email-sent`                   | `InPersonIdentityVerificationClient.get_last_email_sent`            |
+| `POST /in-person/resend-email`                     | `InPersonIdentityVerificationClient.resend_email`                   |
+| `POST /online`                                     | `OnlineIdentityVerificationClient.create_case`                      |
+| `GET /claims`                                      | `IdentityVerificationClaimsClient.get_verified_claims`              |
+| `GET /identity-documents`                          | `IdentityDocumentsClient.list_documents`                            |
+| `GET /identity-documents/proof-of-residence`       | `IdentityDocumentsClient.list_proof_of_residence`                   |
+| `GET /target-url`, `POST /target-url`              | Redis session only                                                  |
+| `GET /online`, `GET /online/mock-success-response` | Legacy, not idv-data-store (removal tracked in [#2745][issue-2745]) |
+
+[issue-2745]: https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2745
 
 ## Current Classes
 
@@ -176,7 +193,9 @@ return await operation.send_code(payload)
 | `create_case(payload)`     | `POST /v1/identity-verifications/online`                   | `IDV_DATA_STORE_ONLINE_VERIFICATION_SCOPES` | Yes             | `CreateIdentityVerificationResponse` |
 | `reissue_session(case_id)` | `POST /v1/identity-verifications/{case_id}/online-session` | `IDV_DATA_STORE_ONLINE_VERIFICATION_SCOPES` | Yes             | `ReissueOnlineSessionResponse`       |
 
-If `create_case` receives `409` with `detail.error == "open_case_exists"`, it automatically calls `reissue_session` for `detail.existing_case_id`. That path performs two token exchanges and two idv-data-store calls. Both methods resolve relative `online_verification_url` values against `IDV_DATA_STORE_BASE_URL` before returning.
+Both methods resolve relative `online_verification_url` values against `IDV_DATA_STORE_BASE_URL` before returning.
+
+`create_case` also has a fallback that calls `reissue_session` if it receives `409` with `detail.error == "open_case_exists"`. idv-data-store does not currently return that response, because creating a case cancels the user's open cases. No browser route calls `reissue_session` directly.
 
 Unlike the in-person client, the online client returns typed domain objects, and the router wraps them in `ResponseModel`.
 
@@ -227,15 +246,31 @@ Only `BaseIdvDataStoreService._request` calls this function. Feature modules mus
 
 `RequestErrorHandler` (`backend/app/utils/request_error_handler.py`) handles token-exchange failures and idv-data-store error responses:
 
-| Upstream result               | Response from the selfservice backend                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `400`, `404`, `429`           | The same status. `detail` is the upstream `messageId`, or a generic message if there is none                     |
-| `401`                         | Raises `OAuthError`, which the global handler turns into an authentication failure (the user signs in again)     |
-| Any other HTTP error status   | The same status with `detail` set to `"<context> failed"`                                                        |
-| Timeout                       | `504 Gateway Timeout`                                                                                            |
-| Other network/transport error | `502 Bad Gateway`                                                                                                |
-| Response schema mismatch      | `422` with `detail` set to `"Validation Error"` (identity documents and proof-of-residence responses)            |
-| Any other exception           | `500` with `detail` set to `"Unexpected <context> error"` (includes an exchange response with no `access_token`) |
+| Upstream result                                                              | Status      | `message` in the response body                 |
+| ---------------------------------------------------------------------------- | ----------- | ---------------------------------------------- |
+| `400`, `404`, `429`                                                          | Same status | The upstream `messageId`, or a generic message |
+| `401`                                                                        | `401`       | `"Authentication failed. Please try again."`   |
+| Any other HTTP error status                                                  | Same status | `"<context> failed"`                           |
+| Timeout                                                                      | `504`       | `"<context> timed out"`                        |
+| Other network/transport error                                                | `502`       | `"<context> failed"`                           |
+| Schema mismatch: identity documents, proof of residence                      | `422`       | `"Validation Error"`                           |
+| Schema mismatch: online create and reissue, in-person last-email-sent/resend | `422`       | `"The provided data is not valid."`            |
+| Any other exception (includes an exchange response with no `access_token`)   | `500`       | `"Unexpected <context> error"`                 |
+
+The browser receives errors in this shape. There is no `detail` field:
+
+```json
+{
+  "correlation_id": "<uuid>",
+  "success": false,
+  "message": "<value from the table>"
+}
+```
+
+- Only a **top-level** upstream `messageId` is read. A body shaped `{"detail": {...}}`, which is how idv-data-store returns errors, gets the generic message.
+- Upstream `Retry-After` headers are not forwarded on `429`.
+- A `401` raises `OAuthError`, and the user signs in again.
+- The second schema mismatch row is not caught by `RequestErrorHandler`. It reaches the global `validation_error_handler`, so a `422` on those routes does not necessarily mean the browser sent bad input.
 
 These rules also apply to the token-exchange call to IBM Verify. For example, if IBM Verify rejects the exchange with `400` (such as an invalid or unauthorized scope), the user gets `400`. If it returns `401`, the user is treated as signed out.
 
@@ -257,17 +292,20 @@ The `context` string passed to `_get` / `_post` is used in log messages and erro
 
 ## Configuration
 
-Settings live in `IdvDataStoreConfig` (`backend/app/config.py`) and are read from the environment or `.env`:
+Settings are read from the environment or `.env` (`backend/app/config.py`). `IDV_DATA_STORE_*` settings live in `IdvDataStoreConfig`:
 
-| Variable                                     | Purpose                                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `IDV_DATA_STORE_BASE_URL`                    | Base URL of idv-data-store (for local development, for example `http://localhost:8100`) |
-| `IDV_DATA_STORE_STS_CLIENT_ID`               | IBM Verify API client used only for the token exchange                                  |
-| `IDV_DATA_STORE_STS_CLIENT_SECRET`           | Secret for that client. Never commit it or log it                                       |
-| `IDV_DATA_STORE_ALLOW_INSECURE_LOOPBACK_TLS` | Allows unverified TLS for loopback idv-data-store URLs outside `ENVIRONMENT=local`      |
-| `IDV_DATA_STORE_*_SCOPES`                    | Scopes requested for each operation group (see the next section)                        |
+| Variable                                     | Default                                           | Purpose                                                                            |
+| -------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `IDV_DATA_STORE_BASE_URL`                    | `https://idv.dev.login-connexion.alpha.canada.ca` | Base URL of idv-data-store                                                         |
+| `IDV_DATA_STORE_STS_CLIENT_ID`               | Empty                                             | IBM Verify API client used only for the token exchange                             |
+| `IDV_DATA_STORE_STS_CLIENT_SECRET`           | Empty                                             | Secret for that client. Never commit it or log it                                  |
+| `IDV_DATA_STORE_ALLOW_INSECURE_LOOPBACK_TLS` | `false`                                           | Allows unverified TLS for loopback idv-data-store URLs outside `ENVIRONMENT=local` |
+| `IDV_DATA_STORE_*_SCOPES`                    | See [Active scopes](#active-scopes)               | Scopes requested for each operation group                                          |
+| `IDV_FEATURE_FLAG_GROUP_ID`                  | Empty                                             | Every IDV route returns `403` without it (see [Access Control](#access-control))   |
 
-The IBM Verify tenant URL comes from `IBM_VERIFY_TENANT_URL`. IDV routes also require `IDV_FEATURE_FLAG_GROUP_ID` (see [Access Control](#access-control)).
+> **Local development:** unless you override `IDV_DATA_STORE_BASE_URL`, your local backend calls the **dev** idv-data-store. The base URL and STS client entries are commented out in `backend/.env.example`; uncomment and set them, for example `http://localhost:8100` for the base URL.
+
+`ENVIRONMENT=local` allows unverified loopback TLS regardless of the override. The IBM Verify tenant URL comes from `IBM_VERIFY_TENANT_URL`.
 
 In IBM Verify, the STS client must be allowed to perform token exchange and to issue every scope configured below. Otherwise the exchange fails before idv-data-store is called.
 
@@ -299,22 +337,21 @@ These are resolved from `Configuration` properties using `IDV_DATA_STORE_BASE_UR
 
 ## Performance Considerations
 
-Each IDV request from the browser results in several upstream calls:
+Each browser request that reaches idv-data-store results in several upstream calls:
 
 - token introspection (`get_users_current_session`)
 - a profile lookup (`require_idv_feature_access`)
 - one token exchange per idv-data-store call
 - the idv-data-store call itself
 
-The `open_case_exists` path of `create_case` adds a second token exchange and idv-data-store call.
-
 ## Adding a New idv-data-store Operation
 
 1. Add an endpoint property for the idv-data-store path in `Configuration` (`backend/app/config.py`).
-2. Reuse an existing scope setting, or add a new `IDV_DATA_STORE_*_SCOPES` field to `IdvDataStoreConfig`. Make sure the STS client in IBM Verify is allowed to issue the scope.
+2. Reuse an existing scope setting, or add a new `IDV_DATA_STORE_*_SCOPES` field to `IdvDataStoreConfig`. Make sure the STS client in IBM Verify is allowed to issue the scope. If you add a setting, also add it to `backend/.env.example` and the [Configuration](#configuration) tables.
 3. Add a method to an existing client, or create a new subclass of `BaseIdvDataStoreService`. Call `self._get` / `self._post` with the endpoint, scope, a specific `context`, and `include_idempotency_key=True` for operations that create state.
 4. Call `response.raise_for_status()` inside `try` and pass failures to `RequestErrorHandler.handle`.
 5. Add a module-level function that creates the client, and call it from a route in `v1_router.py`. The router-level `require_idv_feature_access` dependency applies automatically.
 6. Add Pydantic schemas to `schemas.py` for typed responses.
 7. Add tests under `backend/tests/` that patch `exchange_token_for_idv_data_store` on the base module (see `test_identity_verification_claims.py` for an example).
-8. Update this document.
+8. In the frontend, add an API function under `frontend/src/features/IDV/api/`. Use `axios`, which `frontend/src/utils/csrf.ts` configures to send the `X-CSRF-Token` header that `POST` routes require. Pass errors to `handleApiError` so that a `401` redirects to sign-in.
+9. Update this document.

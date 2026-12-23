@@ -29,14 +29,27 @@ sequenceDiagram
   participant NOTIFY as GC Notify
 
   User->>FE: Submit valid Service Canada Centre ID details form
-  FE->>BE: POST /v1/identity-verification/in-person (session cookie)
-  BE->>BE: get_users_current_session() -> introspect user token
-  BE->>BE: require_idv_feature_access -> check IDV feature-flag group
+  FE->>BE: POST /v1/identity-verification/in-person<br/>session cookie + X-CSRF-Token
+
+  BE->>BE: CSRFMiddleware: compare X-CSRF-Token with session token
+  alt CSRF token missing or invalid
+    BE-->>FE: 403 CSRF token missing or invalid
+  end
+
+  Note over BE,IV: get_users_current_session()
+  BE->>IV: POST /oauth2/introspect (user access token, if any)
+  IV-->>BE: active: true / false
 
   alt Session missing or token inactive
     BE-->>FE: 401 authentication failure
     FE->>FE: handleApiError() redirects to login
-  else Not in IDV feature-flag group
+  end
+
+  Note over BE,IV: require_idv_feature_access
+  BE->>IV: GET /v2.0/Me (user access token)
+  IV-->>BE: Profile incl. groups
+
+  alt Not in IDV feature-flag group
     BE-->>FE: 403 Forbidden
   else Session valid and feature enabled
     BE->>IV: POST /oauth2/token (RFC 8693 token exchange)<br/>subject_token=user_access_token<br/>scope=idv:auth:verified-claims
@@ -53,6 +66,13 @@ sequenceDiagram
         IDS->>REDIS: enforce IP rate limit
       end
       IDS->>IV: GET userinfo (exchanged token) -> resolve recipient email
+      alt Userinfo lookup fails
+        IDS-->>BE: 502
+        BE-->>FE: 502
+      else No email address in userinfo
+        IDS-->>BE: 401
+        BE-->>FE: 401 (frontend redirects to sign-in)
+      end
       opt Rate limiting enabled
         IDS->>REDIS: enforce per-user cooldown and daily limit
       end
@@ -66,7 +86,7 @@ sequenceDiagram
         IDS->>NOTIFY: send verification code email (outbox)
         alt GC Notify failure
           NOTIFY-->>IDS: error/timeout
-          IDS->>IDS: keep outbox message queued for retry
+          IDS->>IDS: mark outbox message failed (request still succeeds)
         else Email accepted
           NOTIFY-->>IDS: accepted
         end
@@ -85,7 +105,11 @@ sequenceDiagram
 - Creating an in-person case uses `IDV_DATA_STORE_IDENTITY_VERIFICATION_SCOPES` (default `idv:auth:verified-claims`). The last-email-sent and resend-email calls use `IDV_DATA_STORE_IN_PERSON_VERIFICATION_SCOPES` (default `idv:in-person-verification:send`).
 - Creating a new case cancels any open case for the user and revokes its verification code.
 - The applicant details entered on the ID details page are sent to idv-data-store as `applicant`. The recipient email for the code is not taken from the form. idv-data-store derives it from the delegated token through IBM Verify userinfo.
-- The "resend" action on the in-person pending page (`InPersonProofingInProgress`) does **not** create a new case. It calls `POST /v1/identity-verification/in-person/resend-email`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/resend-email` to resend the existing active code. The pending page reads the last send time through `GET /v1/identity-verification/in-person/last-email-sent`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/last-email-sent`.
+- If GC Notify fails while a case is being created, the request still returns `201` and the user sees the code, but no email arrives. idv-data-store does not retry it automatically, so the user has to use **Resend**.
+- **Resend** on the in-person pending page (`InPersonProofingInProgress`) does **not** create a new case. It calls `POST /v1/identity-verification/in-person/resend-email`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/resend-email` to resend the existing active code.
+  - Resend goes through the same cooldown, daily and IP throttles as the first send, so it can return `429`. It returns `410` if there is no active code.
+  - The pending page shows the same generic resend error for any failure. A `401` also redirects to sign-in.
+- **Last-email-sent:** the pending page reads the last send time through `GET /v1/identity-verification/in-person/last-email-sent`, which the backend forwards to idv-data-store `POST /v1/in-person-verification/last-email-sent`.
 - The steps inside idv-data-store (rate limits, outbox, GC Notify) summarize the `canadalogin-idv-data-store` repository at the time of writing. For exact limits and behaviour, see that repository.
 
 ## Related Files
