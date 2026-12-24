@@ -130,6 +130,7 @@ export default function InPersonVerificationProviderCodePage({
   provider,
 }: InPersonVerificationProviderCodePageProps) {
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const { state } = useUser();
   const { language, journeyType } = useParams();
   const navigate = useNavigate();
@@ -331,7 +332,7 @@ export default function InPersonVerificationProviderCodePage({
           {address && (
             <div>
               <GcdsText marginTop="0" marginBottom="0">
-                <strong>{t("InPersonDetailsConfig.addressLabel")}</strong>
+                <strong>{tCommon("Form.address")}</strong>
               </GcdsText>
               <GcdsText marginTop="200" marginBottom="0">
                 {address}

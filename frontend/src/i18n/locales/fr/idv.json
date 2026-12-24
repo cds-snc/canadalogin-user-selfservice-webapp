@@ -17,19 +17,7 @@
     "selectOptionRequired": "Select an option to continue."
   },
   "InPersonDetailsConfig": {
-    "firstNameLabel": "First Name",
-    "firstNameHint": "Must match what is on your official ID",
-    "lastNameLabel": "Last Name",
-    "lastNameHint": "Must match what is on your official ID",
-    "dateOfBirthLabel": "Date of birth",
-    "addressLabel": "Address",
-    "addressHint": "Enter your street address",
-    "cityTownLabel": "City, town, or community",
-    "provinceLabel": "Province/ Territory",
-    "postalCodeLabel": "Postal Code",
-    "selectDefaultValue": "Select option",
     "selectIdDropdownDefaultValue": "Select option",
-    "postalCodeHint": "For example, A1A 1A1",
     "headings": {
       "passport": "Enter your Canadian passport details",
       "driverLicence": "Enter your driver's licence details",
@@ -201,12 +189,10 @@
     "backButton": "Retour"
   },
   "CanadaPostProofOfAddress": {
-    "loading": "Chargement...",
     "heading": "You must bring a proof of address",
     "intro": "Since the ID you selected does not have an address on it, you will need to bring one of the documents listed below:",
     "selectLabel": "Select your proof of address (required)",
     "selectHint": "The document must reflect your current address",
-    "selectDefaultValue": "Select option",
     "selectError": "Select an option to continue.",
     "options": {
       "deliveryNotice": "Delivery Notice Card / Final Notice Card",
@@ -227,9 +213,7 @@
       "privatePostOfficeBoxRentalAgreement": "Private post office box rental agreement",
       "oldAgeSecurityOrCppBenefits": "Old Age Security (T4A) or CPP benefits (T4AP) statement",
       "noneOfThese": "I don’t have any of these"
-    },
-    "continueButton": "Continue",
-    "backButton": "Back"
+    }
   },
   "ProofingBarcodeCanadaPost": {
     "heading": "Rendez-vous dans un bureau Postes Canada et munissez-vous de votre code-barres de confirmation",
@@ -266,7 +250,6 @@
     "bcServicesCard": "BC Services Card",
     "albertaAccount": "Alberta.ca Account",
     "quebecAccount": "Service d’authentification gouvernementale du Québec",
-    "chooseDifferentMethodButton": "Choisir une autre méthode",
     "moreInfoTitle": "Renseignements supplémentaires",
     "learnMoreLink": "Apprenez-en davantage sur la vérification provinciale"
   },
@@ -282,9 +265,7 @@
     "heading": "Prouvez votre identité en personne",
     "description": "Pour accéder à ce {{rpName}}, vous devez prouver votre identité en personne, puis vous reconnecter à l’aide de votre identifiant ConnexionCanada.",
     "canadaPostDescription": "Sélectionnez le type de document d’identité concerné et saisissez les renseignements correspondants. Vous obtiendrez un code-barres unique à présenter dans n’importe quel bureau Postes Canada dans un délai de 30 jours.",
-    "serviceCanadaDescription": "Sélectionnez le type de document d’identité concerné et saisissez les renseignements correspondants. Vous obtiendrez un code-barres unique à présenter dans n’importe quel centre Service Canada dans un délai de 30 jours.",
-    "continueButton": "Continuer",
-    "backButton": "Précédent"
+    "serviceCanadaDescription": "Sélectionnez le type de document d’identité concerné et saisissez les renseignements correspondants. Vous obtiendrez un code-barres unique à présenter dans n’importe quel centre Service Canada dans un délai de 30 jours."
   },
   "OnlineVerificationInfo": {
     "pageTitle": "Prove your identity",
