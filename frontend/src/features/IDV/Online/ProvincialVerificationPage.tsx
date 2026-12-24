@@ -93,7 +93,7 @@ export default function ProvincialVerificationPage() {
           imgAlt="Alberta Logo"
         ></GcdsCard>
         <GcdsCard
-          cardTitle={tCommon("Form.selectOption")}
+          cardTitle={t("ProvincialVerification.quebecAccount")}
           cardTitleTag="h3"
           href={quebecPartnerLoginHref}
           imgSrc={imgQuebecAccount}
