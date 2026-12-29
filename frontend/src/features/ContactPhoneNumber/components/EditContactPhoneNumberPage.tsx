@@ -100,10 +100,16 @@ export default function EditContactPhoneNumberPage() {
   useWizardPageTracking(wizardStep, CONTACT_PHONE_PAGE_BY_STEP);
 
   useEffect(() => {
-    mainRef.current
-      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
-      ?.focus();
-  }, [wizardStep]);
+    const frameId = window.requestAnimationFrame(() => {
+      mainRef.current
+        ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+        ?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [wizardStep, localLoading]);
 
   const { t } = useTranslation(["security", "common"]);
 

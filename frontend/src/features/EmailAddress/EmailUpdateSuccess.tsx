@@ -42,6 +42,7 @@ export default function EmailUpdateSuccess({
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("EmailUpdateSuccess.successTitle")}
+          focusOnMount
           lang={language}
         >
           <GcdsText>

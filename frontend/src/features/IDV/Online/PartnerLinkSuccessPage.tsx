@@ -36,6 +36,7 @@ function isPartnerId(value: string): value is PartnerId {
 export default function PartnerLinkSuccessPage() {
   const navigate = useNavigate();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const { language, journeyType, partnerId } = useParams();
 
   const normalizedPartnerId = (partnerId ?? "").toUpperCase();
@@ -88,7 +89,7 @@ export default function PartnerLinkSuccessPage() {
               navigate(detailsConfirmationPage);
             }}
           >
-            {t("PartnerLinkSuccess.continueButton")}
+            {tCommon("Button.back")}
           </GcdsButton>
         </GcdsGrid>
       </GcdsGrid>

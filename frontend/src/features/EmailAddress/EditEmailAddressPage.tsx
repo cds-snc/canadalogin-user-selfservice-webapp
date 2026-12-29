@@ -295,9 +295,15 @@ export default function EditEmailAddressPage() {
   });
 
   useEffect(() => {
-    mainRef.current
-      ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
-      ?.focus();
+    const frameId = window.requestAnimationFrame(() => {
+      mainRef.current
+        ?.querySelector<HTMLElement>('gcds-heading[tabindex="-1"]')
+        ?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
   }, [wizardStep, localLoading, validatePasswordLoading, passkeyLoading]);
 
   // Get user profile dispatch method

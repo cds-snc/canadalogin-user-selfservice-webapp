@@ -83,6 +83,7 @@ export default function SuccessfullyUpdated({
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("SuccessfullyUpdatedLanguage.successTitle")}
+          focusOnMount
         >
           <GcdsText>
             {t("SuccessfullyUpdatedLanguage.languageUpdatedTo")}{" "}

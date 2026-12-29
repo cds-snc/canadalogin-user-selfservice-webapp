@@ -144,7 +144,9 @@ vi.mock("../components/OtpVerification", () => ({
 vi.mock("../components/ConfirmUpdate", () => ({
   default: ({ onNext, onCancel, phoneFormData }) => (
     <div data-testid="confirm-update">
-      <h2>Confirm Update</h2>
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Confirm Update
+      </gcds-heading>
       <p>Phone: {phoneFormData?.phoneNumber}</p>
       <button data-testid="confirm-btn" onClick={onNext}>
         Confirm
@@ -159,7 +161,9 @@ vi.mock("../components/ConfirmUpdate", () => ({
 vi.mock("../components/SuccessfullyUpdated", () => ({
   default: ({ onNext, onCancel, phoneFormData }) => (
     <div data-testid="successfully-updated">
-      <h2>Successfully Updated</h2>
+      <gcds-heading tag="h1" tabIndex={-1}>
+        Successfully Updated
+      </gcds-heading>
       <p>New phone: {phoneFormData?.phoneNumber}</p>
       <button data-testid="back-to-profile-btn" onClick={onNext}>
         Back to profile
@@ -234,9 +238,11 @@ describe("EditContactPhoneNumberPage Component", () => {
 
     expect(screen.getByTestId("enter-phone-number")).toBeInTheDocument();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(
-      screen.getByText("Enter phone").closest("gcds-heading"),
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Enter phone").closest("gcds-heading"),
+      ).toHaveFocus(),
+    );
     expect(screen.getByText("Enter Phone Number")).toBeInTheDocument();
   });
 
@@ -258,10 +264,90 @@ describe("EditContactPhoneNumberPage Component", () => {
     await waitFor(() => {
       expect(screen.getByTestId("otp-verification")).toBeInTheDocument();
     });
-    expect(
-      screen.getByText("Verify phone").closest("gcds-heading"),
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        screen.getByText("Verify phone").closest("gcds-heading"),
+      ).toHaveFocus(),
+    );
     expect(screen.getAllByRole("main")).toHaveLength(1);
+  });
+
+  it("focuses the confirmation and success headings after the next frame", async () => {
+    mockAuthService.transientOtpSend.mockResolvedValue({
+      data: { trxnId: "test-trxn-id" },
+    });
+    mockAuthService.verify_phone_otp_for_update.mockResolvedValue({
+      success: true,
+      data: { verificationProofId: "test-proof-id" },
+    });
+    mockAuthService.update_phone_with_otp.mockResolvedValue({
+      success: true,
+      data: { phoneNumbers: [{ value: "+15551234567" }] },
+    });
+
+    let queuedFrame;
+    vi.stubGlobal(
+      "requestAnimationFrame",
+      vi.fn((callback) => {
+        queuedFrame = callback;
+        return 1;
+      }),
+    );
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+
+    const flushFocusFrame = async () => {
+      const callback = queuedFrame;
+      queuedFrame = undefined;
+      expect(callback).toBeTypeOf("function");
+      await act(async () => callback(0));
+    };
+
+    try {
+      render(
+        <TestWrapper>
+          <EditContactPhoneNumberPage />
+        </TestWrapper>,
+      );
+      await flushFocusFrame();
+
+      fireEvent.change(screen.getByTestId("phone-input"), {
+        target: { value: "+15551234567" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("next-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("otp-verification")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+
+      fireEvent.change(screen.getByTestId("otp-input"), {
+        target: { value: "123456" },
+      });
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("verify-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("confirm-update")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+      expect(
+        screen.getByText("Confirm Update").closest("gcds-heading"),
+      ).toHaveFocus();
+
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("confirm-btn"));
+      });
+      await waitFor(() =>
+        expect(screen.getByTestId("successfully-updated")).toBeInTheDocument(),
+      );
+      await flushFocusFrame();
+      expect(
+        screen.getByText("Successfully Updated").closest("gcds-heading"),
+      ).toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("handles phone number input changes", async () => {

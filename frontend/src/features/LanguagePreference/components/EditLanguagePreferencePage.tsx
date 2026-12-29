@@ -81,8 +81,14 @@ export default function EditLanguagePreferencePage() {
   }, [location.state]);
 
   useEffect(() => {
-    document.getElementById("language-preference-step-heading")?.focus();
-  }, [wizardStep]);
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById("language-preference-step-heading")?.focus();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [wizardStep, localLoading]);
 
   const { t } = useTranslation(["security", "common"]);
 

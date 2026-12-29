@@ -69,6 +69,7 @@ export default function SuccessfullyUpdated({
           noticeRole="success"
           noticeTitleTag="h2"
           noticeTitle={t("SuccessfullyUpdatedContactPhoneNumber.successTitle")}
+          focusOnMount
         >
           <GcdsText>
             {t("SuccessfullyUpdatedContactPhoneNumber.phoneUpdatedTo")}{" "}

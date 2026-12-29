@@ -1,7 +1,26 @@
 {
   "Button": {
     "submit": "Continuer",
+    "continue": "Continuer",
+    "back": "Précédent",
+    "chooseDifferentMethod": "Choisir une autre méthode",
     "cancel": "Annuler"
+  },
+  "Status": {
+    "loading": "Chargement..."
+  },
+  "Form": {
+    "firstName": "Prénom",
+    "lastName": "Nom de famille",
+    "nameHint": "Doit correspondre à ce qui apparaît sur votre document d’identité officiel",
+    "dateOfBirth": "Date de naissance",
+    "address": "Adresse",
+    "addressHint": "Entrez votre adresse",
+    "cityTown": "Ville, village ou communauté",
+    "province": "Province/territoire",
+    "postalCode": "Code postal",
+    "postalCodeHint": "Par exemple, A1A 1A1",
+    "selectOption": "Sélectionnez une option"
   },
   "Error": {
     "genericProblem": "Un problème est survenu",

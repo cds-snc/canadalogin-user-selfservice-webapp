@@ -17,6 +17,7 @@ export default function IdentityVerificationSuccess() {
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
   const { t: tLayout } = useTranslation("layout");
+  const { t: tCommon } = useTranslation("common");
 
   const detailsConfirmationPage = path(PAGES.idvDetailsConfirmationPage, {
     language,
@@ -53,7 +54,7 @@ export default function IdentityVerificationSuccess() {
               navigate(detailsConfirmationPage);
             }}
           >
-            {t("IdentityVerificationSuccess.continueButton")}
+            {tCommon("Button.continue")}
           </GcdsButton>
         </GcdsGrid>
       </GcdsGrid>

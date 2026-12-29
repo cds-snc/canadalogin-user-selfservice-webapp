@@ -1,7 +1,26 @@
 {
   "Button": {
     "submit": "Continue",
+    "continue": "Continue",
+    "back": "Back",
+    "chooseDifferentMethod": "Choose a different method",
     "cancel": "Cancel"
+  },
+  "Status": {
+    "loading": "Loading..."
+  },
+  "Form": {
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "nameHint": "Must match what is on your official ID",
+    "dateOfBirth": "Date of birth",
+    "address": "Address",
+    "addressHint": "Enter your street address",
+    "cityTown": "City, town, or community",
+    "province": "Province/ Territory",
+    "postalCode": "Postal Code",
+    "postalCodeHint": "For example, A1A 1A1",
+    "selectOption": "Select option"
   },
   "Error": {
     "genericProblem": "There was a problem",

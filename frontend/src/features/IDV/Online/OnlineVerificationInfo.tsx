@@ -24,6 +24,7 @@ export default function OnlineVerificationInfo() {
   const navigate = useNavigate();
   const { language } = useParams();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const verificationErrorPage = path(PAGES.idvStartIdentityProofingPage, {
     language,
     journeyType: IDV_JOURNEY_TYPE.VERIFICATION_ERROR,
@@ -121,7 +122,7 @@ export default function OnlineVerificationInfo() {
               void onContinue();
             }}
           >
-            {t("OnlineVerificationInfo.continueButton")}
+            {tCommon("Button.continue")}
           </GcdsButton>
           <GcdsButton
             type="button"
@@ -130,7 +131,7 @@ export default function OnlineVerificationInfo() {
               navigate(-1);
             }}
           >
-            {t("OnlineVerificationInfo.chooseDifferentMethodButton")}
+            {tCommon("Button.chooseDifferentMethod")}
           </GcdsButton>
         </GcdsGrid>
       </GcdsGrid>
