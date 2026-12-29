@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import ServiceCanadaCentreIDVCodePage from "../InPerson/service-canada/CodePage";
 import { UserProvider } from "../../../components/Providers/UserProvider";
+import { useUser } from "../../../components/Providers/useUser";
 import Header from "../../../components/Layout/Header";
 
 const mockRouteParams = vi.hoisted(() => ({
@@ -19,6 +20,11 @@ const mockLocationState = vi.hoisted(() => ({
 }));
 
 const mockNavigate = vi.hoisted(() => vi.fn());
+const mockGetClaims = vi.hoisted(() => vi.fn());
+
+vi.mock("../api/identityVerificationApi", () => ({
+  identityVerificationApi: { getClaims: mockGetClaims },
+}));
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -154,6 +160,10 @@ afterEach(() => {
 describe("ServiceCanadaCentreIDVCodePage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetClaims.mockResolvedValue({
+      status: "pending",
+      case_id: "new-case",
+    });
     mockRouteParams.language = "en";
     mockRouteParams.journeyType = "update";
     mockLocationState.idvCode = "ABC123XYZ";
@@ -161,6 +171,23 @@ describe("ServiceCanadaCentreIDVCodePage", () => {
     mockLocationState.lastName = "Doe";
     mockLocationState.dateOfBirth = "January 1, 1990";
     mockLocationState.idType = "passport";
+  });
+
+  it("refreshes shared claims after creating an in-person case", async () => {
+    function ClaimsConsumer() {
+      const { state } = useUser();
+      return <span>{state.identityVerificationClaims?.status}</span>;
+    }
+
+    render(
+      <TestWrapper>
+        <ServiceCanadaCentreIDVCodePage />
+        <ClaimsConsumer />
+      </TestWrapper>,
+    );
+
+    expect(await screen.findByText("pending")).toBeInTheDocument();
+    expect(mockGetClaims).toHaveBeenCalledOnce();
   });
 
   it("renders the main heading", () => {

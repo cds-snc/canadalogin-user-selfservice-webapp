@@ -4,7 +4,7 @@ import {
   GcdsGrid,
   GcdsText,
 } from "@gcds-core/components-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router";
 
 import { useTranslation } from "react-i18next";
@@ -17,10 +17,6 @@ import ProvenInformationCard from "../../features/IDV/ProvenInformationCard";
 import ViewEmailInfo from "../../features/ProfileName/components/ViewEmailInfo";
 import CompleteIdentityProofingNotice from "../../features/IDV/components/CompleteIdentityProofingNotice";
 import IdentityInfoSuccessNotice from "../../features/IDV/components/IdentityInfoSuccessNotice";
-import {
-  identityVerificationApi,
-  type IdentityVerificationClaimsResponse,
-} from "../../features/IDV/api/identityVerificationApi";
 
 type ProfileHomeLocationState = {
   focusPageHeading?: boolean;
@@ -33,12 +29,8 @@ export default function ProfileHome() {
   const { state } = useUser();
   const idvFeatureEnabled = useIdvFeatureAccess();
   const phoneNumbers = state?.userProfile?.phoneNumbers || [];
-  const [identityVerificationClaims, setIdentityVerificationClaims] =
-    useState<IdentityVerificationClaimsResponse>();
-  const [
-    isLoadingIdentityVerificationClaims,
-    setIsLoadingIdentityVerificationClaims,
-  ] = useState(true);
+  const { identityVerificationClaims, isLoadingIdentityVerificationClaims } =
+    state;
   const showIDVSuccessNotice = Boolean(
     (location.state as ProfileHomeLocationState | null)?.showIDVSuccessNotice,
   );
@@ -51,35 +43,6 @@ export default function ProfileHome() {
       document.getElementById("profile-home-page-heading")?.focus();
     }
   }, [focusPageHeading]);
-
-  useEffect(() => {
-    if (!idvFeatureEnabled) {
-      return;
-    }
-
-    let isMounted = true;
-    setIsLoadingIdentityVerificationClaims(true);
-
-    void identityVerificationApi
-      .getClaims()
-      .then((claims) => {
-        if (isMounted) {
-          setIdentityVerificationClaims(claims);
-        }
-      })
-      .catch((error: unknown) => {
-        console.error("Unable to fetch identity verification claims:", error);
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoadingIdentityVerificationClaims(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [idvFeatureEnabled]);
 
   const verifiedClaims =
     identityVerificationClaims?.status === "verified"

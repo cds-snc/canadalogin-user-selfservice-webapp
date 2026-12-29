@@ -1,4 +1,4 @@
-import { useReducer, useEffect, useRef, useMemo } from "react";
+import { useReducer, useEffect, useRef, useMemo, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useSearchParams, useParams } from "react-router";
 import {
@@ -15,6 +15,7 @@ import {
 } from "../../utils/constants";
 import UserContext from "./UserContext";
 import { authService } from "../../services/authService";
+import { identityVerificationApi } from "../../features/IDV/api/identityVerificationApi";
 import Loader from "../Layout/Loading";
 import SessionTimeoutModal from "../Layout/SessionTimeoutModal";
 import { useTranslation } from "react-i18next";
@@ -122,6 +123,16 @@ function userReducer(
         ...state,
         features: action.payload,
       };
+    case CONTEXT_ACTIONS.set_identity_verification_claims:
+      return {
+        ...state,
+        identityVerificationClaims: action.payload,
+      };
+    case CONTEXT_ACTIONS.set_identity_verification_claims_loading:
+      return {
+        ...state,
+        isLoadingIdentityVerificationClaims: action.payload,
+      };
     case CONTEXT_ACTIONS.set_relying_party_data:
       return {
         ...state,
@@ -192,6 +203,46 @@ export function UserProvider({
   const [searchParams] = useSearchParams();
   const { language } = useParams();
   const { t } = useTranslation("layout");
+  const claimsRequestRef = useRef(0);
+
+  const refreshIdentityVerificationClaims = useCallback(async () => {
+    const requestId = ++claimsRequestRef.current;
+    userDispatch({
+      type: CONTEXT_ACTIONS.set_identity_verification_claims_loading,
+      payload: true,
+    });
+    try {
+      const claims = await identityVerificationApi.getClaims();
+      if (requestId === claimsRequestRef.current) {
+        userDispatch({
+          type: CONTEXT_ACTIONS.set_identity_verification_claims,
+          payload: claims,
+        });
+      }
+      return claims;
+    } catch (error) {
+      console.error("Unable to fetch identity verification claims:", error);
+      if (requestId === claimsRequestRef.current) {
+        userDispatch({
+          type: CONTEXT_ACTIONS.set_identity_verification_claims,
+          payload: undefined,
+        });
+      }
+    } finally {
+      if (requestId === claimsRequestRef.current) {
+        userDispatch({
+          type: CONTEXT_ACTIONS.set_identity_verification_claims_loading,
+          payload: false,
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      claimsRequestRef.current += 1;
+    };
+  }, []);
 
   // keep latest expire in a ref so SSE handler can compare without capturing stale closure state
   const latestExpireRef = useRef<number | null>(
@@ -200,8 +251,12 @@ export function UserProvider({
 
   // Memoize provider value so consumers only re-render when userState or userDispatch change
   const contextValue = useMemo(
-    () => ({ state: userState, dispatch: userDispatch }),
-    [userState, userDispatch],
+    () => ({
+      state: userState,
+      dispatch: userDispatch,
+      refreshIdentityVerificationClaims,
+    }),
+    [userState, userDispatch, refreshIdentityVerificationClaims],
   );
 
   // Timer refs for session management
@@ -388,10 +443,12 @@ export function UserProvider({
       return;
     }
 
+    let isMounted = true;
+
     const getRelyingPartyInfo = async () => {
       try {
         const response = await authService.get_rp_info();
-        if (response && response.data && response.data.id) {
+        if (isMounted && response && response.data && response.data.id) {
           userDispatch({
             type: CONTEXT_ACTIONS.set_relying_party_data,
             payload: response.data,
@@ -407,6 +464,9 @@ export function UserProvider({
         const rp_client_id = getRpClientId(searchParams);
 
         const response = await authService.get_my_user_profile(rp_client_id);
+        if (!isMounted) {
+          return;
+        }
         if (response && response.data) {
           userDispatch({
             type: CONTEXT_ACTIONS.set_feature_flags,
@@ -420,19 +480,27 @@ export function UserProvider({
             payload: normalizedProfile,
           });
 
+          if (response.features?.idv) {
+            void refreshIdentityVerificationClaims();
+          }
           await getRelyingPartyInfo();
         }
       } catch (err) {
         console.error("User not authenticated:", err);
       } finally {
-        userDispatch({
-          type: CONTEXT_ACTIONS.set_loading,
-          payload: { isLoading: false, text: t("SessionManagement.loading") },
-        });
+        if (isMounted) {
+          userDispatch({
+            type: CONTEXT_ACTIONS.set_loading,
+            payload: { isLoading: false, text: t("SessionManagement.loading") },
+          });
+        }
       }
     };
 
     fetchProfileAndRelyingPartyInfo();
+    return () => {
+      isMounted = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
