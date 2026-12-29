@@ -1,6 +1,13 @@
 import "@testing-library/jest-dom/vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { StrictMode } from "react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { MemoryRouter, useNavigate } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UserProvider } from "../UserProvider";
 import { useUser } from "../useUser";
@@ -32,6 +39,7 @@ vi.mock("../../../features/IDV/api/identityVerificationApi", () => ({
 
 function Consumer() {
   const { state, refreshIdentityVerificationClaims } = useUser();
+  const navigate = useNavigate();
   return (
     <div>
       <span>{state.userProfile?.userName}</span>
@@ -45,13 +53,15 @@ function Consumer() {
       <button onClick={() => void refreshIdentityVerificationClaims()}>
         Refresh claims
       </button>
+      <button onClick={() => navigate("/en")}>Dashboard</button>
+      <button onClick={() => navigate("/en/profile")}>Profile</button>
     </div>
   );
 }
 
-function renderProvider() {
+function renderProvider(initialPath = "/") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[initialPath]}>
       <UserProvider>
         <Consumer />
       </UserProvider>
@@ -102,6 +112,30 @@ describe("UserProvider claims loading", () => {
     expect(screen.getByText("verified")).toBeInTheDocument();
     expect(screen.getByText("claims ready")).toBeInTheDocument();
     expect(screen.getByText("Service")).toBeInTheDocument();
+  });
+
+  it("does not duplicate the startup claims request on the profile in Strict Mode", async () => {
+    authService.get_my_user_profile.mockResolvedValue({
+      data: { id: "user", userName: "Jane", active: true },
+      features: { idv: true },
+    });
+    identityVerificationApi.getClaims.mockResolvedValue({
+      status: "pending",
+      case_id: "case-123",
+    });
+
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={["/en/profile"]}>
+          <UserProvider>
+            <Consumer />
+          </UserProvider>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+
+    await screen.findByText("pending");
+    expect(identityVerificationApi.getClaims).toHaveBeenCalledOnce();
   });
 
   it("does not fetch claims when IDV is disabled or profile retrieval fails", async () => {
@@ -170,5 +204,48 @@ describe("UserProvider claims loading", () => {
     });
     expect(screen.getByText("verified")).toBeInTheDocument();
     expect(screen.getByText("claims ready")).toBeInTheDocument();
+  });
+
+  it("refreshes claims explicitly, not on focus or profile return", async () => {
+    authService.get_my_user_profile.mockResolvedValue({
+      data: { id: "user", userName: "Jane", active: true },
+      features: { idv: true },
+    });
+    identityVerificationApi.getClaims
+      .mockResolvedValueOnce({ status: "pending", case_id: "old" })
+      .mockResolvedValueOnce({ status: "verified", case_id: "new" });
+
+    renderProvider("/en/profile");
+    await screen.findByText("pending");
+    expect(identityVerificationApi.getClaims).toHaveBeenCalledOnce();
+
+    fireEvent.focus(window);
+    fireEvent.click(screen.getByRole("button", { name: "Dashboard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Profile" }));
+    expect(identityVerificationApi.getClaims).toHaveBeenCalledOnce();
+
+    fireEvent.click(screen.getByRole("button", { name: "Refresh claims" }));
+    expect(await screen.findByText("verified")).toBeInTheDocument();
+    expect(identityVerificationApi.getClaims).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the last successful claims when an explicit refresh fails", async () => {
+    const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+    authService.get_my_user_profile.mockResolvedValue({
+      data: { id: "user", userName: "Jane", active: true },
+      features: { idv: true },
+    });
+    identityVerificationApi.getClaims
+      .mockResolvedValueOnce({ status: "verified", case_id: "case-123" })
+      .mockRejectedValueOnce(new Error("claims unavailable"));
+
+    renderProvider("/en/profile");
+    await screen.findByText("verified");
+    fireEvent.click(screen.getByRole("button", { name: "Refresh claims" }));
+
+    await waitFor(() => expect(logError).toHaveBeenCalledOnce());
+    expect(screen.getByText("verified")).toBeInTheDocument();
+    expect(screen.getByText("claims ready")).toBeInTheDocument();
+    logError.mockRestore();
   });
 });

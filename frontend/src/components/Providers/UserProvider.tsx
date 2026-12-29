@@ -222,12 +222,6 @@ export function UserProvider({
       return claims;
     } catch (error) {
       console.error("Unable to fetch identity verification claims:", error);
-      if (requestId === claimsRequestRef.current) {
-        userDispatch({
-          type: CONTEXT_ACTIONS.set_identity_verification_claims,
-          payload: undefined,
-        });
-      }
     } finally {
       if (requestId === claimsRequestRef.current) {
         userDispatch({
@@ -260,8 +254,8 @@ export function UserProvider({
   );
 
   // Timer refs for session management
-  const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const expireTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const warningTimerRef = useRef<number | null>(null);
+  const expireTimerRef = useRef<number | null>(null);
   const handleLogoutRef = useRef<() => Promise<void>>(null);
   const shouldConnectSSE = Boolean(
     userState.userProfile && !userState.isLoading,
@@ -277,12 +271,12 @@ export function UserProvider({
 
   // Clear existing timers
   const clearTimers = () => {
-    if (warningTimerRef.current) {
-      clearTimeout(warningTimerRef.current);
+    if (warningTimerRef.current !== null) {
+      window.clearTimeout(warningTimerRef.current);
       warningTimerRef.current = null;
     }
-    if (expireTimerRef.current) {
-      clearTimeout(expireTimerRef.current);
+    if (expireTimerRef.current !== null) {
+      window.clearTimeout(expireTimerRef.current);
       expireTimerRef.current = null;
     }
   };
@@ -307,12 +301,12 @@ export function UserProvider({
     const timeUntilWarning =
       timeUntilExpire > WARNING_TIME ? timeUntilExpire - WARNING_TIME : 0;
     if (timeUntilWarning > 0) {
-      warningTimerRef.current = setTimeout(() => {
+      warningTimerRef.current = window.setTimeout(() => {
         sessionTimeoutDispatch({
           type: CONTEXT_ACTIONS.show_session_timeout_modal,
           payload: expireTimeMs,
         });
-      }, timeUntilWarning) as unknown as NodeJS.Timeout;
+      }, timeUntilWarning);
     } else {
       // If less than 5 minutes remain, show the modal immediately
       sessionTimeoutDispatch({
@@ -322,9 +316,9 @@ export function UserProvider({
     }
 
     // Set expire timer
-    expireTimerRef.current = setTimeout(() => {
+    expireTimerRef.current = window.setTimeout(() => {
       handleLogoutRef.current?.();
-    }, timeUntilExpire) as unknown as NodeJS.Timeout;
+    }, timeUntilExpire);
 
     console.warn(
       `Session timers set: warning in ${timeUntilWarning}ms, expire in ${timeUntilExpire}ms`,
