@@ -1,6 +1,7 @@
 import type { Dispatch } from "react";
 
 import { CONTEXT_ACTIONS, SERVICES } from "../utils/constants";
+import type { IdentityVerificationClaimsResponse } from "../features/IDV/api/identityVerificationApi";
 
 export interface UserProfile {
   id: string;
@@ -71,6 +72,8 @@ export interface UserData {
 
 export interface UserState {
   userProfile: UserProfile | null;
+  identityVerificationClaims: IdentityVerificationClaimsResponse | undefined;
+  isLoadingIdentityVerificationClaims: boolean;
   features?: UserFeatures;
   userData: UserData;
   isLoading: boolean;
@@ -98,6 +101,14 @@ export type UserAction =
       payload: UserFeatures;
     }
   | {
+      type: typeof CONTEXT_ACTIONS.set_identity_verification_claims;
+      payload: IdentityVerificationClaimsResponse | undefined;
+    }
+  | {
+      type: typeof CONTEXT_ACTIONS.set_identity_verification_claims_loading;
+      payload: boolean;
+    }
+  | {
       type: typeof CONTEXT_ACTIONS.set_relying_party_data;
       payload: RelyingPartyInfo | null;
     }
@@ -115,6 +126,9 @@ export type UserDispatch = Dispatch<UserAction>;
 export interface UserContextValue {
   state: UserState;
   dispatch: UserDispatch;
+  refreshIdentityVerificationClaims: () => Promise<
+    IdentityVerificationClaimsResponse | undefined
+  >;
 }
 
 export interface SessionTimeoutState {
@@ -144,6 +158,8 @@ export const initialUserState: UserState = {
     passwordValidated: false,
   },
   userProfile: null,
+  identityVerificationClaims: undefined,
+  isLoadingIdentityVerificationClaims: false,
   features: { idv: false },
   relyingPartyInfo: null,
   authenticatedPages: [],

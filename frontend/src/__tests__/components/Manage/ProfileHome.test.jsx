@@ -1,11 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import ProfileHome from "../../../components/Manage/ProfileHome";
 import i18n from "../../../i18n/test";
@@ -14,7 +8,8 @@ const mockNavigate = vi.fn();
 let mockDevOnlyFeature = true;
 let mockIdvFeatureAccess = true;
 let mockLocationState = null;
-const mockGetClaims = vi.hoisted(() => vi.fn());
+let mockClaims;
+let mockClaimsLoading;
 
 vi.mock("react-router", async () => {
   const actual = await vi.importActual("react-router");
@@ -38,6 +33,8 @@ vi.mock("../../../components/Providers/useUser", () => ({
           formatted: "Jane Doe",
         },
       },
+      identityVerificationClaims: mockClaims,
+      isLoadingIdentityVerificationClaims: mockClaimsLoading,
     },
     dispatch: vi.fn(),
   }),
@@ -70,12 +67,6 @@ vi.mock("../../../utils/routeHelpers", () => ({
   path: vi.fn((page) =>
     page === "editEmailPage" ? "/en/update-email" : `/en/${page}`,
   ),
-}));
-
-vi.mock("../../../features/IDV/api/identityVerificationApi", () => ({
-  identityVerificationApi: {
-    getClaims: mockGetClaims,
-  },
 }));
 
 vi.mock("@gcds-core/components-react", () => ({
@@ -159,8 +150,9 @@ describe("ProfileHome", () => {
     mockDevOnlyFeature = true;
     mockIdvFeatureAccess = true;
     mockLocationState = null;
+    mockClaimsLoading = false;
     await i18n.changeLanguage("en");
-    mockGetClaims.mockResolvedValue({
+    mockClaims = {
       status: "verified",
       case_id: "case-123",
       verified_claims: {
@@ -170,7 +162,7 @@ describe("ProfileHome", () => {
           family_name: "Doe",
         },
       },
-    });
+    };
   });
 
   it("renders the main container with role=main", () => {
@@ -241,37 +233,15 @@ describe("ProfileHome", () => {
     });
   });
 
-  it("does not render IDV content until identity claims are fetched", async () => {
-    let resolveClaims;
-    const claimsPromise = new Promise((resolve) => {
-      resolveClaims = resolve;
-    });
-    mockGetClaims.mockReturnValue(claimsPromise);
-
+  it("does not render IDV content while shared claims are loading", () => {
+    mockClaimsLoading = true;
     render(<ProfileHome />);
 
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByTestId("idv-success-notice")).not.toBeInTheDocument();
     expect(screen.queryByTestId("idv-complete-notice")).not.toBeInTheDocument();
     expect(
       screen.queryByTestId("proven-information-card"),
     ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "Identity details" }),
-    ).not.toBeInTheDocument();
-
-    await act(async () => {
-      resolveClaims({
-        status: "verified",
-        case_id: "case-123",
-        verified_claims: {
-          verification: { time: "2026-01-27T12:00:00Z" },
-          claims: { given_name: "Jane", family_name: "Doe" },
-        },
-      });
-    });
-
-    expect(screen.getByTestId("proven-information-card")).toBeInTheDocument();
   });
 
   it("hides the Proven information section when IDV access is disabled", () => {
@@ -316,7 +286,7 @@ describe("ProfileHome", () => {
 
   it("shows only CompleteIdentityProofingNotice when location state does not enable success notice", async () => {
     mockLocationState = { showIDVSuccessNotice: false };
-    mockGetClaims.mockResolvedValue({ status: "pending", case_id: "case-123" });
+    mockClaims = { status: "pending", case_id: "case-123" };
     render(<ProfileHome />);
     await waitFor(() => {
       expect(screen.getByTestId("idv-complete-notice")).toBeInTheDocument();
@@ -332,7 +302,7 @@ describe("ProfileHome", () => {
         case_id: "case-123",
         verification_provider: "canada_post",
       };
-      mockGetClaims.mockResolvedValue(claims);
+      mockClaims = claims;
       render(<ProfileHome />);
 
       fireEvent.click(
@@ -341,7 +311,6 @@ describe("ProfileHome", () => {
         }),
       );
 
-      expect(mockGetClaims).toHaveBeenCalledOnce();
       expect(mockNavigate).toHaveBeenCalledWith(
         "/en/idvStartIdentityProofingPage",
         { state: { claims } },

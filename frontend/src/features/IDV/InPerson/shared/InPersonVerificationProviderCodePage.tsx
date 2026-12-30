@@ -8,7 +8,7 @@ import {
   GcdsText,
 } from "@gcds-core/components-react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import BarcodeDisplay from "../../helpers/BarcodeDisplay";
@@ -130,7 +130,7 @@ export default function InPersonVerificationProviderCodePage({
   provider,
 }: InPersonVerificationProviderCodePageProps) {
   const { t } = useTranslation("idv");
-  const { state } = useUser();
+  const { state, refreshIdentityVerificationClaims } = useUser();
   const { language, journeyType } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -150,6 +150,12 @@ export default function InPersonVerificationProviderCodePage({
 
   const idvCode = locationState?.idvCode ?? null;
   const email = state?.userProfile?.userName ?? "";
+
+  useEffect(() => {
+    if (idvCode) {
+      void refreshIdentityVerificationClaims();
+    }
+  }, [idvCode, refreshIdentityVerificationClaims]);
 
   // Check required state
   if (!idvCode) {
