@@ -125,7 +125,7 @@ describe("CanadaPostProofOfAddressPage", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByLabelText("Select your proof of address (required)"),
+      screen.getByLabelText("Select your proof of address"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("The document must reflect your current address"),

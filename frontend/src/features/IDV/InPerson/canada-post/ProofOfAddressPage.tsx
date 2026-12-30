@@ -95,7 +95,7 @@ export default function ProofOfAddressPage() {
             hint={t("CanadaPostProofOfAddress.selectHint")}
             lang={currentLanguage}
             value={selectedProof}
-            defaultValue={t("CanadaPostProofOfAddress.selectDefaultValue")}
+            defaultValue={tCommon("Form.selectOption")}
             required
             disabled={hasLoadError}
             errorMessage={
