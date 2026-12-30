@@ -24,6 +24,7 @@ const NONE_OF_THESE_VALUE = "noneOfThese";
 
 export default function ProofOfAddressPage() {
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
   const { language, journeyType } = useParams();
@@ -65,7 +66,7 @@ export default function ProofOfAddressPage() {
   }, []);
 
   if (isLoading) {
-    return <Loader text={t("CanadaPostProofOfAddress.loading")} />;
+    return <Loader text={tCommon("Status.loading")} />;
   }
 
   return (
@@ -94,7 +95,7 @@ export default function ProofOfAddressPage() {
             hint={t("CanadaPostProofOfAddress.selectHint")}
             lang={currentLanguage}
             value={selectedProof}
-            defaultValue={t("CanadaPostProofOfAddress.selectDefaultValue")}
+            defaultValue={tCommon("Form.selectOption")}
             required
             disabled={hasLoadError}
             errorMessage={
@@ -153,7 +154,7 @@ export default function ProofOfAddressPage() {
                 }
               }}
             >
-              {t("CanadaPostProofOfAddress.continueButton")}
+              {tCommon("Button.continue")}
             </GcdsButton>
             <GcdsButton
               type="button"
@@ -163,7 +164,7 @@ export default function ProofOfAddressPage() {
                 navigate(-1);
               }}
             >
-              {t("CanadaPostProofOfAddress.backButton")}
+              {tCommon("Button.back")}
             </GcdsButton>
           </GcdsGrid>
         </GcdsContainer>

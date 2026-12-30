@@ -61,6 +61,7 @@ export default function InPersonVerificationProviderDetailsPage({
   provider,
 }: InPersonVerificationProviderDetailsPageProps) {
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
   const navigate = useNavigate();
   const location = useLocation();
   const { language, journeyType } = useParams();
@@ -427,10 +428,10 @@ export default function InPersonVerificationProviderDetailsPage({
         style={FORM_FIELD_STYLES.addressFieldSpacing}
         selectId={FIELD_IDS.province}
         name={FIELD_IDS.province}
-        label={t("InPersonDetailsConfig.provinceLabel")}
+        label={tCommon("Form.province")}
         lang={currentLanguage}
         value={formData.province}
-        defaultValue={t("InPersonDetailsConfig.selectDefaultValue")}
+        defaultValue={tCommon("Form.selectOption")}
         required={isCanadaPost || showAddressFields}
         errorMessage={
           isCanadaPost || showAddressFields ? fieldError("province") : ""
@@ -475,12 +476,12 @@ export default function InPersonVerificationProviderDetailsPage({
 
   const buttonText = isCanadaPost
     ? {
-        continue: t("CanadaPostIdDetails.continueButton"),
-        back: t("CanadaPostIdDetails.backButton"),
+        continue: tCommon("Button.continue"),
+        back: tCommon("Button.back"),
       }
     : {
-        continue: t("ServiceCanadaCentre.continueButton"),
-        back: t("ServiceCanadaCentre.backButton"),
+        continue: tCommon("Button.continue"),
+        back: tCommon("Button.back"),
       };
 
   return (

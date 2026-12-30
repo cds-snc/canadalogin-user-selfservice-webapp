@@ -26,6 +26,7 @@ export default function ProvincialVerificationPage() {
   const location = useLocation();
   const { language, journeyType } = useParams();
   const { t } = useTranslation("idv");
+  const { t: tCommon } = useTranslation("common");
 
   const buildPartnerLoginHref = (
     partnerId: (typeof PROVINCIAL_PARTNERS)[keyof typeof PROVINCIAL_PARTNERS],
@@ -106,7 +107,7 @@ export default function ProvincialVerificationPage() {
             navigate(-1);
           }}
         >
-          {t("ProvincialVerification.chooseDifferentMethodButton")}
+          {tCommon("Button.chooseDifferentMethod")}
         </GcdsButton>
 
         <AccessibleNotice

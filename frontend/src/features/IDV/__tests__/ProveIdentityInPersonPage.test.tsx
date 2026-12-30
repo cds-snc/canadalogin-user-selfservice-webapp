@@ -70,8 +70,8 @@ vi.mock("react-i18next", async () => {
           "ProveIdentityInPerson.heading": "Prove your identity in person",
           "ProveIdentityInPerson.description":
             "You will only get access to this {{rpName}} after proving your identity in person and signing back in with your CanadaLogin.",
-          "ProveIdentityInPerson.continueButton": "Continue",
-          "ProveIdentityInPerson.backButton": "Back",
+          "Button.continue": "Continue",
+          "Button.back": "Back",
           "StartIdentityProofing.fallbackRpName": "RP Name",
         };
 

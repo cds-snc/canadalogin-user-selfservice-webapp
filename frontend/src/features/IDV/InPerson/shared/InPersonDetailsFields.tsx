@@ -6,6 +6,7 @@ import {
 } from "@gcds-core/components-react";
 
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { FORM_FIELD_STYLES } from "./types";
 import type { SharedDateOfBirthErrorCode } from "./validation/ErrorsDefinition";
 
@@ -42,6 +43,7 @@ export default function InPersonDetailsFields({
   showAddressFields = true,
   isCanadaPost = false,
 }: InPersonDetailsFieldsProps) {
+  const { t: tCommon } = useTranslation("common");
   return (
     <>
       <GcdsInput
@@ -49,8 +51,8 @@ export default function InPersonDetailsFields({
         inputId="first-name-input"
         name="first-name-input"
         lang={currentLanguage}
-        label={t("InPersonDetailsConfig.firstNameLabel")}
-        hint={t("InPersonDetailsConfig.firstNameHint")}
+        label={tCommon("Form.firstName")}
+        hint={tCommon("Form.nameHint")}
         value={formData.firstName}
         required
         errorMessage={fieldError("firstName")}
@@ -62,8 +64,8 @@ export default function InPersonDetailsFields({
         inputId="last-name-input"
         name="last-name-input"
         lang={currentLanguage}
-        label={t("InPersonDetailsConfig.lastNameLabel")}
-        hint={t("InPersonDetailsConfig.lastNameHint")}
+        label={tCommon("Form.lastName")}
+        hint={tCommon("Form.nameHint")}
         value={formData.lastName}
         required
         errorMessage={fieldError("lastName")}
@@ -74,7 +76,7 @@ export default function InPersonDetailsFields({
         id="date-of-birth-input"
         style={FORM_FIELD_STYLES.dateInputNoTrailingSpace}
         name="date-of-birth-input"
-        legend={t("InPersonDetailsConfig.dateOfBirthLabel")}
+        legend={tCommon("Form.dateOfBirth")}
         format="full"
         lang={currentLanguage}
         value={formData.dateOfBirth}
@@ -109,8 +111,8 @@ export default function InPersonDetailsFields({
             inputId="address-input"
             name="address-input"
             lang={currentLanguage}
-            label={t("InPersonDetailsConfig.addressLabel")}
-            hint={t("InPersonDetailsConfig.addressHint")}
+            label={tCommon("Form.address")}
+            hint={tCommon("Form.addressHint")}
             value={formData.address}
             required={isCanadaPost || !idHasAddress}
             errorMessage={fieldError("address")}
@@ -123,7 +125,7 @@ export default function InPersonDetailsFields({
             inputId="city-town-input"
             name="city-town-input"
             lang={currentLanguage}
-            label={t("InPersonDetailsConfig.cityTownLabel")}
+            label={tCommon("Form.cityTown")}
             value={formData.cityTown}
             required={isCanadaPost}
             errorMessage={fieldError("cityTown")}
@@ -138,8 +140,8 @@ export default function InPersonDetailsFields({
             inputId="postal-code-input"
             name="postal-code-input"
             lang={currentLanguage}
-            label={t("InPersonDetailsConfig.postalCodeLabel")}
-            hint={t("InPersonDetailsConfig.postalCodeHint")}
+            label={tCommon("Form.postalCode")}
+            hint={tCommon("Form.postalCodeHint")}
             value={formData.postalCode}
             autocomplete="postal-code"
             required={isCanadaPost}
