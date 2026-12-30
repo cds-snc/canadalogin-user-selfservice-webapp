@@ -75,6 +75,9 @@ export const CONTEXT_ACTIONS = {
   update_profile: "UPDATE_PROFILE",
   updated_profile_success: "UPDATE_PROFILE_SUCCESS",
   set_feature_flags: "SET_FEATURE_FLAGS",
+  set_identity_verification_claims: "SET_IDENTITY_VERIFICATION_CLAIMS",
+  set_identity_verification_claims_loading:
+    "SET_IDENTITY_VERIFICATION_CLAIMS_LOADING",
   set_language: "SET_LANGUAGE",
   set_relying_party_data: "SET_RELYING_PARTY_DATA",
   set_authenticated_pages: "SET_AUTHENTICATED_PAGES",

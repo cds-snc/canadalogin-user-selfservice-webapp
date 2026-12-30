@@ -10,6 +10,15 @@ import { PAGES } from "../../../utils/constants";
 
 const mockNavigate = vi.fn();
 
+vi.mock("../api/identityVerificationApi", () => ({
+  identityVerificationApi: {
+    getClaims: vi.fn().mockResolvedValue({
+      status: "pending",
+      case_id: "new-case",
+    }),
+  },
+}));
+
 vi.mock("react-router", async (importOriginal) => {
   const actual = await importOriginal();
   return {

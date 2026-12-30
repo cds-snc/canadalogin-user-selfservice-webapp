@@ -12,6 +12,7 @@ import {
 import AccessibleNotice from "../../components/InfoBlocks/AccessibleNotice";
 
 import { PAGES } from "../../utils/constants";
+import { useUser } from "../../components/Providers/useUser";
 import { IDV_JOURNEY_TYPE } from "./constants";
 import { useRelyingPartyInfo } from "../../hooks/useRelyingPartyInfo";
 import ProvenInformationCard from "./ProvenInformationCard";
@@ -26,6 +27,7 @@ export default function ConfirmIdentityDetails() {
   const navigate = useNavigate();
   const { t } = useTranslation(["idv", "profile"]);
   const { language, journeyType } = useParams();
+  const { refreshIdentityVerificationClaims } = useUser();
   const { relyingPartyUrl, relyingPartyName, hasRelyingParty } =
     useRelyingPartyInfo();
 
@@ -33,11 +35,10 @@ export default function ConfirmIdentityDetails() {
     useState<IdentityVerificationClaimsResponse>();
 
   useEffect(() => {
-    void identityVerificationApi
-      .getClaims()
-      .then(setIdentityVerificationClaims)
-      .catch(() => undefined);
-  }, []);
+    void refreshIdentityVerificationClaims().then(
+      setIdentityVerificationClaims,
+    );
+  }, [refreshIdentityVerificationClaims]);
 
   const fallbackRedirectUrl = relyingPartyUrl || "/";
   const backToProfilePage = path(PAGES.ProfileHome, { language });

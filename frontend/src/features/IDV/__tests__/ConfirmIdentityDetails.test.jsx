@@ -46,7 +46,7 @@ vi.mock("../api/identityVerificationApi", () => ({
 vi.mock("../../../components/Providers/useUser", () => ({
   useUser: () => ({
     state: mockUserState,
-    dispatch: vi.fn(),
+    refreshIdentityVerificationClaims: identityVerificationApi.getClaims,
   }),
 }));
 
@@ -171,6 +171,14 @@ describe("ConfirmIdentityDetails", () => {
           "You verified your identity with Self-photo and ID check.",
         ),
       ).toBeInTheDocument();
+    });
+  });
+
+  it("refreshes shared claims after completing verification", async () => {
+    render(<ConfirmIdentityDetails />);
+
+    await waitFor(() => {
+      expect(identityVerificationApi.getClaims).toHaveBeenCalledOnce();
     });
   });
 
