@@ -1,5 +1,40 @@
 # Changelog
 
+## [1.40.4](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.3...v1.40.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **frontend:** personal info screen reader fix ([#2723](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2723)) ([0cdb63c](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0cdb63c5ec2e1338b67918731986e5e8187b207f))
+* **identity-verification:** ensure footer version text wraps correctly ([#2721](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2721)) ([ae9ec01](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/ae9ec0129e33bfcb0a8309c168109d2930fe8adb))
+
+
+### Code Refactoring
+
+* [FE] Retrieve verified claims on app load and store in state ([#2750](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2750)) ([2ee989d](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/2ee989dfe3f737e95028f5f44ad413a508c7d879))
+* Updated in-person, provincial and proof of address pages to use common.json ([#2740](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2740)) ([#2741](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2741)) ([918740b](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/918740bd02f916ea3f37c6f72b6ceccce349c127))
+* Updated Start identity proofing page to use values in common.json ([#2735](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2735)) ([51cdce7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/51cdce7a2000ac6387e0ed053f938caac68d1559))
+* use common.json values in Online IDV features ([#2736](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2736)) ([3f9c7b9](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/3f9c7b90f5141b51cc5e2d4a209ec33a3644b98d))
+
+
+### Miscellaneous Chores
+
+* bump production version to 1.40.3 ([#2724](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2724)) ([b112f9e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/b112f9e0b761b30378768bb20b060d5feb287ad6))
+* bump staging version to 1.40.3 ([#2716](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2716)) ([6befe87](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6befe87caffddc3848f8d1d1500d1bca75031a31))
+* bump version to 1.40.3 in staging.json ([6befe87](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/6befe87caffddc3848f8d1d1500d1bca75031a31))
+* **deps:** lock file maintenance ([#2713](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2713)) ([50605f3](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/50605f382fb37b11fb5abeaf459fdbacab4562db))
+* **deps:** lock file maintenance ([#2738](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2738)) ([71154e8](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/71154e817e8891f7a65b3e21f7bce93efaebc191))
+* **deps:** update all non-major github action dependencies ([#2737](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2737)) ([75ef7a7](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/75ef7a7451ac0d2a63eef1d25faed1aa13bffafa))
+* **deps:** update all patch dependencies ([#2710](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2710)) ([0d90318](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/0d90318ca335405fbfb46dac97225d1ce4c17b3b))
+* **deps:** update all patch dependencies ([#2748](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2748)) ([c538d30](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/c538d30564bb110d06eb81b36e88ce0892f54865))
+* **deps:** update dependency prettier to v3.10.2 ([#2711](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2711)) ([a94fb5f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/a94fb5fc8bc7a97987d4b395517ff007645cad8f))
+* **deps:** update dependency prettier to v3.10.3 ([#2749](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2749)) ([7e5e38f](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/7e5e38fd1e2bdfb63d1d3c428bfb0044b5d93f02))
+
+
+### Documentation
+
+* Update IDV data store integration docs to match implementation ([#2744](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/issues/2744)) ([d871a5e](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/commit/d871a5ebc3c000ea372eeaad25f22262637f0909))
+
 ## [1.40.3](https://github.com/cds-snc/canadalogin-user-selfservice-webapp/compare/v1.40.2...v1.40.3) (2026-12-14)
 
 
