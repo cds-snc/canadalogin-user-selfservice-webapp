@@ -183,7 +183,6 @@
     "passportCountryLabel": "Quel pays a délivré le passeport?",
     "countryLabel": "Pays",
     "provinceLabel": "Province/Territoire",
-    "selectDefaultValue": "Sélectionnez une option",
     "postalCodeHint": "Par exemple, A1A 1A1",
     "continueButton": "Continuer",
     "backButton": "Retour"

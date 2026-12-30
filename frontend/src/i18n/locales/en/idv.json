@@ -210,7 +210,6 @@
     "passportCountryLabel": "What country issued the passport?",
     "countryLabel": "Country",
     "provinceLabel": "Province/ Territory",
-    "selectDefaultValue": "Select option",
     "postalCodeHint": "For example, A1A 1A1",
     "continueButton": "Continue",
     "backButton": "Back"
